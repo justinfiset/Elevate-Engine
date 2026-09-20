@@ -23,6 +23,10 @@ namespace Elevate
             return m_Shape;
         }
 
+#ifdef EE_EDITOR_BUILD
+        void RenderWhenSelected() override;
+#endif
+
     private:
         BoxShape m_Shape;
         PROPERTY(m_Shape, EE_Flatten)
