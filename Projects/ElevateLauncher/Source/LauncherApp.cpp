@@ -4,6 +4,7 @@
 #include <chrono>
 #include <cstdint>
 #include <ctime>
+#include <format>
 #include <functional>
 #include <future>
 #include <memory>
@@ -555,19 +556,133 @@ public:
 		PopInputStyle();
 	}
 
+	static float BadgeHeight()
+	{
+		return ImGui::GetTextLineHeight() + 8.0f;
+	}
+
+	static float BadgeWidth(const std::string& text)
+	{
+		return ImGui::CalcTextSize(text.c_str()).x + 16.0f;
+	}
+
+	static void DrawBadge(const std::string& text, ImVec4 color, float& x, float y)
+	{
+		const float width = BadgeWidth(text);
+		const float height = BadgeHeight();
+		const ImVec2 min(x, y);
+		const ImVec2 max(x + width, y + height);
+
+		ImVec4 bg = color;
+		bg.w *= 0.18f;
+		ImVec4 border = color;
+		border.w *= 0.6f;
+		ImVec4 textColor = color;
+		textColor.w = std::min(1.0f, textColor.w * 0.95f);
+
+		ImGui::GetWindowDrawList()->AddRectFilled(min, max, ImGui::GetColorU32(bg), 10.0f);
+		ImGui::GetWindowDrawList()->AddRect(min, max, ImGui::GetColorU32(border), 10.0f, 0, 1.0f);
+		ImGui::GetWindowDrawList()->AddText(
+			ImVec2(min.x + 8.0f, min.y + 4.0f),
+			ImGui::GetColorU32(textColor),
+			text.c_str()
+		);
+
+		x = max.x + 8.0f;
+	}
+
+	static std::string FormatLastOpened(const std::string& value)
+	{
+		if (value.empty())
+		{
+			return "Never";
+		}
+
+		const std::string date = value.substr(0, std::min<size_t>(10, value.size()));
+		const std::string time = value.size() >= 16 ? value.substr(11, 5) : "";
+		const auto now = std::chrono::system_clock::now();
+		const std::string today = std::format("{:%Y-%m-%d}", now);
+		const std::string yesterday = std::format("{:%Y-%m-%d}", now - std::chrono::hours(24));
+
+		if (date == today)
+		{
+			return "Today at " + time;
+		}
+		if (date == yesterday)
+		{
+			return "Yesterday at " + time;
+		}
+		if (!time.empty())
+		{
+			return date + " at " + time;
+		}
+		return value;
+	}
+
 	void DrawProject(const Project& project)
 	{
 		ImVec2 pos = ImGui::GetCursorScreenPos();
-		float height = 60.0f;
 		float maxWidth = ImGui::GetContentRegionAvail().x - padding;
-		float maxTextWidth = maxWidth - closeButtonSize - padding;
 		ImVec4 textColor = project.IsValid ? Color::White : Color::Orange;
 
-		ImGui::PushID(std::string("project" + std::to_string(project.Id)).c_str());
-		ImGui::GetWindowDrawList()->AddRectFilled(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_FrameBg), 5.0f);
-		ImGui::GetWindowDrawList()->AddRect(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+		const float baseThumbnailSize = 72.0f;
+		float thumbnailSize = baseThumbnailSize;
+		const float thumbnailLeft = pos.x + padding;
+		const float thumbnailRight = thumbnailLeft + baseThumbnailSize;
 
-		float optionButtonSize = 30.0f;
+		ImGui::PushID(std::string("project" + std::to_string(project.Id)).c_str());
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->ChannelsSplit(2);
+		drawList->ChannelsSetCurrent(1);
+
+		const float optionButtonSize = 32.0f;
+		const float textLeft = thumbnailRight + padding;
+		const float textRight = pos.x + maxWidth - optionButtonSize - padding * 2.0f;
+		const float windowX = ImGui::GetWindowPos().x;
+
+		ImGui::SetCursorScreenPos(ImVec2(textLeft, pos.y + padding));
+		ImGui::PushTextWrapPos(textRight - windowX);
+		ImGui::TextColored(textColor, "%s", project.Name.c_str());
+		ImGui::PopTextWrapPos();
+
+		ImGui::SetCursorScreenPos(ImVec2(textLeft, ImGui::GetCursorScreenPos().y));
+		ImGui::PushTextWrapPos(textRight - windowX);
+		ImGui::TextDisabled("%s", project.Path.c_str());
+		ImGui::PopTextWrapPos();
+
+		const std::string lastOpened = FormatLastOpened(project.LastOpened);
+		const std::string wwiseBadge = project.UsesWwise ? "Wwise" : "No Wwise";
+		float badgeX = textLeft;
+		float badgeY = ImGui::GetCursorScreenPos().y + 4.0f;
+
+		ImVec4 mutedBadgeColor = Color::White;
+		mutedBadgeColor.w = 0.55f;
+
+		DrawBadge(lastOpened, Color::Accent, badgeX, badgeY);
+		DrawBadge(wwiseBadge, project.UsesWwise ? Color::Green : mutedBadgeColor, badgeX, badgeY);
+		if (!project.IsValid)
+		{
+			DrawBadge("Missing", Color::Orange, badgeX, badgeY);
+		}
+
+		const float badgeBottom = badgeY + BadgeHeight();
+		const float contentHeight = badgeBottom - pos.y;
+		const float verticalInset = std::max(padding, contentHeight - thumbnailSize);
+		thumbnailSize = contentHeight - verticalInset;
+		const float height = contentHeight + verticalInset;
+
+		const ImVec2 thumbnailMin(thumbnailLeft, pos.y + verticalInset);
+		const ImVec2 thumbnailMax(thumbnailLeft + thumbnailSize, badgeBottom);
+		drawList->AddImageRounded(
+			(ImTextureID)m_createTexture->GetNativeHandle(),
+			thumbnailMin,
+			thumbnailMax,
+			ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
+			IM_COL32_WHITE,
+			12.0f
+		);
+		drawList->AddRect(thumbnailMin, thumbnailMax, ImGui::GetColorU32(ImGuiCol_Border), 12.0f, 0, 1.0f);
+
 		ImGui::SetCursorScreenPos(ImVec2(pos.x + maxWidth - optionButtonSize - padding, pos.y + (height - optionButtonSize) / 2));
 		ImVec2 optionsButtonPos = ImGui::GetCursorScreenPos();
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
@@ -576,7 +691,7 @@ public:
 			ImGui::OpenPopup("ProjectContextMenu");
 		}
 		ImGui::PopStyleVar();
-		ImGui::GetWindowDrawList()->AddRect(optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+		drawList->AddRect(optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
 		PushPopupStyle();
 		if (ImGui::BeginPopupContextItem("ProjectContextMenu"))
@@ -589,12 +704,10 @@ public:
 		}
 		PopPopupStyle();
 
-		ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, pos.y + padding));
-		ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + maxWidth - padding * 4 - optionButtonSize);
-		ImGui::TextColored(textColor, "%s", project.Name.c_str());
-		ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, ImGui::GetCursorScreenPos().y));
-		ImGui::TextDisabled("%s", project.Path.c_str());
-		ImGui::PopTextWrapPos();
+		drawList->ChannelsSetCurrent(0);
+		drawList->AddRectFilled(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_FrameBg), 12.0f);
+		drawList->AddRect(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_Border), 12.0f);
+		drawList->ChannelsMerge();
 
 		ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + height + padding));
 		ImGui::Dummy(ImVec2(0.0f, 0.0f));

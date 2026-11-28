@@ -1,6 +1,5 @@
 #pragma once
 #include <string>
-#include <ctime>
 #include <cstdint>
 #include <memory>
 #include <vector>
@@ -20,7 +19,7 @@ namespace EL
 		PROPERTY(Name);
 		std::string Path = "";
 		PROPERTY(Path);
-		std::time_t LastOpened = 0;
+		std::string LastOpened = "";
 		PROPERTY(LastOpened);
 		bool UsesWwise = false;
 		PROPERTY(UsesWwise);
