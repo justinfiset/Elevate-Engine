@@ -2,7 +2,6 @@
 #include <algorithm>
 #include <array>
 #include <charconv>
-#include <chrono>
 #include <cstdint>
 #include <ctime>
 #include <filesystem>
@@ -612,6 +611,39 @@ public:
 		return (ec == std::errc{} && ptr == end) ? result : -1;
 	}
 
+	// chrono's time_zone/utc_clock APIs are unavailable in libc++ 18 and Emscripten,
+	// so convert the serialized UTC timestamp with portable civil-date arithmetic.
+	static long long DaysFromCivil(int year, unsigned month, unsigned day)
+	{
+		// Howard Hinnant's civil-date algorithm; returns days since 1970-01-01.
+		year -= month <= 2;
+		const int era = (year >= 0 ? year : year - 399) / 400;
+		const unsigned yearOfEra = static_cast<unsigned>(year - era * 400);
+		const int shiftedMonth = static_cast<int>(month) + (month > 2 ? -3 : 9);
+		const unsigned dayOfYear = static_cast<unsigned>((153 * shiftedMonth + 2) / 5) + day - 1;
+		const unsigned dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
+		return static_cast<long long>(era) * 146097 + static_cast<long long>(dayOfEra) - 719468;
+	}
+
+	static bool ToLocalTm(std::time_t time, std::tm& out)
+	{
+#if defined(_WIN32) && !defined(__EMSCRIPTEN__)
+		return localtime_s(&out, &time) == 0;
+#else
+		return localtime_r(&time, &out) != nullptr;
+#endif
+	}
+
+	static std::string FormatTmDate(const std::tm& value)
+	{
+		return std::format("{:04d}-{:02d}-{:02d}", value.tm_year + 1900, value.tm_mon + 1, value.tm_mday);
+	}
+
+	static std::string FormatTmTime(const std::tm& value)
+	{
+		return std::format("{:02d}:{:02d}", value.tm_hour, value.tm_min);
+	}
+
 	static std::string FormatLastOpened(const std::string& value)
 	{
 		if (value.empty())
@@ -622,44 +654,43 @@ public:
 		std::string date = value.substr(0, std::min<size_t>(10, value.size()));
 		std::string time = value.size() >= 16 ? value.substr(11, 5) : "";
 
-		const auto* zone = std::chrono::current_zone();
-		if (zone && value.size() >= 16 && (value[10] == 'T' || value[10] == ' '))
+		if (value.size() >= 16 && (value[10] == 'T' || value[10] == ' '))
 		{
 			const int year = ParseTimestampPart(value, 0, 4);
 			const int month = ParseTimestampPart(value, 5, 2);
 			const int day = ParseTimestampPart(value, 8, 2);
 			const int hour = ParseTimestampPart(value, 11, 2);
 			const int minute = ParseTimestampPart(value, 14, 2);
+			const int second = value.size() >= 19 ? ParseTimestampPart(value, 17, 2) : 0;
 
 			if (year >= 1900 && month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
-				hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)
+				hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59)
 			{
-				const auto utc =
-					std::chrono::sys_days(
-						std::chrono::year(year) /
-						std::chrono::month(static_cast<unsigned>(month)) /
-						std::chrono::day(static_cast<unsigned>(day))) +
-					std::chrono::hours(hour) + std::chrono::minutes(minute);
+				const long long utcSeconds =
+					DaysFromCivil(year, static_cast<unsigned>(month), static_cast<unsigned>(day)) * 86400 +
+					hour * 3600 + minute * 60 + second;
 
-				const auto local = zone->to_local(utc);
-				date = std::format("{:%Y-%m-%d}", local);
-				time = std::format("{:%H:%M}", local);
+				std::tm local{};
+				if (ToLocalTm(static_cast<std::time_t>(utcSeconds), local))
+				{
+					date = FormatTmDate(local);
+					time = FormatTmTime(local);
+				}
 			}
 		}
 
+		const std::time_t now = std::time(nullptr);
+		std::tm todayTm{};
+		std::tm yesterdayTm{};
 		std::string today;
 		std::string yesterday;
-		if (zone)
+		if (ToLocalTm(now, todayTm))
 		{
-			const auto nowLocal = zone->to_local(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
-			today = std::format("{:%Y-%m-%d}", nowLocal);
-			yesterday = std::format("{:%Y-%m-%d}", nowLocal - std::chrono::hours(24));
-		}
-		else
-		{
-			const auto now = std::chrono::system_clock::now();
-			today = std::format("{:%Y-%m-%d}", now);
-			yesterday = std::format("{:%Y-%m-%d}", now - std::chrono::hours(24));
+			today = FormatTmDate(todayTm);
+			if (ToLocalTm(now - static_cast<std::time_t>(86400), yesterdayTm))
+			{
+				yesterday = FormatTmDate(yesterdayTm);
+			}
 		}
 
 		if (date == today)
