@@ -1,9 +1,11 @@
 
 #include <algorithm>
 #include <array>
+#include <charconv>
 #include <chrono>
 #include <cstdint>
 #include <ctime>
+#include <filesystem>
 #include <format>
 #include <functional>
 #include <future>
@@ -11,6 +13,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -37,6 +40,7 @@ namespace Color
 	inline const ImVec4 Orange = { 1.000f, 0.757f, 0.027f, 1.0f };
 	inline const ImVec4 Red = { 0.863f, 0.208f, 0.271f, 1.0f };
 	inline const ImVec4 Accent = { 0.2f, 0.4f, 0.8f, 1.0f };
+	inline const ImVec4 Slate = { 0.68f, 0.71f, 0.76f, 1.0f };
 	inline const ImVec4 White = { 1.0f, 1.0f, 1.0f, 1.0f };
 }
 
@@ -55,6 +59,8 @@ private:
 	std::shared_ptr<Elevate::Texture> m_elevateIcon = nullptr;
 	std::shared_ptr<Elevate::Texture> m_createTexture = nullptr;
 	std::shared_ptr<Elevate::Texture> m_voidTexture = nullptr;
+	std::shared_ptr<Elevate::Texture> m_projectThumbnailPlaceholder = nullptr;
+	std::unordered_map<std::string, std::shared_ptr<Elevate::Texture>> m_projectThumbnails;
 
 	ImFont* m_defaultFont = nullptr;
 	ImFont* m_headerFont = nullptr;
@@ -85,6 +91,7 @@ public:
 		m_elevateIcon = Elevate::Texture::CreateFromFile("content://Textures/Elevate.png");
 		m_createTexture = Elevate::Texture::CreateFromFile("content://Textures/add-files.png");
 		m_voidTexture = Elevate::Texture::CreateFromFile("content://Textures/void.png");
+		m_projectThumbnailPlaceholder = Elevate::Texture::CreateFromFile("content://Textures/project-thumbnail.png");
 
 		ImGuiIO& io = ImGui::GetIO();
 		const std::string fontPath = Elevate::PathResolver::Resolve("content://Fonts/OpenSans_SemiCondensed-SemiBold.ttf").string();
@@ -591,6 +598,20 @@ public:
 		x = max.x + 8.0f;
 	}
 
+	static int ParseTimestampPart(const std::string& text, size_t offset, size_t count)
+	{
+		if (offset + count > text.size())
+		{
+			return -1;
+		}
+
+		int result = 0;
+		const char* begin = text.data() + offset;
+		const char* end = begin + count;
+		const auto [ptr, ec] = std::from_chars(begin, end, result);
+		return (ec == std::errc{} && ptr == end) ? result : -1;
+	}
+
 	static std::string FormatLastOpened(const std::string& value)
 	{
 		if (value.empty())
@@ -598,11 +619,48 @@ public:
 			return "Never";
 		}
 
-		const std::string date = value.substr(0, std::min<size_t>(10, value.size()));
-		const std::string time = value.size() >= 16 ? value.substr(11, 5) : "";
-		const auto now = std::chrono::system_clock::now();
-		const std::string today = std::format("{:%Y-%m-%d}", now);
-		const std::string yesterday = std::format("{:%Y-%m-%d}", now - std::chrono::hours(24));
+		std::string date = value.substr(0, std::min<size_t>(10, value.size()));
+		std::string time = value.size() >= 16 ? value.substr(11, 5) : "";
+
+		const auto* zone = std::chrono::current_zone();
+		if (zone && value.size() >= 16 && (value[10] == 'T' || value[10] == ' '))
+		{
+			const int year = ParseTimestampPart(value, 0, 4);
+			const int month = ParseTimestampPart(value, 5, 2);
+			const int day = ParseTimestampPart(value, 8, 2);
+			const int hour = ParseTimestampPart(value, 11, 2);
+			const int minute = ParseTimestampPart(value, 14, 2);
+
+			if (year >= 1900 && month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
+				hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59)
+			{
+				const auto utc =
+					std::chrono::sys_days(
+						std::chrono::year(year) /
+						std::chrono::month(static_cast<unsigned>(month)) /
+						std::chrono::day(static_cast<unsigned>(day))) +
+					std::chrono::hours(hour) + std::chrono::minutes(minute);
+
+				const auto local = zone->to_local(utc);
+				date = std::format("{:%Y-%m-%d}", local);
+				time = std::format("{:%H:%M}", local);
+			}
+		}
+
+		std::string today;
+		std::string yesterday;
+		if (zone)
+		{
+			const auto nowLocal = zone->to_local(std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now()));
+			today = std::format("{:%Y-%m-%d}", nowLocal);
+			yesterday = std::format("{:%Y-%m-%d}", nowLocal - std::chrono::hours(24));
+		}
+		else
+		{
+			const auto now = std::chrono::system_clock::now();
+			today = std::format("{:%Y-%m-%d}", now);
+			yesterday = std::format("{:%Y-%m-%d}", now - std::chrono::hours(24));
+		}
 
 		if (date == today)
 		{
@@ -617,6 +675,36 @@ public:
 			return date + " at " + time;
 		}
 		return value;
+	}
+
+	std::shared_ptr<Elevate::Texture> GetProjectThumbnail(const Project& project)
+	{
+		if (!project.IsValid)
+		{
+			return nullptr;
+		}
+
+		const std::filesystem::path projectDir = std::filesystem::path(project.Path) / project.Name;
+		static constexpr std::array<const char*, 2> thumbnailFiles = { "thumbnail.png", "thumbnail.jpg" };
+
+		for (const char* fileName : thumbnailFiles)
+		{
+			const std::filesystem::path thumbnailPath = projectDir / fileName;
+			if (!std::filesystem::exists(thumbnailPath))
+			{
+				continue;
+			}
+
+			const std::string path = thumbnailPath.string();
+			auto [it, inserted] = m_projectThumbnails.try_emplace(path, nullptr);
+			if (inserted || !it->second)
+			{
+				it->second = Elevate::Texture::CreateFromFile(path);
+			}
+			return it->second;
+		}
+
+		return nullptr;
 	}
 
 	void DrawProject(const Project& project)
@@ -658,7 +746,7 @@ public:
 		ImVec4 mutedBadgeColor = Color::White;
 		mutedBadgeColor.w = 0.55f;
 
-		DrawBadge(lastOpened, Color::Accent, badgeX, badgeY);
+		DrawBadge(lastOpened, Color::Slate, badgeX, badgeY);
 		DrawBadge(wwiseBadge, project.UsesWwise ? Color::Green : mutedBadgeColor, badgeX, badgeY);
 		if (!project.IsValid)
 		{
@@ -673,14 +761,46 @@ public:
 
 		const ImVec2 thumbnailMin(thumbnailLeft, pos.y + verticalInset);
 		const ImVec2 thumbnailMax(thumbnailLeft + thumbnailSize, badgeBottom);
-		drawList->AddImageRounded(
-			(ImTextureID)m_createTexture->GetNativeHandle(),
-			thumbnailMin,
-			thumbnailMax,
-			ImVec2(0.0f, 0.0f), ImVec2(1.0f, 1.0f),
-			IM_COL32_WHITE,
-			12.0f
-		);
+
+		std::shared_ptr<Elevate::Texture> projectThumbnail = GetProjectThumbnail(project);
+		Elevate::Texture* thumbnailTexture = (projectThumbnail && projectThumbnail->IsTextureLoaded())
+			? projectThumbnail.get()
+			: (m_projectThumbnailPlaceholder
+				? m_projectThumbnailPlaceholder.get()
+				: m_createTexture.get());
+
+		ImVec2 uvMin(0.0f, 0.0f);
+		ImVec2 uvMax(1.0f, 1.0f);
+		if (thumbnailTexture && thumbnailTexture->GetWidth() > 0 && thumbnailTexture->GetHeight() > 0)
+		{
+			const float imageAspect = static_cast<float>(thumbnailTexture->GetWidth()) / static_cast<float>(thumbnailTexture->GetHeight());
+			const float boxAspect = (thumbnailMax.x - thumbnailMin.x) / (thumbnailMax.y - thumbnailMin.y);
+
+			if (imageAspect > boxAspect)
+			{
+				const float visible = boxAspect / imageAspect;
+				uvMin.x = (1.0f - visible) * 0.5f;
+				uvMax.x = 1.0f - uvMin.x;
+			}
+			else
+			{
+				const float visible = imageAspect / boxAspect;
+				uvMin.y = (1.0f - visible) * 0.5f;
+				uvMax.y = 1.0f - uvMin.y;
+			}
+		}
+
+		if (thumbnailTexture)
+		{
+			drawList->AddImageRounded(
+				(ImTextureID)thumbnailTexture->GetNativeHandle(),
+				thumbnailMin,
+				thumbnailMax,
+				uvMin, uvMax,
+				IM_COL32_WHITE,
+				12.0f
+			);
+		}
 		drawList->AddRect(thumbnailMin, thumbnailMax, ImGui::GetColorU32(ImGuiCol_Border), 12.0f, 0, 1.0f);
 
 		ImGui::SetCursorScreenPos(ImVec2(pos.x + maxWidth - optionButtonSize - padding, pos.y + (height - optionButtonSize) / 2));
