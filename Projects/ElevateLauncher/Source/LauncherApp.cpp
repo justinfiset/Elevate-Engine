@@ -1,15 +1,18 @@
 
 #include <algorithm>
 #include <array>
-#include <chrono>
+#include <charconv>
 #include <cstdint>
 #include <ctime>
+#include <filesystem>
+#include <format>
 #include <functional>
 #include <future>
 #include <memory>
 #include <span>
 #include <string>
 #include <string_view>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -23,7 +26,7 @@
 
 #include <ElevateEngine.h>
 
-import Elevate.Editor.Theme;
+import Elevate.Theme;
 
 using namespace EL;
 
@@ -36,6 +39,7 @@ namespace Color
 	inline const ImVec4 Orange = { 1.000f, 0.757f, 0.027f, 1.0f };
 	inline const ImVec4 Red = { 0.863f, 0.208f, 0.271f, 1.0f };
 	inline const ImVec4 Accent = { 0.2f, 0.4f, 0.8f, 1.0f };
+	inline const ImVec4 Slate = { 0.68f, 0.71f, 0.76f, 1.0f };
 	inline const ImVec4 White = { 1.0f, 1.0f, 1.0f, 1.0f };
 }
 
@@ -54,6 +58,8 @@ private:
 	std::shared_ptr<Elevate::Texture> m_elevateIcon = nullptr;
 	std::shared_ptr<Elevate::Texture> m_createTexture = nullptr;
 	std::shared_ptr<Elevate::Texture> m_voidTexture = nullptr;
+	std::shared_ptr<Elevate::Texture> m_projectThumbnailPlaceholder = nullptr;
+	std::unordered_map<std::string, std::shared_ptr<Elevate::Texture>> m_projectThumbnails;
 
 	ImFont* m_defaultFont = nullptr;
 	ImFont* m_headerFont = nullptr;
@@ -79,11 +85,12 @@ public:
 
 	void OnAttach() override
 	{
-		Elevate::Editor::SetDarkTheme();
+		Elevate::SetDarkTheme();
 
 		m_elevateIcon = Elevate::Texture::CreateFromFile("content://Textures/Elevate.png");
 		m_createTexture = Elevate::Texture::CreateFromFile("content://Textures/add-files.png");
 		m_voidTexture = Elevate::Texture::CreateFromFile("content://Textures/void.png");
+		m_projectThumbnailPlaceholder = Elevate::Texture::CreateFromFile("content://Textures/project-thumbnail.png");
 
 		ImGuiIO& io = ImGui::GetIO();
 		const std::string fontPath = Elevate::PathResolver::Resolve("content://Fonts/OpenSans_SemiCondensed-SemiBold.ttf").string();
@@ -269,6 +276,58 @@ public:
 		ImGui::PopStyleVar(3);
 	}
 
+	static ImVec4 WithAlpha(ImVec4 color, float alpha)
+	{
+		color.w = alpha;
+		return color;
+	}
+
+	void PushPopupStyle()
+	{
+		// Make popups feel like the input surface they open from.
+		ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
+		ImGui::PushStyleColor(ImGuiCol_Header, WithAlpha(Color::Accent, 0.35f));
+		ImGui::PushStyleColor(ImGuiCol_HeaderHovered, WithAlpha(Color::Accent, 0.55f));
+		ImGui::PushStyleColor(ImGuiCol_HeaderActive, WithAlpha(Color::Accent, 0.75f));
+
+		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(padding, padding));
+		ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 5.0f);
+		ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f);
+	}
+
+	void PopPopupStyle()
+	{
+		ImGui::PopStyleVar(3);
+		ImGui::PopStyleColor(4);
+	}
+
+	void PushInputButtonStyle()
+	{
+		// Buttons normally use Button colors, while input fields use FrameBg.
+		// Mirror FrameBg so a button reads as part of the same input surface.
+		ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImGui::GetStyleColorVec4(ImGuiCol_FrameBgHovered));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImGui::GetStyleColorVec4(ImGuiCol_FrameBgActive));
+	}
+
+	void PopInputButtonStyle()
+	{
+		ImGui::PopStyleColor(3);
+	}
+
+	void PushComboStyle()
+	{
+		// BeginCombo paints its arrow area with Button colors.
+		PushInputButtonStyle();
+		PushPopupStyle();
+	}
+
+	void PopComboStyle()
+	{
+		PopPopupStyle();
+		PopInputButtonStyle();
+	}
+
 	// Content panel drawing
 	void DrawProjectCreationMenu()
 	{
@@ -381,10 +440,14 @@ public:
 			ImGui::PopItemWidth();
 			ImGui::EndDisabled();
 			ImGui::SetCursorPos(ImVec2(btnPos.x + ImGui::GetContentRegionAvail().x - buttonSize - spacing, btnPos.y));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
+			PushInputButtonStyle();
 			if (ImGui::Button("..."))
 			{
 				Elevate::FileDialog::RequestSelectFolder("Select a directory", ".");
 			}
+			PopInputButtonStyle();
+			ImGui::PopStyleVar();
 
 			std::string selectedPath;
 			if (Elevate::FileDialog::DisplayAndGetResult(selectedPath))
@@ -412,6 +475,7 @@ public:
 			}
 
 			ImGui::Text("Template");
+			PushComboStyle();
 			if (ImGui::BeginCombo("##templateSelection", templateLabel))
 			{
 				for (int i = 0; i < templates.size(); i++)
@@ -430,6 +494,7 @@ public:
 				}
 				ImGui::EndCombo();
 			}
+			PopComboStyle();
 			ImGui::PopItemWidth();
 
 			ImGui::Dummy(ImVec2(ImGui::GetColumnWidth(), ImGui::GetContentRegionAvail().y - footerHeight - padding));
@@ -497,19 +562,278 @@ public:
 		PopInputStyle();
 	}
 
+	static float BadgeHeight()
+	{
+		return ImGui::GetTextLineHeight() + 8.0f;
+	}
+
+	static float BadgeWidth(const std::string& text)
+	{
+		return ImGui::CalcTextSize(text.c_str()).x + 16.0f;
+	}
+
+	static void DrawBadge(const std::string& text, ImVec4 color, float& x, float y)
+	{
+		const float width = BadgeWidth(text);
+		const float height = BadgeHeight();
+		const ImVec2 min(x, y);
+		const ImVec2 max(x + width, y + height);
+
+		ImVec4 bg = color;
+		bg.w *= 0.18f;
+		ImVec4 border = color;
+		border.w *= 0.6f;
+		ImVec4 textColor = color;
+		textColor.w = std::min(1.0f, textColor.w * 0.95f);
+
+		ImGui::GetWindowDrawList()->AddRectFilled(min, max, ImGui::GetColorU32(bg), 10.0f);
+		ImGui::GetWindowDrawList()->AddRect(min, max, ImGui::GetColorU32(border), 10.0f, 0, 1.0f);
+		ImGui::GetWindowDrawList()->AddText(
+			ImVec2(min.x + 8.0f, min.y + 4.0f),
+			ImGui::GetColorU32(textColor),
+			text.c_str()
+		);
+
+		x = max.x + 8.0f;
+	}
+
+	static int ParseTimestampPart(const std::string& text, size_t offset, size_t count)
+	{
+		if (offset + count > text.size())
+		{
+			return -1;
+		}
+
+		int result = 0;
+		const char* begin = text.data() + offset;
+		const char* end = begin + count;
+		const auto [ptr, ec] = std::from_chars(begin, end, result);
+		return (ec == std::errc{} && ptr == end) ? result : -1;
+	}
+
+	// chrono's time_zone/utc_clock APIs are unavailable in libc++ 18 and Emscripten,
+	// so convert the serialized UTC timestamp with portable civil-date arithmetic.
+	static long long DaysFromCivil(int year, unsigned month, unsigned day)
+	{
+		// Howard Hinnant's civil-date algorithm; returns days since 1970-01-01.
+		year -= month <= 2;
+		const int era = (year >= 0 ? year : year - 399) / 400;
+		const unsigned yearOfEra = static_cast<unsigned>(year - era * 400);
+		const int shiftedMonth = static_cast<int>(month) + (month > 2 ? -3 : 9);
+		const unsigned dayOfYear = static_cast<unsigned>((153 * shiftedMonth + 2) / 5) + day - 1;
+		const unsigned dayOfEra = yearOfEra * 365 + yearOfEra / 4 - yearOfEra / 100 + dayOfYear;
+		return static_cast<long long>(era) * 146097 + static_cast<long long>(dayOfEra) - 719468;
+	}
+
+	static bool ToLocalTm(std::time_t time, std::tm& out)
+	{
+#if defined(_WIN32) && !defined(__EMSCRIPTEN__)
+		return localtime_s(&out, &time) == 0;
+#else
+		return localtime_r(&time, &out) != nullptr;
+#endif
+	}
+
+	static std::string FormatTmDate(const std::tm& value)
+	{
+		return std::format("{:04d}-{:02d}-{:02d}", value.tm_year + 1900, value.tm_mon + 1, value.tm_mday);
+	}
+
+	static std::string FormatTmTime(const std::tm& value)
+	{
+		return std::format("{:02d}:{:02d}", value.tm_hour, value.tm_min);
+	}
+
+	static std::string FormatLastOpened(const std::string& value)
+	{
+		if (value.empty())
+		{
+			return "Never";
+		}
+
+		std::string date = value.substr(0, std::min<size_t>(10, value.size()));
+		std::string time = value.size() >= 16 ? value.substr(11, 5) : "";
+
+		if (value.size() >= 16 && (value[10] == 'T' || value[10] == ' '))
+		{
+			const int year = ParseTimestampPart(value, 0, 4);
+			const int month = ParseTimestampPart(value, 5, 2);
+			const int day = ParseTimestampPart(value, 8, 2);
+			const int hour = ParseTimestampPart(value, 11, 2);
+			const int minute = ParseTimestampPart(value, 14, 2);
+			const int second = value.size() >= 19 ? ParseTimestampPart(value, 17, 2) : 0;
+
+			if (year >= 1900 && month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
+				hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59)
+			{
+				const long long utcSeconds =
+					DaysFromCivil(year, static_cast<unsigned>(month), static_cast<unsigned>(day)) * 86400 +
+					hour * 3600 + minute * 60 + second;
+
+				std::tm local{};
+				if (ToLocalTm(static_cast<std::time_t>(utcSeconds), local))
+				{
+					date = FormatTmDate(local);
+					time = FormatTmTime(local);
+				}
+			}
+		}
+
+		const std::time_t now = std::time(nullptr);
+		std::tm todayTm{};
+		std::tm yesterdayTm{};
+		std::string today;
+		std::string yesterday;
+		if (ToLocalTm(now, todayTm))
+		{
+			today = FormatTmDate(todayTm);
+			if (ToLocalTm(now - static_cast<std::time_t>(86400), yesterdayTm))
+			{
+				yesterday = FormatTmDate(yesterdayTm);
+			}
+		}
+
+		if (date == today)
+		{
+			return "Today at " + time;
+		}
+		if (date == yesterday)
+		{
+			return "Yesterday at " + time;
+		}
+		if (!time.empty())
+		{
+			return date + " at " + time;
+		}
+		return value;
+	}
+
+	std::shared_ptr<Elevate::Texture> GetProjectThumbnail(const Project& project)
+	{
+		if (!project.IsValid)
+		{
+			return nullptr;
+		}
+
+		const std::filesystem::path projectDir = std::filesystem::path(project.Path) / project.Name;
+		static constexpr std::array<const char*, 2> thumbnailFiles = { "thumbnail.png", "thumbnail.jpg" };
+
+		for (const char* fileName : thumbnailFiles)
+		{
+			const std::filesystem::path thumbnailPath = projectDir / fileName;
+			if (!std::filesystem::exists(thumbnailPath))
+			{
+				continue;
+			}
+
+			const std::string path = thumbnailPath.string();
+			auto [it, inserted] = m_projectThumbnails.try_emplace(path, nullptr);
+			if (inserted || !it->second)
+			{
+				it->second = Elevate::Texture::CreateFromFile(path);
+			}
+			return it->second;
+		}
+
+		return nullptr;
+	}
+
 	void DrawProject(const Project& project)
 	{
 		ImVec2 pos = ImGui::GetCursorScreenPos();
-		float height = 60.0f;
 		float maxWidth = ImGui::GetContentRegionAvail().x - padding;
-		float maxTextWidth = maxWidth - closeButtonSize - padding;
 		ImVec4 textColor = project.IsValid ? Color::White : Color::Orange;
 
-		ImGui::PushID(std::string("project" + std::to_string(project.Id)).c_str());
-		ImGui::GetWindowDrawList()->AddRectFilled(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_FrameBg), 5.0f);
-		ImGui::GetWindowDrawList()->AddRect(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+		const float baseThumbnailSize = 72.0f;
+		float thumbnailSize = baseThumbnailSize;
+		const float thumbnailLeft = pos.x + padding;
+		const float thumbnailRight = thumbnailLeft + baseThumbnailSize;
 
-		float optionButtonSize = 30.0f;
+		ImGui::PushID(std::string("project" + std::to_string(project.Id)).c_str());
+		ImDrawList* drawList = ImGui::GetWindowDrawList();
+		drawList->ChannelsSplit(2);
+		drawList->ChannelsSetCurrent(1);
+
+		const float optionButtonSize = 32.0f;
+		const float textLeft = thumbnailRight + padding;
+		const float textRight = pos.x + maxWidth - optionButtonSize - padding * 2.0f;
+		const float windowX = ImGui::GetWindowPos().x;
+
+		ImGui::SetCursorScreenPos(ImVec2(textLeft, pos.y + padding));
+		ImGui::PushTextWrapPos(textRight - windowX);
+		ImGui::TextColored(textColor, "%s", project.Name.c_str());
+		ImGui::PopTextWrapPos();
+
+		ImGui::SetCursorScreenPos(ImVec2(textLeft, ImGui::GetCursorScreenPos().y));
+		ImGui::PushTextWrapPos(textRight - windowX);
+		ImGui::TextDisabled("%s", project.Path.c_str());
+		ImGui::PopTextWrapPos();
+
+		const std::string lastOpened = FormatLastOpened(project.LastOpened);
+		const std::string wwiseBadge = project.UsesWwise ? "Wwise" : "No Wwise";
+		float badgeX = textLeft;
+		float badgeY = ImGui::GetCursorScreenPos().y + 4.0f;
+
+		ImVec4 mutedBadgeColor = Color::White;
+		mutedBadgeColor.w = 0.55f;
+
+		DrawBadge(lastOpened, Color::Slate, badgeX, badgeY);
+		DrawBadge(wwiseBadge, project.UsesWwise ? Color::Green : mutedBadgeColor, badgeX, badgeY);
+		if (!project.IsValid)
+		{
+			DrawBadge("Missing", Color::Orange, badgeX, badgeY);
+		}
+
+		const float badgeBottom = badgeY + BadgeHeight();
+		const float contentHeight = badgeBottom - pos.y;
+		const float verticalInset = std::max(padding, contentHeight - thumbnailSize);
+		thumbnailSize = contentHeight - verticalInset;
+		const float height = contentHeight + verticalInset;
+
+		const ImVec2 thumbnailMin(thumbnailLeft, pos.y + verticalInset);
+		const ImVec2 thumbnailMax(thumbnailLeft + thumbnailSize, badgeBottom);
+
+		std::shared_ptr<Elevate::Texture> projectThumbnail = GetProjectThumbnail(project);
+		Elevate::Texture* thumbnailTexture = (projectThumbnail && projectThumbnail->IsTextureLoaded())
+			? projectThumbnail.get()
+			: (m_projectThumbnailPlaceholder
+				? m_projectThumbnailPlaceholder.get()
+				: m_createTexture.get());
+
+		ImVec2 uvMin(0.0f, 0.0f);
+		ImVec2 uvMax(1.0f, 1.0f);
+		if (thumbnailTexture && thumbnailTexture->GetWidth() > 0 && thumbnailTexture->GetHeight() > 0)
+		{
+			const float imageAspect = static_cast<float>(thumbnailTexture->GetWidth()) / static_cast<float>(thumbnailTexture->GetHeight());
+			const float boxAspect = (thumbnailMax.x - thumbnailMin.x) / (thumbnailMax.y - thumbnailMin.y);
+
+			if (imageAspect > boxAspect)
+			{
+				const float visible = boxAspect / imageAspect;
+				uvMin.x = (1.0f - visible) * 0.5f;
+				uvMax.x = 1.0f - uvMin.x;
+			}
+			else
+			{
+				const float visible = imageAspect / boxAspect;
+				uvMin.y = (1.0f - visible) * 0.5f;
+				uvMax.y = 1.0f - uvMin.y;
+			}
+		}
+
+		if (thumbnailTexture)
+		{
+			drawList->AddImageRounded(
+				(ImTextureID)thumbnailTexture->GetNativeHandle(),
+				thumbnailMin,
+				thumbnailMax,
+				uvMin, uvMax,
+				IM_COL32_WHITE,
+				12.0f
+			);
+		}
+		drawList->AddRect(thumbnailMin, thumbnailMax, ImGui::GetColorU32(ImGuiCol_Border), 12.0f, 0, 1.0f);
+
 		ImGui::SetCursorScreenPos(ImVec2(pos.x + maxWidth - optionButtonSize - padding, pos.y + (height - optionButtonSize) / 2));
 		ImVec2 optionsButtonPos = ImGui::GetCursorScreenPos();
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
@@ -518,8 +842,9 @@ public:
 			ImGui::OpenPopup("ProjectContextMenu");
 		}
 		ImGui::PopStyleVar();
-		ImGui::GetWindowDrawList()->AddRect(optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+		drawList->AddRect(optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
+		PushPopupStyle();
 		if (ImGui::BeginPopupContextItem("ProjectContextMenu"))
 		{
 			if (ImGui::MenuItem("Remove From List"))
@@ -528,13 +853,12 @@ public:
 			}
 			ImGui::EndPopup();
 		}
+		PopPopupStyle();
 
-		ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, pos.y + padding));
-		ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + maxWidth - padding * 4 - optionButtonSize);
-		ImGui::TextColored(textColor, "%s", project.Name.c_str());
-		ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, ImGui::GetCursorScreenPos().y));
-		ImGui::TextDisabled("%s", project.Path.c_str());
-		ImGui::PopTextWrapPos();
+		drawList->ChannelsSetCurrent(0);
+		drawList->AddRectFilled(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_FrameBg), 12.0f);
+		drawList->AddRect(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_Border), 12.0f);
+		drawList->ChannelsMerge();
 
 		ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + height + padding));
 		ImGui::Dummy(ImVec2(0.0f, 0.0f));

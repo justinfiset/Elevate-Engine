@@ -1,5 +1,7 @@
 
+#include <chrono>
 #include <filesystem>
+#include <format>
 #include <fstream>
 
 #include "ProjectManager.h"
@@ -27,6 +29,7 @@ namespace EL
 		project.Path = props.Path;
 		project.Id = (uint32_t)m_projectList.Projects.size();
 		project.UsesWwise = props.bUsesWwise;
+		project.LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
 		std::string projectDir = project.Path + "/" + project.Name;
 
 		// Check if the given path is valid
