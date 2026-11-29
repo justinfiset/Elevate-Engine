@@ -2,6 +2,13 @@ module;
 
 #include <cstdio>
 
+#ifdef EE_PLATFORM_WEB
+#include <emscripten.h>
+#include <fstream>
+#include <iterator>
+#include <string>
+#endif
+
 #include "imgui.h"
 #include "backends/imgui_impl_opengl3.h"
 #include "backends/imgui_impl_glfw.h"
@@ -19,6 +26,110 @@ namespace
 {
 	constexpr ImGuiKey FPSOverlayToggleKey = ImGuiKey_F3;
 	constexpr ImGuiKey FPSOverlayAlternateToggleKey = ImGuiKey_GraveAccent;
+
+#ifdef EE_PLATFORM_WEB
+	constexpr char WebIniStorageKey[] = "elevate.imgui.ini";
+
+	bool LoadIniFromLocalStorage(std::string& outIni)
+	{
+		const int byteLength = EM_ASM_INT(
+			{
+				const key = UTF8ToString($0);
+				try
+				{
+					const value = localStorage.getItem(key);
+					if (!value) return 0;
+					return lengthBytesUTF8(value);
+				}
+				catch (e)
+				{
+					return 0;
+				}
+			},
+			reinterpret_cast<int>(WebIniStorageKey)
+		);
+
+		if (byteLength <= 0)
+			return false;
+
+		std::string buffer(static_cast<size_t>(byteLength) + 1, '\0');
+		const int written = EM_ASM_INT(
+			{
+				const key = UTF8ToString($0);
+				try
+				{
+					const value = localStorage.getItem(key);
+					if (!value) return 0;
+					stringToUTF8(value, $1, $2);
+					return lengthBytesUTF8(value);
+				}
+				catch (e)
+				{
+					return 0;
+				}
+			},
+			reinterpret_cast<int>(WebIniStorageKey),
+			reinterpret_cast<int>(buffer.data()),
+			static_cast<int>(buffer.size())
+		);
+
+		if (written <= 0)
+			return false;
+
+		buffer.resize(static_cast<size_t>(written));
+		outIni = buffer;
+		return true;
+	}
+
+	bool LoadIniFromPreloadedFile(std::string& outIni)
+	{
+		std::ifstream file("/imgui.ini", std::ios::binary);
+		if (!file.good())
+			return false;
+
+		std::string contents((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+		if (contents.empty())
+			return false;
+
+		outIni = contents;
+		return true;
+	}
+
+	void LoadWebIniSettings()
+	{
+		std::string ini;
+		if (!LoadIniFromLocalStorage(ini))
+			LoadIniFromPreloadedFile(ini);
+
+		if (!ini.empty())
+			ImGui::LoadIniSettingsFromMemory(ini.c_str(), ini.size());
+	}
+
+	void SaveWebIniSettings()
+	{
+		size_t iniSize = 0;
+		const char* iniData = ImGui::SaveIniSettingsToMemory(&iniSize);
+		if (!iniData || iniSize == 0)
+			return;
+
+		EM_ASM(
+			{
+				const key = UTF8ToString($0);
+				const value = UTF8ToString($1, $2);
+				try
+				{
+					localStorage.setItem(key, value);
+				}
+				catch (e)
+				{
+				}
+			},
+			reinterpret_cast<int>(WebIniStorageKey),
+			reinterpret_cast<int>(iniData),
+			static_cast<int>(iniSize)
+		);
+	}
+#endif
 }
 
 Elevate::ImGuiLayer::ImGuiLayer()
@@ -43,6 +154,13 @@ void Elevate::ImGuiLayer::OnAttach()
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;  // Enable Gamepad Controls
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;	  // Enable Docking
 	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;	  // Enable Multi-Viewport / Platform Windows
+
+#ifdef EE_PLATFORM_WEB
+	// Web builds keep layout state in localStorage. The committed preloaded
+	// /imgui.ini is only the first-run default, so disable ImGui's MEMFS file IO.
+	io.IniFilename = nullptr;
+	LoadWebIniSettings();
+#endif
 
 	// io.ConfigViewportsNoAutoMerge = true;
 	// io.ConfigViewportsNoTaskBarIcon = true;
@@ -69,6 +187,14 @@ void Elevate::ImGuiLayer::OnAttach()
 
 void Elevate::ImGuiLayer::OnDetach()
 {
+#ifdef EE_PLATFORM_WEB
+	if (ImGui::GetCurrentContext() && ImGui::GetIO().WantSaveIniSettings)
+	{
+		SaveWebIniSettings();
+		ImGui::GetIO().WantSaveIniSettings = false;
+	}
+#endif
+
 	ImGui_ImplOpenGL3_Shutdown();
 	ImGui_ImplGlfw_Shutdown();
 	ImGui::DestroyContext();
@@ -117,6 +243,14 @@ void Elevate::ImGuiLayer::OnImGuiRenderEnd()
 #endif
 
 	ImGui::Render();
+
+#ifdef EE_PLATFORM_WEB
+	if (ImGui::GetIO().WantSaveIniSettings)
+	{
+		SaveWebIniSettings();
+		ImGui::GetIO().WantSaveIniSettings = false;
+	}
+#endif
 
 	// Rendering
 	ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
