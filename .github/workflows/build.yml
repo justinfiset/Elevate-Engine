@@ -379,3 +379,115 @@ jobs:
                   target-folder: dev
                   clean: true
                   commit-message: Deploy dev from ${{ github.sha }}
+
+    deploy-pr:
+        name: "Deploy / GitHub Pages / PR #${{ github.event.number }}"
+        # Fork PRs get a read-only GITHUB_TOKEN, so they cannot push previews.
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        needs: [build-validation]
+        runs-on: ubuntu-latest
+        concurrency:
+            group: ${{ github.workflow }}-github-pages-deploy-pr-${{ github.event.number }}
+            cancel-in-progress: true
+        permissions:
+            contents: write
+            pull-requests: write
+        steps:
+            - name: Download Web Editor Build
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: web-Editor_Release
+                  path: public/editor
+
+            - name: Download Web Runtime Build
+              uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+              with:
+                  name: web-Release
+                  path: public/runtime
+
+            - name: Create preview index
+              shell: bash
+              env:
+                  PR_NUMBER: ${{ github.event.number }}
+                  SHA: ${{ github.sha }}
+              run: |
+                  cat > public/index.html <<HTML
+                  <!doctype html>
+                  <html lang="en">
+                  <head>
+                      <meta charset="utf-8">
+                      <title>Elevate PR #${PR_NUMBER}</title>
+                  </head>
+                  <body>
+                      <h1>Elevate Engine PR #${PR_NUMBER}</h1>
+                      <p>Commit <code>${SHA}</code></p>
+                      <ul>
+                          <li><a href="editor/">Editor demo</a></li>
+                          <li><a href="runtime/">Runtime demo</a></li>
+                      </ul>
+                  </body>
+                  </html>
+                  HTML
+
+            - name: Deploy to GitHub Pages / PR
+              uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
+              with:
+                  folder: public
+                  branch: gh-pages
+                  target-folder: pr/${{ github.event.number }}
+                  clean: true
+                  commit-message: "Deploy PR #${{ github.event.number }} from ${{ github.sha }}"
+
+            - name: Write preview URL
+              shell: bash
+              run: |
+                  echo "### Web preview" >> "$GITHUB_STEP_SUMMARY"
+                  echo "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/pr/${{ github.event.number }}/" >> "$GITHUB_STEP_SUMMARY"
+
+            - name: Comment preview links on PR
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  PR_NUMBER: ${{ github.event.number }}
+                  REPOSITORY: ${{ github.repository }}
+                  OWNER: ${{ github.repository_owner }}
+                  REPO_NAME: ${{ github.event.repository.name }}
+                  SHA: ${{ github.sha }}
+              run: |
+                  set -euo pipefail
+
+                  marker='<!-- elevate-web-preview -->'
+                  editor_url="https://${OWNER}.github.io/${REPO_NAME}/pr/${PR_NUMBER}/editor/"
+                  runtime_url="https://${OWNER}.github.io/${REPO_NAME}/pr/${PR_NUMBER}/runtime/"
+
+                  cat > preview-comment.md <<EOF
+                  ${marker}
+                  ### Web preview
+
+                  Deployed from commit ${SHA}.
+
+                  - [Editor demo](${editor_url})
+                  - [Runtime demo](${runtime_url})
+
+                  This comment is updated automatically on each validated push.
+                  EOF
+
+                  gh api "repos/${REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate > preview-comments.json
+
+                  comment_ids="$(jq -r --arg marker "${marker}" 'map(select(.body | contains($marker))) | map(.id) | .[]' preview-comments.json)"
+
+                  first_id=""
+                  for id in ${comment_ids}; do
+                      if [ -z "${first_id}" ]; then
+                          first_id="${id}"
+                      else
+                          gh api --method DELETE "repos/${REPOSITORY}/issues/comments/${id}" > /dev/null
+                      fi
+                  done
+
+                  body="$(cat preview-comment.md)"
+                  if [ -n "${first_id}" ]; then
+                      gh api --method PATCH "repos/${REPOSITORY}/issues/comments/${first_id}" --field body="${body}" > /dev/null
+                  else
+                      gh api "repos/${REPOSITORY}/issues/${PR_NUMBER}/comments" --field body="${body}" > /dev/null
+                  fi
