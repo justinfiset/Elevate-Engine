@@ -44,6 +44,9 @@ export namespace Elevate
 
 		void Render() override;
 
+		// Capsule-specific constructor: dimensions match Elevate::CapsuleShape.
+		Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY = 0.0f, MaterialPtr material = nullptr);
+
 	private:
 		void LoadModel(const std::string& path);
 		static bool ParseModel(const std::filesystem::path& path, MeshData& data);

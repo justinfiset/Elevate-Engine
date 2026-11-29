@@ -52,8 +52,17 @@ void Elevate::Camera::Destroy()
 
 glm::mat4 Elevate::Camera::GenViewMatrix() const
 {
-	Transform& transform = gameObject->GetTransform();
-	return glm::lookAt(transform.GetPosition(), transform.GetPosition() + transform.GetForward(), transform.GetUp());
+	if (!gameObject)
+	{
+		return glm::mat4(1.0f);
+	}
+
+	const glm::mat4 world = gameObject->GenGlobalMatrix();
+	const glm::vec3 position = glm::vec3(world[3]);
+	const glm::vec3 forward = -glm::normalize(glm::vec3(world[2]));
+	const glm::vec3 up = glm::normalize(glm::vec3(world[1]));
+
+	return glm::lookAt(position, position + forward, up);
 }
 
 glm::mat4 Elevate::Camera::GenViewProjectionMatrix() const

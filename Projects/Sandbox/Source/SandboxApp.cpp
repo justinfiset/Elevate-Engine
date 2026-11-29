@@ -6,6 +6,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "FirstPerson/FirstPersonCamera.h"
+#include "FirstPerson/FirstPersonController.h"
+
 #include <ElevateEngine.h>
 
 class DebugLayer : public Elevate::SceneLayer
@@ -59,7 +62,6 @@ public:
 
 		m_demoCube = Elevate::GameObject::Create("Cube", m_scene);
 		Elevate::Model& demoModel1 = m_demoCube->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Cube);
-		Elevate::Camera& cam = m_demoCube->AddComponent<Elevate::Camera>();
 		m_demoCube->SetPosition({ 0.0f, 0.0f, 0.0f });
 		m_demoCube->SetRotation({ 0.0, -90.0f, 0.0f });
 
@@ -82,6 +84,33 @@ public:
 		plane->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Plane);
 		plane->SetScale({ 30.0f, 1.0f, 30.0f });
 		plane->SetPosition({ 0.0f, 0.1f, 0.0f });
+
+		constexpr float playerCapsuleRadius = 0.35f;
+		constexpr float playerCapsuleHalfHeight = 0.5f;
+		constexpr float playerCapsuleCenterY = -(playerCapsuleHalfHeight + playerCapsuleRadius);
+
+		auto player = Elevate::GameObject::Create("Player", m_scene);
+		player->AddComponent<Elevate::Model>(
+			playerCapsuleRadius,
+			playerCapsuleHalfHeight,
+			playerCapsuleCenterY
+		);
+		player->AddComponent<Sandbox::FirstPersonController>();
+		player->SetPosition({ 0.0f, 1.7f, 0.0f });
+
+		auto* playerCollider = &player->AddComponent<Elevate::CapsuleCollider>(
+			playerCapsuleRadius,
+			playerCapsuleHalfHeight
+		);
+		playerCollider->SetCenter({ 0.0f, playerCapsuleCenterY, 0.0f });
+
+		if (auto* rigidbody = player->GetComponent<Elevate::Rigidbody>())
+		{
+			rigidbody->SetType(Elevate::RigidbodyType::Kinematic);
+		}
+
+		auto playerCamera = Elevate::GameObject::Create("Player Camera", m_scene, player);
+		playerCamera->AddComponent<Sandbox::FirstPersonCamera>();
 
 		SceneLayer::OnAttach();
 	}
@@ -111,16 +140,16 @@ public:
 	}
 };
 
-class Sandbox : public Elevate::Application
+class SandboxApp : public Elevate::Application
 {
 public:
-	Sandbox()
+	SandboxApp()
 	{
 #ifdef EE_USES_WWISE
 		Elevate::SoundEngine::SetImplementation(new Elevate::WwiseSoundEngine());
 #endif
 	}
-	~Sandbox() = default;
+	~SandboxApp() = default;
 
 	void OnCreateLayers() override
 	{
@@ -131,5 +160,5 @@ public:
 
 Elevate::Application* Elevate::CreateApplication()
 {
-	return new Sandbox();
+	return new SandboxApp();
 }

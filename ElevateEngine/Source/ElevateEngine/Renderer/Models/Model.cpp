@@ -53,10 +53,12 @@ namespace Elevate
 		case PrimitiveType::UVSphere:
 			m_batchedMesh = Mesh::GenerateUVSphere(1.0f, 36, 18);
 			break;
+		case PrimitiveType::Capsule:
+			m_batchedMesh = Mesh::GenerateCapsule();
+			break;
 		case PrimitiveType::Cubesphere:
 		case PrimitiveType::Icosphere:
 		case PrimitiveType::Cylinder:
-		case PrimitiveType::Capsule:
 		case PrimitiveType::Plane:
 			m_batchedMesh = Mesh::GeneratePlane(1.0f, 1);
 			break;
@@ -84,6 +86,12 @@ namespace Elevate
 	Model::~Model()
 	{
 		*m_alive = false;
+	}
+
+	Model::Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY, MaterialPtr material)
+	{
+		SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
+		m_batchedMesh = Mesh::GenerateCapsule(capsuleRadius, capsuleHalfHeight, 16, 8, capsuleCenterY);
 	}
 
 	void Model::SetMaterial(MaterialPtr material)

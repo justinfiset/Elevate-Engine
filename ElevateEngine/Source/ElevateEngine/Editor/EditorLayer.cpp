@@ -213,6 +213,14 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::UVSphere);
 					}
 				}
+				if (ImGui::MenuItem("Capsule")) {
+					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+					if (scene)
+					{
+						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Capsule", scene);
+						obj->AddComponent<Elevate::Model>(PrimitiveType::Capsule);
+					}
+				}
 				// TODO ADD OTHER MODELS
 				ImGui::EndMenu();
 			}

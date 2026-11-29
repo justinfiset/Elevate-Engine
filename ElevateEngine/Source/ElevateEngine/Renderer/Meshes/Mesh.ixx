@@ -55,6 +55,7 @@ export namespace Elevate
 		static Mesh GenerateCube(float size = 1.0f);
 		static Mesh GenerateUVSphere(float radius, int latitudes, int longitudes);
 		static Mesh GenerateCubephere(float radius, int subdivision);
+		static Mesh GenerateCapsule(float radius = 0.35f, float halfHeight = 0.5f, int segments = 16, int capRings = 8, float centerY = 0.0f);
 		static Mesh GenerateQuad(float size = 1.0f);
 		static Mesh GeneratePlane(float size, int resolution);
 
@@ -65,7 +66,6 @@ export namespace Elevate
 		Cubesphere,
 		Icosphere,
 		Cylinder,
-		Capsule,
 		Torus,
 		*/
 	private:

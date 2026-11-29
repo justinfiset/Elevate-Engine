@@ -193,6 +193,95 @@ namespace Elevate
 		return Mesh();
 	}
 
+	Mesh Mesh::GenerateCapsule(float radius, float halfHeight, int segments, int capRings, float centerY)
+	{
+		if (radius <= 0.0f) radius = 0.35f;
+		if (halfHeight < 0.0f) halfHeight = 0.0f;
+		if (segments < 3) segments = 3;
+		if (capRings < 2) capRings = 2;
+
+		const float pi = std::acos(-1.0f);
+		std::vector<Vertex> vertices;
+		std::vector<uint32_t> indices;
+
+		const uint32_t ringVertexCount = static_cast<uint32_t>(segments) + 1;
+		const int ringCount = (capRings + 1) + 1 + capRings;
+
+		auto addRing = [&](float y, float radial, float normalRadial, float normalY, float v)
+		{
+			for (int segment = 0; segment <= segments; ++segment)
+			{
+				const float theta = (2.0f * pi * segment) / segments;
+
+				Vertex vertex;
+				vertex.Position = {
+					radial * cosf(theta),
+					y + centerY,
+					radial * sinf(theta)
+				};
+				vertex.Normal = {
+					normalRadial * cosf(theta),
+					normalY,
+					normalRadial * sinf(theta)
+				};
+				vertex.TexCoords = {
+					static_cast<float>(segment) / segments,
+					v
+				};
+
+				vertices.push_back(vertex);
+			}
+		};
+
+		int ring = 0;
+		auto ringV = [&]() { return static_cast<float>(ring++) / (ringCount - 1); };
+
+		// Bottom hemisphere: south pole -> equator at -halfHeight.
+		for (int i = 0; i <= capRings; ++i)
+		{
+			const float phi = -pi * 0.5f + (pi * 0.5f) * i / capRings;
+			addRing(
+				-halfHeight + radius * sinf(phi),
+				radius * cosf(phi),
+				cosf(phi),
+				sinf(phi),
+				ringV()
+			);
+		}
+
+		// Top edge of the cylindrical section.
+		addRing(halfHeight, radius, 1.0f, 0.0f, ringV());
+
+		// Top hemisphere: equator at +halfHeight -> north pole.
+		for (int i = 1; i <= capRings; ++i)
+		{
+			const float phi = (pi * 0.5f) * i / capRings;
+			addRing(
+				halfHeight + radius * sinf(phi),
+				radius * cosf(phi),
+				cosf(phi),
+				sinf(phi),
+				ringV()
+			);
+		}
+
+		for (int r = 0; r < ringCount - 1; ++r)
+		{
+			for (int segment = 0; segment < segments; ++segment)
+			{
+				const uint32_t current = r * ringVertexCount + segment;
+				const uint32_t next = current + ringVertexCount;
+
+				indices.insert(indices.end(), {
+					current, next, current + 1,
+					next, next + 1, current + 1
+				});
+			}
+		}
+
+		return Mesh(vertices, indices, {});
+	}
+
 	Mesh Mesh::GenerateQuad(float size)
 	{
 		float halfSize = size * 0.5f;

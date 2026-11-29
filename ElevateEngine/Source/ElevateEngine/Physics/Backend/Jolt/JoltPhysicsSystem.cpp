@@ -144,10 +144,25 @@ namespace Elevate::Jolt
 
 	void JoltPhysicsSystem::Update(float deltaTime)
 	{
-		if (GetGameState() == GameContextState::Runtime)
+		if (GetGameState() != GameContextState::Runtime)
 		{
-			constexpr float PHYSICS_TIMESTEP = 1.0f / 30.0f;
+			m_accumulator = 0.0f;
+			return;
+		}
 
+		constexpr float PHYSICS_TIMESTEP = 1.0f / 30.0f;
+		constexpr int MAX_STEPS_PER_FRAME = 8;
+
+		// Push transform-driven bodies into Jolt before simulating so the
+		// collision world sees the current player position even on frames where
+		// no fixed step is due.
+		SyncKinematicBodies();
+
+		m_accumulator += deltaTime;
+
+		int stepCount = 0;
+		while (m_accumulator >= PHYSICS_TIMESTEP && stepCount < MAX_STEPS_PER_FRAME)
+		{
 			m_PhysicsSystem.Update(
 				PHYSICS_TIMESTEP,
 				1,
@@ -155,9 +170,17 @@ namespace Elevate::Jolt
 				m_JobSystem
 			);
 
-			SyncDynamicBodies();
-			SyncKinematicBodies();
+			m_accumulator -= PHYSICS_TIMESTEP;
+			++stepCount;
 		}
+
+		// Drop leftover debt instead of spiralling after a long stall.
+		if (stepCount == MAX_STEPS_PER_FRAME)
+		{
+			m_accumulator = 0.0f;
+		}
+
+		SyncDynamicBodies();
 	}
 
 	JPH::EMotionType GetBodyMotionType(const IPhysicsRigidbody* rigidbody)
@@ -181,6 +204,8 @@ namespace Elevate::Jolt
 
 	void JoltPhysicsSystem::FlushAllBodies()
 	{
+		m_accumulator = 0.0f;
+
 		while (!m_Bodies.empty())
 		{
 			RemoveRigidbody(m_Bodies.back().rigidbody);
@@ -298,7 +323,25 @@ namespace Elevate::Jolt
 
 	void JoltPhysicsSystem::SyncKinematicBodies()
 	{
-		// todo implement this.
+		for (auto& body : m_Bodies)
+		{
+			IPhysicsRigidbody* rigidbody = body.rigidbody;
+
+			if (!rigidbody->IsKinematic())
+			{
+				continue;
+			}
+
+			const glm::vec3 position = rigidbody->GetPosition();
+			const glm::quat rotation = rigidbody->GetRotation();
+
+			m_BodyInterface->SetPositionAndRotation(
+				body.bodyID,
+				JPH::RVec3(position.x, position.y, position.z),
+				JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w),
+				JPH::EActivation::Activate
+			);
+		}
 	}
 
 	///////////////////////////////////////////////////////////////////////

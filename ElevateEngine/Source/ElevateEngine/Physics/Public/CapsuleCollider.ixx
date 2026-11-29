@@ -30,7 +30,7 @@ export namespace Elevate
 
 	private:
 		CapsuleShape m_Shape;
-		//PROPERTY(m_Shape, FlattenTag())
+		PROPERTY(m_Shape, FlattenTag());
 
 		END_COMPONENT();
 	};

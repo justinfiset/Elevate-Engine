@@ -115,5 +115,7 @@ namespace Elevate::Jolt
 
 		JPH::BodyID m_TestCube;
 		JPH::BodyID m_TestFloor;
+
+		float m_accumulator = 0.0f;
 	};
 }

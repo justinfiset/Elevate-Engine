@@ -28,6 +28,17 @@ namespace Elevate
 		return m_data.m_type;
 	}
 
+	void Rigidbody::SetType(RigidbodyType type)
+	{
+		if (m_data.m_type == type)
+		{
+			return;
+		}
+
+		m_data.m_type = type;
+		PhysicsSystem::Get().RebuildRigidbody(this);
+	}
+
 	bool Rigidbody::IsDynamic() const
 	{
 		return m_data.m_type == RigidbodyType::Dynamic;
