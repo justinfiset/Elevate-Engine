@@ -19,6 +19,8 @@ Build/bin/<Configuration>-emscripten-wasm32/<Project>/
 
 Use `Editor_Debug` or `Editor_Release` for editor-capable builds and `Release` or `Dist` for runtime builds. For the online demo, prefer `Editor_Release`: it keeps the editor UI without the large debug info that makes `Editor_Debug` WASM builds slow to download.
 
+The HTML shell shows a small loading card while Emscripten downloads and preloads the WASM and assets. It uses the editor's Hazy Dark palette (near-black window, slate border, blue `#4296F9` accent) and updates its status line from `Module.setStatus`; it fades out on `Module.onRuntimeInitialized` and reports failures through `Module.onAbort`.
+
 By default the whole project `Content/` directory is preloaded. A project can add `web.preload.txt` next to its `.eeproj` to list only the Content files the Web build needs, one relative path per line. Sandbox uses this to avoid shipping its unused skybox images.
 
 Editor-capable Web builds load their first-run ImGui layout from a committed `imgui.web.ini` in the project folder, falling back to `ElevateEngine/Resources/Web/imgui.ini`. Layout changes are persisted in browser `localStorage` under `elevate.imgui.ini` instead of the Emscripten filesystem, so they survive reloads. The native `imgui.ini` remains user-specific and is not used by Web builds.

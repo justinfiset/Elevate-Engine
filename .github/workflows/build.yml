@@ -432,6 +432,24 @@ jobs:
                   </html>
                   HTML
 
+                  # The Web builds place their HTML under Sandbox/, so a bare
+                  # editor/ or runtime/ directory has no index.html for Pages.
+                  for demo in editor runtime; do
+                      cat > "public/${demo}/index.html" <<HTML
+                  <!doctype html>
+                  <html lang="en">
+                  <head>
+                      <meta charset="utf-8">
+                      <meta http-equiv="refresh" content="0; url=Sandbox/">
+                      <title>Elevate Engine - ${demo}</title>
+                  </head>
+                  <body>
+                      <p>Redirecting to the <a href="Sandbox/">Sandbox demo</a>.</p>
+                  </body>
+                  </html>
+                  HTML
+                  done
+
             - name: Deploy to GitHub Pages / PR
               uses: JamesIves/github-pages-deploy-action@fa24774553152dd7873cd16ebd8d959b010c5445 # v4
               with:
