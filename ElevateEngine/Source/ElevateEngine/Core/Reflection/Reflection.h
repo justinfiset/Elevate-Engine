@@ -1,8 +1,10 @@
 #pragma once
 
-#include <vector>
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <typeindex>
+#include <vector>
 
 #include <ElevateEngine/Foundations/Compilation/CompilerDiagnostics.h>
 
@@ -19,9 +21,8 @@ import Elevate.Serialization.PropertyField;
 #ifdef EE_EDITOR_BUILD
 import Elevate.Renderer.Texture;
 import Elevate.Editor.Types.EditorTypeTrait;
+import Elevate.Editor.Resources;
 #endif
-// Necessary even for non editor builds as the variable is still used
-import Elevate.Editor.Icons;
 
 #define EE_REQUIRE_SEMICOLON static_assert(true, "")
 
@@ -51,7 +52,7 @@ import Elevate.Editor.Icons;
                     {
 
 #define ENUM_VALUE(name) \
-                        { #name, static_cast<int64_t>(EnumType::name) },
+                        { #name, static_cast<std::int64_t>(EnumType::name) },
 
 #define END_ENUM(EnumName) \
                     }); \

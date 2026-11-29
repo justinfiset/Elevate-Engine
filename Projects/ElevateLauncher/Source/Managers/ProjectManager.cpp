@@ -1,7 +1,10 @@
-#include "ProjectManager.h"
+
+#include <chrono>
+#include <filesystem>
+#include <format>
 #include <fstream>
 
-#include <filesystem>
+#include "ProjectManager.h"
 
 import Elevate;
 
@@ -26,6 +29,7 @@ namespace EL
 		project.Path = props.Path;
 		project.Id = (uint32_t)m_projectList.Projects.size();
 		project.UsesWwise = props.bUsesWwise;
+		project.LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
 		std::string projectDir = project.Path + "/" + project.Name;
 
 		// Check if the given path is valid
@@ -235,9 +239,15 @@ namespace EL
 
 	void ProjectManager::RemoveProjectFromList(uint32_t projectId)
 	{
-		auto it = std::find_if(m_projectList.Projects.begin(), m_projectList.Projects.end(), [projectId](const Project& project) {
-			return project.Id == projectId;
-			});
+		auto it = m_projectList.Projects.end();
+		for (auto candidate = m_projectList.Projects.begin(); candidate != m_projectList.Projects.end(); ++candidate)
+		{
+			if (candidate->Id == projectId)
+			{
+				it = candidate;
+				break;
+			}
+		}
 
 		if (it != m_projectList.Projects.end())
 		{

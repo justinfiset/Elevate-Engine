@@ -3,6 +3,8 @@ module;
 #include <glm/glm.hpp>          // iwyu: keep
 #include <glm/gtc/type_ptr.hpp> // iwyu: keep
 
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <format>
 
@@ -25,7 +27,7 @@ import Elevate.Renderer.Camera;
 import Elevate.Renderer.Framebuffers;
 // Editor
 import Elevate.Editor.Camera;
-import Elevate.Editor.Layer;
+import Elevate.Editor.Selection;
 
 void Elevate::Editor::ScenePanel::OnImGuiRender()
 {
@@ -88,32 +90,36 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 	else
 		window_width = (uint32_t)(qtY * arX);
 
-	// we rescale the framebuffer to the actual window size here and reset the glViewport 
-	auto& framebuffer = Renderer::GetMainFramebuffer();
-	framebuffer.Rescale(window_width, window_height);
-	Renderer::SetViewport(0, 0, window_width, window_height);
+	const ImGuiIO& io = ImGui::GetIO();
+	const float scaleX = io.DisplayFramebufferScale.x > 0.0f ? io.DisplayFramebufferScale.x : 1.0f;
+	const float scaleY = io.DisplayFramebufferScale.y > 0.0f ? io.DisplayFramebufferScale.y : 1.0f;
+	const uint32_t framebufferWidth = std::max(1u, static_cast<uint32_t>(std::lround(window_width * scaleX)));
+	const uint32_t framebufferHeight = std::max(1u, static_cast<uint32_t>(std::lround(window_height * scaleY)));
 
-	Camera* cam = EditorLayer::Get().GetCamera();
+	auto& framebuffer = Renderer::GetMainFramebuffer();
+	framebuffer.Rescale(framebufferWidth, framebufferHeight);
+	Renderer::SetViewport(0, 0, framebufferWidth, framebufferHeight);
+
+	Camera* cam = CameraManager::GetEditor();
 	if (cam != nullptr && cam->GetProjection() != nullptr)
 	{
 		cam->GetProjection()->SetSize(window_width, window_height);
 	}
 
-	// we get the screen position of the window
 	ImVec2 pos = ImGui::GetCursorScreenPos();
 	ImGui::Image((ImTextureID)framebuffer.GetColorAttachmentHandle(), ImVec2((float)window_width, (float)window_height), ImVec2(0, 1), ImVec2(1, 0));
 
 	// ImGuizmo //////////////////////////////////////////
 	if (Application::GetGameState() == EditorMode)
 	{
-		std::weak_ptr<EEObject> selectedObject = EditorLayer::Get().GetSelectedObject();
+		std::weak_ptr<EEObject> selectedObject = Editor::Selection::GetSelectedObject();
 		std::shared_ptr<GameObject> selectedShared = nullptr;
 		if (selectedObject.lock())
 		{
 			selectedShared = std::dynamic_pointer_cast<GameObject>(selectedObject.lock());
 		}
 
-		Camera* cam = EditorLayer::Get().GetCamera();
+		Camera* cam = CameraManager::GetEditor();
 		if (selectedShared)
 		{
 			ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());

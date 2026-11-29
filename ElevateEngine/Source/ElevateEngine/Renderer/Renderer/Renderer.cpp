@@ -1,6 +1,7 @@
 module;
 
 #include <string>
+#include <cstddef>
 #include <random>
 #include <memory>
 #include <vector>
@@ -9,7 +10,7 @@ module;
 
 #include <glm/glm.hpp>
 
-#include <ElevateEngine/Platform/OpenGL/Renderer/OpenGLRendererAPI.h>
+#include <ElevateEngine/Renderer/RendererBackend.h>
 
 module Elevate.Renderer.Renderer;
 
@@ -18,16 +19,24 @@ import Elevate.Foundations.CoreLogger;
 import Elevate.Core.Scene;
 
 import Elevate.Renderer.Cubemap;
+import Elevate.Renderer.Commands.RenderBucket;
+import Elevate.Renderer.Framebuffers;
+import Elevate.Renderer.Materials.Material;
 import Elevate.Renderer.Scene.Lighting;
 import Elevate.Renderer.Lights.Light;
-import Elevate.Renderer.Lights.DirectionalLight;
+import Elevate.Renderer.Lights.Contract;
 import Elevate.Renderer.Debug.DebugRenderer;
 
-constexpr uint32_t DEFAULT_SHADOW_RESOLUTION = 2048;
+#ifdef EE_PLATFORM_WEB
+constexpr uint16_t AO_KERNER_SAMPLE_COUNT = 8;
+#else
 constexpr uint16_t AO_KERNER_SAMPLE_COUNT = 64;
+#endif
+constexpr uint32_t DEFAULT_SHADOW_RESOLUTION = 2048;
 
 namespace Elevate
 {
+	Renderer::APIFactory Renderer::s_apiFactory = nullptr;
 	RendererStorage Renderer::s_data = RendererStorage();
 	RenderState Renderer::s_currentState = RenderState();
 	std::unique_ptr<RendererAPI> Renderer::s_API;
@@ -67,9 +76,21 @@ namespace Elevate
 
 	static bool s_isStateCacheValid = false;
 
+	std::unique_ptr<RendererAPI> Renderer::CreateAPI()
+	{
+		return s_apiFactory ? s_apiFactory() : nullptr;
+	}
+
 	void Renderer::Init(uint32_t width, uint32_t height)
 	{
-		s_API = std::make_unique<OpenGLRendererAPI>();
+		RendererBackend::Register();
+
+		RenderBucket::SetDispatcher(&Renderer::Dispatch);
+		Material::SetRendererBindings(&Renderer::BindShader, &Renderer::BindTexture);
+		Framebuffer::SetRendererFunctions(&Renderer::SetViewport, &Renderer::SetClearColor, &Renderer::Clear);
+		SceneLighting::SetShaderBinder(&Renderer::BindShader);
+
+		s_API = Renderer::CreateAPI();
 
 		// Create the quad to render to the screen
 		s_fullscreenQuad = Mesh::GenerateQuad(2.0f);
@@ -100,7 +121,9 @@ namespace Elevate
 		InitShadowRenderer();
 		InitLightingRenderer(width, height);
 		InitSSAORenderer(width, height);
+#ifndef EE_PLATFORM_WEB
 		InitBloomRenderer(width, height);
+#endif
 
 		CoreLogger::Info("Initialized the renderer.");
 	}
@@ -116,11 +139,21 @@ namespace Elevate
 
 	void Renderer::InitSSAORenderer(uint32_t width, uint32_t height)
 	{
+#ifdef EE_PLATFORM_WEB
+		s_ssaoShader = ShaderManager::LoadShader(
+			"ssao",
+			"engine://Shaders/SSAO.vert",
+			"engine://Shaders/SSAO.frag",
+			"",
+			"#define KERNEL_SIZE 8\n"
+		);
+#else
 		s_ssaoShader = ShaderManager::LoadShader(
 			"ssao",
 			"engine://Shaders/SSAO.vert",
 			"engine://Shaders/SSAO.frag"
 		);
+#endif
 
 		s_ssaoBlurShader = ShaderManager::LoadShader(
 			"ssaoBlur",
@@ -153,7 +186,7 @@ namespace Elevate
 			.Mipmaps(false)
 			.Build();
 
-		s_ssaoNoiseTexture = Texture::CreateFromData(ssaoNoise.data(), noiseMeta);
+		s_ssaoNoiseTexture = Texture::CreateFromData(reinterpret_cast<const std::byte*>(ssaoNoise.data()), noiseMeta);
 
 		s_ssaoKernel.reserve(AO_KERNER_SAMPLE_COUNT);
 		for (int i = 0; i < AO_KERNER_SAMPLE_COUNT; i++)
@@ -175,15 +208,19 @@ namespace Elevate
 			s_ssaoKernel.push_back(sample);
 		}
 
-		// Create the Framebuffer
-		s_ssaoFramebuffer.reset(Framebuffer::Create(width, height, { TextureFormat::RGBA }));		// todo R8 (red)
-		s_ssaoBlurFramebuffer.reset(Framebuffer::Create(width, height, { TextureFormat::RGBA })); // todo R8 (red)
+#ifdef EE_PLATFORM_WEB
+		const uint32_t ssaoWidth = width > 1 ? width / 2 : 1;
+		const uint32_t ssaoHeight = height > 1 ? height / 2 : 1;
+#else
+		const uint32_t ssaoWidth = width;
+		const uint32_t ssaoHeight = height;
+#endif
+		s_ssaoFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA }));		// todo R8 (red)
+		s_ssaoBlurFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA })); // todo R8 (red)
 	}
 
 	void Renderer::InitBloomRenderer(uint32_t width, uint32_t height)
 	{
-		s_bloomMipChain.clear();
-
 		s_bloomDownsampleShader = ShaderManager::LoadShader(
 			"BloomDownscale",
 			"engine://Shaders/BloomDownscale.vert",
@@ -196,10 +233,21 @@ namespace Elevate
 			"engine://Shaders/BloomUpscale.frag"
 		);
 
+		InitBloomFramebuffers(width, height);
+	}
+
+	void Renderer::InitBloomFramebuffers(uint32_t width, uint32_t height)
+	{
+		s_bloomMipChain.clear();
+
 		uint32_t currentWidth = width / 2;
 		uint32_t currentHeight = height / 2;
 
+#ifdef EE_PLATFORM_WEB
+		const uint8_t maxMips = 3;
+#else
 		const uint8_t maxMips = 6;
+#endif
 		for (uint8_t i = 0; i < maxMips; i++)
 		{
 			if (currentWidth < 1 || currentHeight < 1)
@@ -522,18 +570,19 @@ namespace Elevate
 		auto* dirLight = s_data.ActiveLighting->GetDirLight();
 		if (dirLight)
 		{
-			DirectionalShadowSettings settings = dirLight->m_shadowSettings;
+			const DirectionalShadowSettings& settings = dirLight->GetShadowSettings();
+			const int shadowResolution = settings.Resolution;
 
 			BindShader(s_shadowShader);
 
 			if (settings.CastShadows)
 			{
 				// Rescale the framebuffer if the resolution was edited
-				if (s_directionalShadowMaps[0]->GetWidth() != settings.Resolution || s_directionalShadowMaps[0]->GetHeight() != settings.Resolution)
+				if (s_directionalShadowMaps[0]->GetWidth() != static_cast<uint32_t>(shadowResolution) || s_directionalShadowMaps[0]->GetHeight() != static_cast<uint32_t>(shadowResolution))
 				{
 					for (int i = 0; i < SHADOW_CASCADE_COUNT; i++)
 					{
-						s_directionalShadowMaps[i]->Rescale(settings.Resolution, settings.Resolution);
+						s_directionalShadowMaps[i]->Rescale(static_cast<uint32_t>(shadowResolution), static_cast<uint32_t>(shadowResolution));
 					}
 				}
 
@@ -570,13 +619,27 @@ namespace Elevate
 
 	void Renderer::RenderSkybox()
 	{
-		if (s_data.ActiveCubemap)
+		const Cubemap* cubemap = s_data.ActiveCubemap;
+		if (!cubemap)
 		{
-			glm::mat4 view = glm::mat4(glm::mat3(s_data.View));
-			s_data.ActiveCubemap->SetProjectionMatrix(s_data.Projection);
-			s_data.ActiveCubemap->SetViewMatrix(view);
-			s_data.ActiveCubemap->Draw();
+			return;
 		}
+
+		const std::shared_ptr<Shader>& shader = cubemap->GetShader();
+		if (!shader)
+		{
+			return;
+		}
+
+		glm::mat4 view = glm::mat4(glm::mat3(s_data.View));
+		shader->SetUniformMatrix4fv("projection", s_data.Projection);
+		shader->SetUniformMatrix4fv("view", view);
+
+		PushRenderState(cubemap->GetRenderState());
+		BindShader(shader);
+		RendererBackend::BindCubemapTexture(cubemap->GetTextureID(), 0);
+		shader->SetUniform1i("skybox", 0);
+		DrawArray(cubemap->GetVertexArray().get(), DrawPrimitiveType::Triangles);
 	}
 
 	void Renderer::RenderGeometry()
@@ -696,6 +759,11 @@ namespace Elevate
 
 	void Renderer::RenderBloom()
 	{
+		if (s_bloomMipChain.empty() || !s_bloomDownsampleShader || !s_bloomUpsampleShader)
+		{
+			return;
+		}
+
 		RenderState state;
 
 		state.BlendMode = BlendModeType::None;

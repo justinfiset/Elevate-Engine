@@ -1,0 +1,9 @@
+# Web packaging allowlist for the Sandbox demo.
+# Paths are relative to Content/.
+Models/backpack.obj
+Models/backpack.mtl
+Models/diffuse.jpg
+Models/normal.png
+Models/specular.jpg
+Models/ao.jpg
+Shaders/ColorTest.frag

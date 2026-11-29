@@ -2,6 +2,8 @@ module;
 
 #include <stdio.h>
 #include <format>
+#include <functional>
+#include <string>
 
 #include <rapidjson/document.h>
 #include <rapidjson/allocators.h>
@@ -9,33 +11,14 @@ module;
 #include <rapidjson/encodings.h>
 #include <rapidjson/rapidjson.h>
 
-#if defined(EE_PLATFORM_WINDOWS)
-#include <ElevateEngine/Platform/Windows/WindowsWindow.h>
-#elif defined(EE_PLATFORM_WEB)
-#include <ElevateEngine/Platform/Web/WebWindow.h>
-#elif defined(EE_PLATFORM_LINUX)
-#include <ElevateEngine/Platform/Linux/LinuxWindow.h>
-#else
-#error "Unknown platform! Cannot create window on this platform."
-#endif
-
 module Elevate.Core.Window;
 
 import Elevate.Foundations.CoreLogger;
 import Elevate.Core.Events.ApplicationEvent;
+import Elevate.Core.Events.Event;
 
 namespace Elevate
 {
-#if defined(EE_PLATFORM_WINDOWS)
-	using PlatformWindow = WindowsWindow;
-#elif defined(EE_PLATFORM_WEB)
-	using PlatformWindow = WebWindow;
-#elif defined(EE_PLATFORM_LINUX)
-	using PlatformWindow = LinuxWindow;
-#else
-#error "Unknown platform! Cannot create window on this platform."
-#endif
-
 	WindowProps::WindowProps(const std::string appConfigFilePath)
 	{
 		// TODO put this part in a util somehwerre to get the document
@@ -82,7 +65,7 @@ namespace Elevate
 
 	Window* Window::Create(const WindowProps& props)
 	{
-		return new PlatformWindow(props);
+		return CreatePlatformWindow(props);
 	}
 
 	void Window::Init(const WindowProps& props)
@@ -90,6 +73,8 @@ namespace Elevate
 		m_Data.Title = props.Title;
 		m_Data.Width = props.Width;
 		m_Data.Height = props.Height;
+		m_Data.FramebufferWidth = props.Width;
+		m_Data.FramebufferHeight = props.Height;
 		CoreLogger::Trace("Creating window: {} ({}x{})", props.Title.c_str(), props.Width, props.Height);
 	}
 
