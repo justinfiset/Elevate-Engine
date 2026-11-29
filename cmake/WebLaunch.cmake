@@ -3,7 +3,7 @@
 # `web` preset, then serve the resulting project with emrun. They are grouped
 # under the owning project's solution folder.
 
-set(EE_WEB_CONFIG "Editor_Debug" CACHE STRING "Fallback configuration for WebRun targets when no multi-config value is available")
+set(EE_WEB_CONFIG "Editor_Release" CACHE STRING "Fallback configuration for WebRun targets when no multi-config value is available")
 set_property(CACHE EE_WEB_CONFIG PROPERTY STRINGS ${ELEVATE_CONFIGS})
 set(EE_EMSDK_ROOT "$ENV{EMSDK}" CACHE PATH "Fallback Emscripten SDK root for the Visual Studio WebRun targets")
 set(EE_NINJA_EXECUTABLE "" CACHE FILEPATH "Ninja executable used by the Visual Studio WebRun targets")
