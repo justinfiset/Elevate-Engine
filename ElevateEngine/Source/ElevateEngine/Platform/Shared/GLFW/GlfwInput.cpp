@@ -51,3 +51,23 @@ glm::vec2 Elevate::GlfwInput::GetMousePositionImpl()
 
 	return { (float)xpos, (float)ypos };
 }
+
+void Elevate::GlfwInput::SetCursorModeImpl(Elevate::CursorMode mode)
+{
+	m_cursorMode = mode;
+
+	auto window = static_cast<GLFWwindow*>(Application::Get().GetWindow().GetNativeWindow());
+
+	switch (mode)
+	{
+	case Elevate::CursorMode::Normal:
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+		break;
+	case Elevate::CursorMode::Hidden:
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_HIDDEN);
+		break;
+	case Elevate::CursorMode::Locked:
+		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+		break;
+	}
+}

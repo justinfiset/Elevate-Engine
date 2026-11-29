@@ -30,9 +30,6 @@ namespace Elevate
 		float baseCamSpeed = 0.5f;
 
 #if defined(EE_PLATFORM_WEB)
-		// Ctrl + WASD is intercepted by the browser (Save, Select All, Bookmark,
-		// Close Tab), and Shift + right-click opens Firefox's native context menu
-		// before the page can cancel it. Space has neither problem.
 		constexpr KeyCode SprintKey = KeyCode::Space;
 #else
 		constexpr KeyCode SprintKey = KeyCode::LeftShift;
@@ -60,7 +57,9 @@ namespace Elevate
 		gameObject->SetPosition(gameObject->GetPosition() + offset);
 
 		if (!m_followCursor)
+		{
 			return;
+		}
 
 		float xpos = Input::GetMouseX();
 		float ypos = Input::GetMouseY();

@@ -12,6 +12,7 @@ namespace Elevate {
 	protected:
 		//Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() override;
+		virtual void SetCursorModeImpl(CursorMode mode) override;
 	};
 }
 

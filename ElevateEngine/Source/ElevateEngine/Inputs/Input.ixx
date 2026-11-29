@@ -2,6 +2,7 @@ module;
 
 #include <glm/glm.hpp>
 #include <ctype.h>
+#include <cstdint>
 #include <memory>
 
 export module Elevate.Input;
@@ -18,6 +19,13 @@ export import Elevate.Input.Joystick;
 
 export namespace Elevate
 {
+	enum class CursorMode : uint8_t
+	{
+		Normal,
+		Hidden,
+		Locked
+	};
+
 	class Input
 	{
 	public:
@@ -42,8 +50,14 @@ export namespace Elevate
 		inline static float GetMouseX() { return GetMousePosition().x; }
 		inline static float GetMouseY() { return GetMousePosition().y; }
 
+		// Cursor capture. Use Locked for FPS mouse look and Normal to restore UI
+		// interaction. Web pointer lock must be requested from a user gesture.
+		inline static void SetCursorMode(CursorMode mode) { s_Instance->SetCursorModeImpl(mode); }
+		inline static CursorMode GetCursorMode() { return s_Instance->m_cursorMode; }
+
 		// Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() = 0;
+		virtual void SetCursorModeImpl(CursorMode mode) = 0;
 
 		// Has to be called before polling events to reset all the intermediates states of the keys (down or up)
 		inline static void ManageMidStates() { s_Instance->inputBuffer.ManageMidSates(); }
@@ -68,6 +82,9 @@ export namespace Elevate
 		{
 			s_Instance->inputBuffer.SetMouseButtonReleased(e.GetMouseButton());
 		}
+
+	protected:
+		CursorMode m_cursorMode = CursorMode::Normal;
 
 	private:
 		Internal::InputBuffer inputBuffer;

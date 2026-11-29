@@ -130,6 +130,11 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners() const
 
 void Elevate::Camera::RenderWhenSelected()
 {
+	if (!m_projection)
+	{
+		return;
+	}
+
 	DrawDebugFrustum();
 }
 
