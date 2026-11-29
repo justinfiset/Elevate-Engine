@@ -1,0 +1,37 @@
+<map id="ElevateEngine/Source/ElevateEngine/Core/Window" name="ElevateEngine/Source/ElevateEngine/Core/Window">
+<area shape="rect" id="node1" href="dir_0a5c5870f47453f20d325346f0830bd2.html" title="Scene" alt="" coords="27,130,88,158"/>
+<area shape="rect" id="node2" href="dir_3265b8c9be5ae292a2fa00689628eaa4.html" title="Transform" alt="" coords="112,130,198,158"/>
+<area shape="rect" id="node3" href="dir_509bcdc9a154d7cee5de0d23f26a2844.html" title="Assets" alt="" coords="222,130,287,158"/>
+<area shape="rect" id="node4" href="dir_54e5998fe67e1c3273b16d0bb62ad920.html" title="Objects" alt="" coords="312,130,382,158"/>
+<area shape="rect" id="node5" href="dir_5f7eff262c960f3e3a30a16b8e8178bd.html" title="Layers" alt="" coords="406,130,471,158"/>
+<area shape="rect" id="node6" href="dir_6abb30827d8e8cc062eb4567d50a814b.html" title="Profiling" alt="" coords="495,130,569,158"/>
+<area shape="rect" id="node7" href="dir_7e1e1b95a785ec5e4be0c8650a6922b6.html" title="Types" alt="" coords="594,130,652,158"/>
+<area shape="rect" id="node8" href="dir_923a8598f722c643578323b5953bab14.html" title="Reflection" alt="" coords="676,130,762,158"/>
+<area shape="rect" id="node9" href="dir_a52e5938d8b21155805440fccc288aa8.html" title="Events" alt="" coords="786,130,851,158"/>
+<area shape="rect" id="node10" href="dir_c87267822c6f2302438caf23eae40172.html" title="Application" alt="" coords="876,130,970,158"/>
+<area shape="rect" id="node11" href="dir_6064e5cc5237f5d00457794514a448db.html" title="Window" alt="" coords="495,54,569,82"/>
+<area shape="poly" id="edge1" href="dir_000100_000075.html" alt="" coords="492,74,329,95,218,111,103,132,102,127,218,106,328,89,497,72"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000100_000075.html" title="2" alt="" coords="103,129,111,146"/>
+<area shape="poly" id="edge2" href="dir_000100_000092.html" alt="" coords="495,79,213,132,212,127,494,73"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000100_000092.html" title="1" alt="" coords="214,129,222,146"/>
+<area shape="poly" id="edge3" href="dir_000100_000001.html" alt="" coords="498,79,303,132,301,127,492,79"/>
+<area shape="rect" id="edge3-headlabel" href="dir_000100_000001.html" title="1" alt="" coords="303,128,311,145"/>
+<area shape="poly" id="edge4" href="dir_000100_000057.html" alt="" coords="501,82,394,127,393,122,496,83"/>
+<area shape="rect" id="edge4-headlabel" href="dir_000100_000057.html" title="1" alt="" coords="395,122,403,139"/>
+<area shape="poly" id="edge5" href="dir_000100_000049.html" alt="" coords="518,82,468,123,466,118,513,83"/>
+<area shape="rect" id="edge5-headlabel" href="dir_000100_000049.html" title="1" alt="" coords="471,117,479,134"/>
+<area shape="poly" id="edge6" href="dir_000100_000066.html" alt="" coords="534,81,534,116,530,113,530,84"/>
+<area shape="rect" id="edge6-headlabel" href="dir_000100_000066.html" title="1" alt="" coords="536,103,544,120"/>
+<area shape="poly" id="edge7" href="dir_000100_000093.html" alt="" coords="549,80,597,121,592,119,547,85"/>
+<area shape="rect" id="edge7-headlabel" href="dir_000100_000093.html" title="1" alt="" coords="594,103,602,120"/>
+<area shape="poly" id="edge8" href="dir_000100_000069.html" alt="" coords="566,80,674,124,669,124,565,85"/>
+<area shape="rect" id="edge8-headlabel" href="dir_000100_000069.html" title="1" alt="" coords="668,107,676,124"/>
+<area shape="poly" id="edge9" href="dir_000100_000035.html" alt="" coords="570,76,773,129,768,130,569,81"/>
+<area shape="rect" id="edge9-headlabel" href="dir_000100_000035.html" title="5" alt="" coords="766,112,774,129"/>
+<area shape="poly" id="edge10" href="dir_000100_000000.html" alt="" coords="569,73,863,129,858,130,569,79"/>
+<area shape="rect" id="edge10-headlabel" href="dir_000100_000000.html" title="1" alt="" coords="855,112,863,129"/>
+<area shape="rect" id="node12" href="dir_d62e76c0d86e9b3187ff9460429c42f2.html" title="Foundations" alt="" coords="994,130,1094,158"/>
+<area shape="poly" id="edge11" href="dir_000100_000038.html" alt="" coords="569,71,743,92,981,129,976,129,742,97,569,76"/>
+<area shape="rect" id="edge11-headlabel" href="dir_000100_000038.html" title="2" alt="" coords="973,112,981,129"/>
+<area shape="rect" id="clust1" href="dir_8da6647db9584a8f13ded450386f84f0.html" title="Core" alt="" coords="16,16,980,168"/>
+</map>

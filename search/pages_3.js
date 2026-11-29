@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['demo_0',['Web Build Demo',['../md_README.html#autotoc_md0',1,'']]],
-  ['directory_20structure_1',['Directory Structure',['../md_README.html#autotoc_md2',1,'']]],
-  ['download_20the_20project_2',['Download the Project',['../md_README.html#autotoc_md4',1,'']]]
+  ['clang_0',['Linux / Clang',['../md_README.html#autotoc_md8',1,'']]],
+  ['code_1',['VS Code',['../md_README.html#autotoc_md7',1,'']]],
+  ['configurations_2',['Configurations',['../md_README.html#autotoc_md11',1,'']]],
+  ['configure_20and_20build_3',['Configure and Build',['../md_README.html#autotoc_md4',1,'']]]
 ];
