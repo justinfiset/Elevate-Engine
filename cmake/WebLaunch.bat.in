@@ -16,6 +16,15 @@ set "EE_WEB_OUTPUT=%EE_WEB_OUTPUT_ROOT%\%EE_WEB_CONFIG%-%EE_WEB_OUTPUT_TAGS%\%EE
 
 if defined EMSDK for %%I in ("%EMSDK%") do set "EE_EMSDK_FROM_ENV=%%~fI"
 if defined EE_EMSDK_FROM_ENV if exist "%EE_EMSDK_FROM_ENV%\emsdk_env.bat" set "EE_EMSDK_ROOT=%EE_EMSDK_FROM_ENV%"
+
+rem Visual Studio is often launched without the emsdk environment. If the
+rem cache has no root, derive it from the emsdk command already on PATH.
+if not exist "%EE_EMSDK_ROOT%\emsdk_env.bat" (
+  for /f "delims=" %%I in ('where emsdk 2^>nul') do (
+    for %%J in ("%%~fI\..") do set "EE_EMSDK_ROOT=%%~fJ"
+  )
+)
+
 if not exist "%EE_EMSDK_ROOT%\emsdk_env.bat" goto :no_sdk
 call "%EE_EMSDK_ROOT%\emsdk_env.bat"
 if errorlevel 1 goto :sdk_failed

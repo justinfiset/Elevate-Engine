@@ -19,18 +19,63 @@ function(ee_web_link_settings target projectDir isEditorCapable)
   )
 
   set(engineResources "${CMAKE_SOURCE_DIR}/ElevateEngine/Resources/Engine")
+  set(engineWebResources "${CMAKE_SOURCE_DIR}/ElevateEngine/Resources/Web")
   set(editorResources "${CMAKE_SOURCE_DIR}/ElevateEngine/Resources/Editor")
   set(projectContent "${projectDir}/Content")
   set(projectConfig "${projectDir}/app.config")
 
+  # The Web layout must be committed. A project may provide its own
+  # imgui.web.ini; otherwise the engine default is used. The native
+  # user-specific imgui.ini is intentionally not used by Web builds.
+  set(projectWebIni "${projectDir}/imgui.web.ini")
+  set(defaultWebIni "${engineWebResources}/imgui.ini")
+  if(EXISTS "${projectWebIni}")
+    set(webIni "${projectWebIni}")
+  elseif(EXISTS "${defaultWebIni}")
+    set(webIni "${defaultWebIni}")
+  else()
+    set(webIni "")
+  endif()
+
+  set(preloadPairs "${engineResources}|/Engine")
+
+  # A project can ship web.preload.txt to list only the Content files needed
+  # by the Web build. Paths are relative to Content/. Without that file the
+  # entire Content directory is preloaded, which is convenient but expensive.
+  set(projectWebPreloadList "${projectDir}/web.preload.txt")
+  if(EXISTS "${projectWebPreloadList}")
+    file(STRINGS "${projectWebPreloadList}" webPreloadEntries ENCODING UTF-8)
+    foreach(entry IN LISTS webPreloadEntries)
+      string(STRIP "${entry}" entry)
+      string(REPLACE "\\" "/" entry "${entry}")
+      if(entry STREQUAL "" OR entry MATCHES "^[;#]")
+        continue()
+      endif()
+      if(IS_ABSOLUTE "${entry}" OR entry MATCHES "^\\.\\.")
+        message(WARNING "Ignoring invalid Web preload entry '${entry}' in ${projectWebPreloadList}")
+        continue()
+      endif()
+      string(REGEX REPLACE "/+$" "" mountEntry "${entry}")
+      set(sourcePath "${projectContent}/${entry}")
+      if(EXISTS "${sourcePath}")
+        list(APPEND preloadPairs "${sourcePath}|/Content/${mountEntry}")
+      else()
+        message(WARNING "Web preload entry not found: ${sourcePath}")
+      endif()
+    endforeach()
+  elseif(EXISTS "${projectContent}")
+    list(APPEND preloadPairs "${projectContent}|/Content")
+  endif()
+
+  list(APPEND preloadPairs
+    "${projectConfig}|/app.config"
+    "${webIni}|/imgui.ini"
+  )
+
   # Each preload must stay in a single SHELL: group. CMake deduplicates
   # repeated bare "--preload-file" entries, which turns later paths into
   # linker inputs instead of Emscripten preload arguments.
-  foreach(pair IN ITEMS
-      "${engineResources}|/Engine"
-      "${projectContent}|/Content"
-      "${projectConfig}|/app.config"
-    )
+  foreach(pair IN LISTS preloadPairs)
     string(REPLACE "|" ";" pair "${pair}")
     list(GET pair 0 sourcePath)
     list(GET pair 1 mountPath)
@@ -38,12 +83,6 @@ function(ee_web_link_settings target projectDir isEditorCapable)
       target_link_options(${target} PRIVATE "SHELL:--preload-file ${sourcePath}@${mountPath}")
     endif()
   endforeach()
-
-  if(EXISTS "${projectDir}/imgui.ini")
-    target_link_options(${target} PRIVATE
-      "SHELL:--preload-file ${projectDir}/imgui.ini@/imgui.ini"
-    )
-  endif()
 
   if(isEditorCapable AND EXISTS "${editorResources}")
     foreach(cfg Editor_Debug Editor_Release)
