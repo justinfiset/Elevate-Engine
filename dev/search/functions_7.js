@@ -41,7 +41,7 @@ var searchData=
   ['getcount_38',['GetCount',['../classElevate_1_1OpenGLIndexBuffer.html#a2ddcc7da9590b9a7632182e09f3b693c',1,'Elevate::OpenGLIndexBuffer::GetCount()'],['../classElevate_1_1IndexBuffer.html#a570867c83f87881bbd71c3f0d433d348',1,'Elevate::IndexBuffer::GetCount()'],['../classElevate_1_1RenderCommandQueue.html#ac6c29f836079730bbf866eaea830c2a4',1,'Elevate::RenderCommandQueue::GetCount()']]],
   ['getcurrent_39',['GetCurrent',['../classElevate_1_1CameraManager.html#a3ebfe8165be953d5615650d7551fe62a',1,'Elevate::CameraManager']]],
   ['getcurrentscene_40',['GetCurrentScene',['../classElevate_1_1SceneManager.html#ae02b4b25cac35269b9641bbc771049b6',1,'Elevate::SceneManager::GetCurrentScene()'],['../classElevate_1_1SceneManager.html#a5187bb8ce8c51aa699e8fa20c7376c25',1,'Elevate::SceneManager::GetCurrentScene(SceneType type)']]],
-  ['getcurrenttheme_41',['GetCurrentTheme',['../namespaceElevate_1_1Editor.html#a8a2639c49409a80cfc2b9d84e7a2fcba',1,'Elevate::Editor']]],
+  ['getcurrenttheme_41',['GetCurrentTheme',['../namespaceElevate.html#a30af0b75290d96ec0780ec2fab4aedc4',1,'Elevate']]],
   ['getcurrenttime_42',['GetCurrentTime',['../classElevate_1_1Time.html#ab2c84a0a69e223039e7fa4a3797191a1',1,'Elevate::Time']]],
   ['getdataapitype_43',['GetDataAPIType',['../namespaceElevate.html#af5a38a4b356e2b30f17e2cf472956263',1,'Elevate']]],
   ['getdatatypecount_44',['GetDataTypeCount',['../namespaceElevate.html#aa579c3ec0db34eaa309e53c8ad46e33d',1,'Elevate']]],

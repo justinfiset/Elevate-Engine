@@ -1,12 +1,11 @@
 var module__Elevate_8Renderer_8Shaders =
 [
     [ "ShaderAsset", "classElevate_1_1ShaderAsset.html", null ],
-    [ "ShaderManager", "classElevate_1_1ShaderManager.html", "classElevate_1_1ShaderManager" ],
     [ "Shader", "classElevate_1_1Shader.html", "classElevate_1_1Shader" ],
     [ "DefaultShader", "classElevate_1_1DefaultShader.html", null ],
+    [ "ShaderManager", "classElevate_1_1ShaderManager.html", "classElevate_1_1ShaderManager" ],
     [ "Elevate::Shader::NativeFactory", "module__Elevate_8Renderer_8Shaders.html#a014c012257e24e9e36d14460423e6503", null ],
     [ "Elevate::Shader::Factory", "module__Elevate_8Renderer_8Shaders.html#ab1ca71d9360c0bde409f3a30618c5048", null ],
-    [ "Elevate::ShaderManager::ShaderManager", "module__Elevate_8Renderer_8Shaders.html#aaab1730fdccf82b09ab0b3c96f6b1898", null ],
     [ "Elevate::Shader::~Shader", "module__Elevate_8Renderer_8Shaders.html#a714d4f722c39bd3324cbcb5a1d51f8a5", null ],
     [ "Elevate::Shader::GetID", "module__Elevate_8Renderer_8Shaders.html#ac3bf590544000b69e30b07af76789710", null ],
     [ "Elevate::Shader::GetHashCode", "module__Elevate_8Renderer_8Shaders.html#a09d5dbd111060c2e4c20bac3b848146b", null ],
@@ -49,12 +48,13 @@ var module__Elevate_8Renderer_8Shaders =
     [ "Elevate::Shader::Unbind", "module__Elevate_8Renderer_8Shaders.html#ab5a1adf76c875a6ebe59f546ee0b28fc", null ],
     [ "Elevate::Shader::ExtractReflectionData", "module__Elevate_8Renderer_8Shaders.html#ab715fbd55eae07b5695276730d298d58", null ],
     [ "Elevate::Shader::SetInitializationStatus", "module__Elevate_8Renderer_8Shaders.html#a1a0776f3ae7e8339d4d18197773d58b5", null ],
+    [ "Elevate::ShaderManager::ShaderManager", "module__Elevate_8Renderer_8Shaders.html#aaab1730fdccf82b09ab0b3c96f6b1898", null ],
+    [ "Elevate::ShaderUniforms::Model", "module__Elevate_8Renderer_8Shaders.html#a3343b774e318960cf17756cbffa123da", null ],
+    [ "Elevate::ShaderUniforms::ViewProj", "module__Elevate_8Renderer_8Shaders.html#ab97a7397488e003379f1c5ef37159b66", null ],
+    [ "Elevate::ShaderUniforms::CamPos", "module__Elevate_8Renderer_8Shaders.html#a440ad6ecb7b0d520c7edddcd08634a40", null ],
     [ "Elevate::EE_DEFAULT_SHADER", "module__Elevate_8Renderer_8Shaders.html#af248b211467042baced8a56cdb70ca8b", null ],
     [ "Elevate::EE_ERROR_SHADER", "module__Elevate_8Renderer_8Shaders.html#a09f6ade2f41bb3bbbdc50bca934d13a8", null ],
     [ "Elevate::EE_DEFAULT_SHADER_GUID", "module__Elevate_8Renderer_8Shaders.html#a0c1549b00ce864a0e3b33551e5a44868", null ],
     [ "Elevate::EE_ERROR_SHADER_GUID", "module__Elevate_8Renderer_8Shaders.html#a00f1598620a3b6ab4630bf46c186524e", null ],
-    [ "Elevate::ShaderUniforms::Model", "module__Elevate_8Renderer_8Shaders.html#a3343b774e318960cf17756cbffa123da", null ],
-    [ "Elevate::ShaderUniforms::ViewProj", "module__Elevate_8Renderer_8Shaders.html#ab97a7397488e003379f1c5ef37159b66", null ],
-    [ "Elevate::ShaderUniforms::CamPos", "module__Elevate_8Renderer_8Shaders.html#a440ad6ecb7b0d520c7edddcd08634a40", null ],
     [ "Elevate::Internal::ShaderHeader", "module__Elevate_8Renderer_8Shaders.html#ac298862eb4ae70869e4545bca21af44f", null ]
 ];

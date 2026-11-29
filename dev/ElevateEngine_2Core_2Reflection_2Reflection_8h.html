@@ -113,11 +113,10 @@ $(function(){initNavTree('ElevateEngine_2Core_2Reflection_2Reflection_8h.html','
 <code>import <a class="el" href="TypeRegistry_8ixx_source.html">Elevate.Core.Types.TypeRegistry</a>;</code><br />
 <code>import <a class="el" href="ReflectionTags_8ixx_source.html">Elevate.Core.Reflection.ReflectionTags</a>;</code><br />
 <code>import <a class="el" href="PropertyField_8ixx_source.html">Elevate.Serialization.PropertyField</a>;</code><br />
-<code>import Elevate.Editor.Resources;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for Reflection.h:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="ElevateEngine_2Core_2Reflection_2Reflection_8h__incl.svg" width="4104" height="780"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" loading="lazy" frameborder="0" src="ElevateEngine_2Core_2Reflection_2Reflection_8h__incl.svg" width="3747" height="780"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
@@ -181,21 +180,21 @@ Macros</h2></td></tr>
 <div class="line">        <span class="keywordflow">return</span> <span class="keyword">false</span>; \</div>
 <div class="line">    } \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
-<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_a4076abcead5e6bec28d9b7e99d32102b"><div class="ttname"><a href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div><div class="ttdeci">#define EE_REQUIRE_SEMICOLON</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00028">Reflection.h:28</a></div></div>
-<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_ad2bb496c7f0b331e05cd728b248159a0"><div class="ttname"><a href="#ad2bb496c7f0b331e05cd728b248159a0">BEGIN_OBJECT</a></div><div class="ttdeci">#define BEGIN_OBJECT(T,...)</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00124">Reflection.h:124</a></div></div>
+<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_a4076abcead5e6bec28d9b7e99d32102b"><div class="ttname"><a href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div><div class="ttdeci">#define EE_REQUIRE_SEMICOLON</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00027">Reflection.h:27</a></div></div>
+<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_ad2bb496c7f0b331e05cd728b248159a0"><div class="ttname"><a href="#ad2bb496c7f0b331e05cd728b248159a0">BEGIN_OBJECT</a></div><div class="ttdeci">#define BEGIN_OBJECT(T,...)</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00123">Reflection.h:123</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00195">195</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  195</span><span class="preprocessor">#define BEGIN_COMPONENT(T, ...) \</span></div>
-<div class="line"><span class="lineno">  196</span><span class="preprocessor">BEGIN_OBJECT(T, __VA_ARGS__); \</span></div>
-<div class="line"><span class="lineno">  197</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  198</span><span class="preprocessor">    virtual bool RemoveFromGameObject() override { \</span></div>
-<div class="line"><span class="lineno">  199</span><span class="preprocessor">        if (gameObject) { \</span></div>
-<div class="line"><span class="lineno">  200</span><span class="preprocessor">            gameObject-&gt;RemoveComponent&lt;T&gt;(); \</span></div>
-<div class="line"><span class="lineno">  201</span><span class="preprocessor">            return true; \</span></div>
-<div class="line"><span class="lineno">  202</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  203</span><span class="preprocessor">        return false; \</span></div>
-<div class="line"><span class="lineno">  204</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  205</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00194">194</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  194</span><span class="preprocessor">#define BEGIN_COMPONENT(T, ...) \</span></div>
+<div class="line"><span class="lineno">  195</span><span class="preprocessor">BEGIN_OBJECT(T, __VA_ARGS__); \</span></div>
+<div class="line"><span class="lineno">  196</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  197</span><span class="preprocessor">    virtual bool RemoveFromGameObject() override { \</span></div>
+<div class="line"><span class="lineno">  198</span><span class="preprocessor">        if (gameObject) { \</span></div>
+<div class="line"><span class="lineno">  199</span><span class="preprocessor">            gameObject-&gt;RemoveComponent&lt;T&gt;(); \</span></div>
+<div class="line"><span class="lineno">  200</span><span class="preprocessor">            return true; \</span></div>
+<div class="line"><span class="lineno">  201</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  202</span><span class="preprocessor">        return false; \</span></div>
+<div class="line"><span class="lineno">  203</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  204</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -222,16 +221,16 @@ Macros</h2></td></tr>
 <div class="line">                    #EnumName, \</div>
 <div class="line">                    {</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00045">45</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   45</span><span class="preprocessor">#define BEGIN_ENUM(EnumName) \</span></div>
-<div class="line"><span class="lineno">   46</span><span class="preprocessor">    template&lt;&gt; \</span></div>
-<div class="line"><span class="lineno">   47</span><span class="preprocessor">    struct EnumRegistrar&lt;EnumName&gt; { \</span></div>
-<div class="line"><span class="lineno">   48</span><span class="preprocessor">        using EnumType = EnumName; \</span></div>
-<div class="line"><span class="lineno">   49</span><span class="preprocessor">        static void Ensure() { \</span></div>
-<div class="line"><span class="lineno">   50</span><span class="preprocessor">            static const bool registered = [] { \</span></div>
-<div class="line"><span class="lineno">   51</span><span class="preprocessor">                ::Elevate::TypeRegistry::RegisterEnum&lt;EnumType&gt;( \</span></div>
-<div class="line"><span class="lineno">   52</span><span class="preprocessor">                    #EnumName, \</span></div>
-<div class="line"><span class="lineno">   53</span><span class="preprocessor">                    {</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00044">44</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   44</span><span class="preprocessor">#define BEGIN_ENUM(EnumName) \</span></div>
+<div class="line"><span class="lineno">   45</span><span class="preprocessor">    template&lt;&gt; \</span></div>
+<div class="line"><span class="lineno">   46</span><span class="preprocessor">    struct EnumRegistrar&lt;EnumName&gt; { \</span></div>
+<div class="line"><span class="lineno">   47</span><span class="preprocessor">        using EnumType = EnumName; \</span></div>
+<div class="line"><span class="lineno">   48</span><span class="preprocessor">        static void Ensure() { \</span></div>
+<div class="line"><span class="lineno">   49</span><span class="preprocessor">            static const bool registered = [] { \</span></div>
+<div class="line"><span class="lineno">   50</span><span class="preprocessor">                ::Elevate::TypeRegistry::RegisterEnum&lt;EnumType&gt;( \</span></div>
+<div class="line"><span class="lineno">   51</span><span class="preprocessor">                    #EnumName, \</span></div>
+<div class="line"><span class="lineno">   52</span><span class="preprocessor">                    {</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -272,25 +271,25 @@ Macros</h2></td></tr>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 <div class="ttc" id="aclassElevate_1_1TypeRegistry_html_aa6c6581fd3e98227c28bbddbd726e722"><div class="ttname"><a href="classElevate_1_1TypeRegistry.html#aa6c6581fd3e98227c28bbddbd726e722">Elevate::TypeRegistry::GetCleanedName</a></div><div class="ttdeci">static std::string GetCleanedName(std::string rawName)</div><div class="ttdef"><b>Definition</b> <a href="TypeRegistry_8cpp_source.html#l00026">TypeRegistry.cpp:26</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00124">124</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  124</span><span class="preprocessor">#define BEGIN_OBJECT(T, ...) \</span></div>
-<div class="line"><span class="lineno">  125</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  126</span><span class="preprocessor">    using ThisType = T; \</span></div>
-<div class="line"><span class="lineno">  127</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  128</span><span class="preprocessor">    inline static struct T##ClassEntry { \</span></div>
-<div class="line"><span class="lineno">  129</span><span class="preprocessor">        T##ClassEntry() { \</span></div>
-<div class="line"><span class="lineno">  130</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddClassToStack(#T); \</span></div>
-<div class="line"><span class="lineno">  131</span><span class="preprocessor">            ClassName = ::Elevate::TypeRegistry::GetCleanedName(#T); \</span></div>
-<div class="line"><span class="lineno">  132</span><span class="preprocessor">            HasBaseClass = false; \</span></div>
-<div class="line"><span class="lineno">  133</span><span class="preprocessor">            Options = { __VA_ARGS__ }; \</span></div>
-<div class="line"><span class="lineno">  134</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  135</span><span class="preprocessor">        std::vector&lt;FieldOption&gt; Options; \</span></div>
-<div class="line"><span class="lineno">  136</span><span class="preprocessor">        EECategory Category; \</span></div>
-<div class="line"><span class="lineno">  137</span><span class="preprocessor">        std::string ClassName; \</span></div>
-<div class="line"><span class="lineno">  138</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; ClassFieldStack; \</span></div>
-<div class="line"><span class="lineno">  139</span><span class="preprocessor">        bool HasBaseClass = false; \</span></div>
-<div class="line"><span class="lineno">  140</span><span class="preprocessor">    } generated_classEntry; \</span></div>
-<div class="line"><span class="lineno">  141</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00123">123</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  123</span><span class="preprocessor">#define BEGIN_OBJECT(T, ...) \</span></div>
+<div class="line"><span class="lineno">  124</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  125</span><span class="preprocessor">    using ThisType = T; \</span></div>
+<div class="line"><span class="lineno">  126</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  127</span><span class="preprocessor">    inline static struct T##ClassEntry { \</span></div>
+<div class="line"><span class="lineno">  128</span><span class="preprocessor">        T##ClassEntry() { \</span></div>
+<div class="line"><span class="lineno">  129</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddClassToStack(#T); \</span></div>
+<div class="line"><span class="lineno">  130</span><span class="preprocessor">            ClassName = ::Elevate::TypeRegistry::GetCleanedName(#T); \</span></div>
+<div class="line"><span class="lineno">  131</span><span class="preprocessor">            HasBaseClass = false; \</span></div>
+<div class="line"><span class="lineno">  132</span><span class="preprocessor">            Options = { __VA_ARGS__ }; \</span></div>
+<div class="line"><span class="lineno">  133</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  134</span><span class="preprocessor">        std::vector&lt;FieldOption&gt; Options; \</span></div>
+<div class="line"><span class="lineno">  135</span><span class="preprocessor">        EECategory Category; \</span></div>
+<div class="line"><span class="lineno">  136</span><span class="preprocessor">        std::string ClassName; \</span></div>
+<div class="line"><span class="lineno">  137</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; ClassFieldStack; \</span></div>
+<div class="line"><span class="lineno">  138</span><span class="preprocessor">        bool HasBaseClass = false; \</span></div>
+<div class="line"><span class="lineno">  139</span><span class="preprocessor">    } generated_classEntry; \</span></div>
+<div class="line"><span class="lineno">  140</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -326,25 +325,25 @@ Macros</h2></td></tr>
 <div class="line">    } generated_structEntry; \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00309">309</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  309</span><span class="preprocessor">#define BEGIN_STRUCT(T) \</span></div>
-<div class="line"><span class="lineno">  310</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  311</span><span class="preprocessor">    using ThisType = T; \</span></div>
-<div class="line"><span class="lineno">  312</span><span class="preprocessor">    inline static struct T##StructEntry { \</span></div>
-<div class="line"><span class="lineno">  313</span><span class="preprocessor">        T##StructEntry() { \</span></div>
-<div class="line"><span class="lineno">  314</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddClassToStack(#T); \</span></div>
-<div class="line"><span class="lineno">  315</span><span class="preprocessor">            StructName = ::Elevate::TypeRegistry::GetCleanedName(#T); \</span></div>
-<div class="line"><span class="lineno">  316</span><span class="preprocessor">            StructTypeName = typeid(T).name(); \</span></div>
-<div class="line"><span class="lineno">  317</span><span class="preprocessor">            TypeIndex = typeid(T); \</span></div>
-<div class="line"><span class="lineno">  318</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  319</span><span class="preprocessor">        std::type_index TypeIndex{ typeid(void) }; \</span></div>
-<div class="line"><span class="lineno">  320</span><span class="preprocessor">        bool HasBaseStruct = false; \</span></div>
-<div class="line"><span class="lineno">  321</span><span class="preprocessor">        std::type_index BaseStructIndex { typeid(void) }; \</span></div>
-<div class="line"><span class="lineno">  322</span><span class="preprocessor">        std::string StructName; \</span></div>
-<div class="line"><span class="lineno">  323</span><span class="preprocessor">        std::string StructTypeName; \</span></div>
-<div class="line"><span class="lineno">  324</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; StructFieldStack; \</span></div>
-<div class="line"><span class="lineno">  325</span><span class="preprocessor">    } generated_structEntry; \</span></div>
-<div class="line"><span class="lineno">  326</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00308">308</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  308</span><span class="preprocessor">#define BEGIN_STRUCT(T) \</span></div>
+<div class="line"><span class="lineno">  309</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  310</span><span class="preprocessor">    using ThisType = T; \</span></div>
+<div class="line"><span class="lineno">  311</span><span class="preprocessor">    inline static struct T##StructEntry { \</span></div>
+<div class="line"><span class="lineno">  312</span><span class="preprocessor">        T##StructEntry() { \</span></div>
+<div class="line"><span class="lineno">  313</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddClassToStack(#T); \</span></div>
+<div class="line"><span class="lineno">  314</span><span class="preprocessor">            StructName = ::Elevate::TypeRegistry::GetCleanedName(#T); \</span></div>
+<div class="line"><span class="lineno">  315</span><span class="preprocessor">            StructTypeName = typeid(T).name(); \</span></div>
+<div class="line"><span class="lineno">  316</span><span class="preprocessor">            TypeIndex = typeid(T); \</span></div>
+<div class="line"><span class="lineno">  317</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  318</span><span class="preprocessor">        std::type_index TypeIndex{ typeid(void) }; \</span></div>
+<div class="line"><span class="lineno">  319</span><span class="preprocessor">        bool HasBaseStruct = false; \</span></div>
+<div class="line"><span class="lineno">  320</span><span class="preprocessor">        std::type_index BaseStructIndex { typeid(void) }; \</span></div>
+<div class="line"><span class="lineno">  321</span><span class="preprocessor">        std::string StructName; \</span></div>
+<div class="line"><span class="lineno">  322</span><span class="preprocessor">        std::string StructTypeName; \</span></div>
+<div class="line"><span class="lineno">  323</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; StructFieldStack; \</span></div>
+<div class="line"><span class="lineno">  324</span><span class="preprocessor">    } generated_structEntry; \</span></div>
+<div class="line"><span class="lineno">  325</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -397,37 +396,37 @@ Macros</h2></td></tr>
 <div class="ttc" id="astructElevate_1_1TypeField_html"><div class="ttname"><a href="structElevate_1_1TypeField.html">Elevate::TypeField</a></div><div class="ttdef"><b>Definition</b> <a href="TypeField_8ixx_source.html#l00017">TypeField.ixx:18</a></div></div>
 <div class="ttc" id="astructElevate_1_1TypeField_html_a91df0e90a6611616311cf703c8b6913c"><div class="ttname"><a href="structElevate_1_1TypeField.html#a91df0e90a6611616311cf703c8b6913c">Elevate::TypeField::UseInstance</a></div><div class="ttdeci">void UseInstance(const void *instancePtr)</div><div class="ttdef"><b>Definition</b> <a href="TypeField_8cpp_source.html#l00038">TypeField.cpp:38</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00090">90</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   90</span><span class="preprocessor">#define DECLARE_AUTO_OBJECT_LAYOUT() \</span></div>
-<div class="line"><span class="lineno">   91</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">   92</span><span class="preprocessor">    virtual ::Elevate::TypeLayout GetLayout() const override { \</span></div>
-<div class="line"><span class="lineno">   93</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; allFields; \</span></div>
-<div class="line"><span class="lineno">   94</span><span class="preprocessor">        allFields.push_back(::Elevate::TypeField( \</span></div>
-<div class="line"><span class="lineno">   95</span><span class="preprocessor">            &quot;m_guid&quot;, \</span></div>
-<div class="line"><span class="lineno">   96</span><span class="preprocessor">            ::Elevate::EngineDataType::GUID, \</span></div>
-<div class="line"><span class="lineno">   97</span><span class="preprocessor">            ::Elevate::EEObject::GetGuidOffset() \</span></div>
-<div class="line"><span class="lineno">   98</span><span class="preprocessor">        )); \</span></div>
-<div class="line"><span class="lineno">   99</span><span class="preprocessor">        if constexpr (requires { typename ThisType::Super; }) { \</span></div>
-<div class="line"><span class="lineno">  100</span><span class="preprocessor">            auto&amp; registryMap = ::Elevate::TypeRegistry::GetReflectedTypes(); \</span></div>
-<div class="line"><span class="lineno">  101</span><span class="preprocessor">            auto it = registryMap.find(typeid(typename ThisType::Super)); \</span></div>
-<div class="line"><span class="lineno">  102</span><span class="preprocessor">            if (it != registryMap.end()) { \</span></div>
-<div class="line"><span class="lineno">  103</span><span class="preprocessor">                for (const auto&amp; field : it-&gt;second) { \</span></div>
-<div class="line"><span class="lineno">  104</span><span class="preprocessor">                    allFields.push_back(field); \</span></div>
-<div class="line"><span class="lineno">  105</span><span class="preprocessor">                } \</span></div>
-<div class="line"><span class="lineno">  106</span><span class="preprocessor">            } \</span></div>
-<div class="line"><span class="lineno">  107</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  108</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : generated_classEntry.ClassFieldStack) { \</span></div>
-<div class="line"><span class="lineno">  109</span><span class="preprocessor">            allFields.push_back(field); \</span></div>
-<div class="line"><span class="lineno">  110</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  111</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; instanceFields; \</span></div>
-<div class="line"><span class="lineno">  112</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : allFields) { \</span></div>
-<div class="line"><span class="lineno">  113</span><span class="preprocessor">            ::Elevate::TypeField instField = field; \</span></div>
-<div class="line"><span class="lineno">  114</span><span class="preprocessor">            instField.UseInstance(this); \</span></div>
-<div class="line"><span class="lineno">  115</span><span class="preprocessor">            instanceFields.push_back(instField); \</span></div>
-<div class="line"><span class="lineno">  116</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  117</span><span class="preprocessor">        return ::Elevate::TypeLayout(this, generated_classEntry.ClassName, instanceFields); \</span></div>
-<div class="line"><span class="lineno">  118</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  119</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00089">89</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   89</span><span class="preprocessor">#define DECLARE_AUTO_OBJECT_LAYOUT() \</span></div>
+<div class="line"><span class="lineno">   90</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">   91</span><span class="preprocessor">    virtual ::Elevate::TypeLayout GetLayout() const override { \</span></div>
+<div class="line"><span class="lineno">   92</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; allFields; \</span></div>
+<div class="line"><span class="lineno">   93</span><span class="preprocessor">        allFields.push_back(::Elevate::TypeField( \</span></div>
+<div class="line"><span class="lineno">   94</span><span class="preprocessor">            &quot;m_guid&quot;, \</span></div>
+<div class="line"><span class="lineno">   95</span><span class="preprocessor">            ::Elevate::EngineDataType::GUID, \</span></div>
+<div class="line"><span class="lineno">   96</span><span class="preprocessor">            ::Elevate::EEObject::GetGuidOffset() \</span></div>
+<div class="line"><span class="lineno">   97</span><span class="preprocessor">        )); \</span></div>
+<div class="line"><span class="lineno">   98</span><span class="preprocessor">        if constexpr (requires { typename ThisType::Super; }) { \</span></div>
+<div class="line"><span class="lineno">   99</span><span class="preprocessor">            auto&amp; registryMap = ::Elevate::TypeRegistry::GetReflectedTypes(); \</span></div>
+<div class="line"><span class="lineno">  100</span><span class="preprocessor">            auto it = registryMap.find(typeid(typename ThisType::Super)); \</span></div>
+<div class="line"><span class="lineno">  101</span><span class="preprocessor">            if (it != registryMap.end()) { \</span></div>
+<div class="line"><span class="lineno">  102</span><span class="preprocessor">                for (const auto&amp; field : it-&gt;second) { \</span></div>
+<div class="line"><span class="lineno">  103</span><span class="preprocessor">                    allFields.push_back(field); \</span></div>
+<div class="line"><span class="lineno">  104</span><span class="preprocessor">                } \</span></div>
+<div class="line"><span class="lineno">  105</span><span class="preprocessor">            } \</span></div>
+<div class="line"><span class="lineno">  106</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  107</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : generated_classEntry.ClassFieldStack) { \</span></div>
+<div class="line"><span class="lineno">  108</span><span class="preprocessor">            allFields.push_back(field); \</span></div>
+<div class="line"><span class="lineno">  109</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  110</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; instanceFields; \</span></div>
+<div class="line"><span class="lineno">  111</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : allFields) { \</span></div>
+<div class="line"><span class="lineno">  112</span><span class="preprocessor">            ::Elevate::TypeField instField = field; \</span></div>
+<div class="line"><span class="lineno">  113</span><span class="preprocessor">            instField.UseInstance(this); \</span></div>
+<div class="line"><span class="lineno">  114</span><span class="preprocessor">            instanceFields.push_back(instField); \</span></div>
+<div class="line"><span class="lineno">  115</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  116</span><span class="preprocessor">        return ::Elevate::TypeLayout(this, generated_classEntry.ClassName, instanceFields); \</span></div>
+<div class="line"><span class="lineno">  117</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  118</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -449,11 +448,11 @@ Macros</h2></td></tr>
 <div class="line">    <span class="keyword">inline</span> <span class="keyword">virtual</span> std::string GetName()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> generated_classEntry.ClassName; } \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00085">85</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   85</span><span class="preprocessor">#define DECLARE_AUTO_OBJECT_NAME() \</span></div>
-<div class="line"><span class="lineno">   86</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">   87</span><span class="preprocessor">    inline virtual std::string GetName() const override { return generated_classEntry.ClassName; } \</span></div>
-<div class="line"><span class="lineno">   88</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00084">84</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   84</span><span class="preprocessor">#define DECLARE_AUTO_OBJECT_NAME() \</span></div>
+<div class="line"><span class="lineno">   85</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">   86</span><span class="preprocessor">    inline virtual std::string GetName() const override { return generated_classEntry.ClassName; } \</span></div>
+<div class="line"><span class="lineno">   87</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -481,17 +480,17 @@ Macros</h2></td></tr>
 <div class="line"><span class="keyword">public</span>: \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00143">143</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  143</span><span class="preprocessor">#define DECLARE_BASE(BaseType) \</span></div>
-<div class="line"><span class="lineno">  144</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  145</span><span class="preprocessor">    using Super = BaseType; \</span></div>
-<div class="line"><span class="lineno">  146</span><span class="preprocessor">    inline static struct BaseType##BaseClassDeclaration { \</span></div>
-<div class="line"><span class="lineno">  147</span><span class="preprocessor">        BaseType##BaseClassDeclaration() { \</span></div>
-<div class="line"><span class="lineno">  148</span><span class="preprocessor">            generated_classEntry.HasBaseClass = true; \</span></div>
-<div class="line"><span class="lineno">  149</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  150</span><span class="preprocessor">    } generated_baseDeclaration; \</span></div>
-<div class="line"><span class="lineno">  151</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  152</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00142">142</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  142</span><span class="preprocessor">#define DECLARE_BASE(BaseType) \</span></div>
+<div class="line"><span class="lineno">  143</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  144</span><span class="preprocessor">    using Super = BaseType; \</span></div>
+<div class="line"><span class="lineno">  145</span><span class="preprocessor">    inline static struct BaseType##BaseClassDeclaration { \</span></div>
+<div class="line"><span class="lineno">  146</span><span class="preprocessor">        BaseType##BaseClassDeclaration() { \</span></div>
+<div class="line"><span class="lineno">  147</span><span class="preprocessor">            generated_classEntry.HasBaseClass = true; \</span></div>
+<div class="line"><span class="lineno">  148</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  149</span><span class="preprocessor">    } generated_baseDeclaration; \</span></div>
+<div class="line"><span class="lineno">  150</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  151</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -520,18 +519,18 @@ Macros</h2></td></tr>
 <div class="line"><span class="keyword">public</span>: \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00375">375</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  375</span><span class="preprocessor">#define DECLARE_STRUCT_BASE(BaseType) \</span></div>
-<div class="line"><span class="lineno">  376</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  377</span><span class="preprocessor">    using Super = BaseType; \</span></div>
-<div class="line"><span class="lineno">  378</span><span class="preprocessor">    inline static struct BaseType##BaseClassDeclaration { \</span></div>
-<div class="line"><span class="lineno">  379</span><span class="preprocessor">        BaseType##BaseClassDeclaration() { \</span></div>
-<div class="line"><span class="lineno">  380</span><span class="preprocessor">            generated_structEntry.HasBaseStruct = true; \</span></div>
-<div class="line"><span class="lineno">  381</span><span class="preprocessor">            generated_structEntry.BaseStructIndex = BaseType::generated_structEntry.TypeIndex; \</span></div>
-<div class="line"><span class="lineno">  382</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  383</span><span class="preprocessor">    } generated_baseDeclaration; \</span></div>
-<div class="line"><span class="lineno">  384</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  385</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00374">374</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  374</span><span class="preprocessor">#define DECLARE_STRUCT_BASE(BaseType) \</span></div>
+<div class="line"><span class="lineno">  375</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  376</span><span class="preprocessor">    using Super = BaseType; \</span></div>
+<div class="line"><span class="lineno">  377</span><span class="preprocessor">    inline static struct BaseType##BaseClassDeclaration { \</span></div>
+<div class="line"><span class="lineno">  378</span><span class="preprocessor">        BaseType##BaseClassDeclaration() { \</span></div>
+<div class="line"><span class="lineno">  379</span><span class="preprocessor">            generated_structEntry.HasBaseStruct = true; \</span></div>
+<div class="line"><span class="lineno">  380</span><span class="preprocessor">            generated_structEntry.BaseStructIndex = BaseType::generated_structEntry.TypeIndex; \</span></div>
+<div class="line"><span class="lineno">  381</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  382</span><span class="preprocessor">    } generated_baseDeclaration; \</span></div>
+<div class="line"><span class="lineno">  383</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  384</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -550,7 +549,7 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00228">228</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00227">227</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -578,9 +577,9 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#aff348f40077ae04f01675fa94d00b50e">EE_EditorTag</a>(AssetTag{BuildAssetMetadata&lt;ThisType&gt;(name, extension, ##__VA_ARGS__)})</div>
-<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_aff348f40077ae04f01675fa94d00b50e"><div class="ttname"><a href="#aff348f40077ae04f01675fa94d00b50e">EE_EditorTag</a></div><div class="ttdeci">#define EE_EditorTag(x)</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00034">Reflection.h:34</a></div></div>
+<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_aff348f40077ae04f01675fa94d00b50e"><div class="ttname"><a href="#aff348f40077ae04f01675fa94d00b50e">EE_EditorTag</a></div><div class="ttdeci">#define EE_EditorTag(x)</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00033">Reflection.h:33</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00039">39</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00038">38</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -609,7 +608,7 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_define" href="#aff348f40077ae04f01675fa94d00b50e">EE_EditorTag</a>((AssetColorTag{r, g, b}))</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00038">38</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00037">37</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -625,7 +624,7 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00037">37</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00036">36</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -646,7 +645,7 @@ Macros</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line"><a class="code hl_struct" href="structElevate_1_1EmptyTag.html">::Elevate::EmptyTag</a>{}</div>
 <div class="ttc" id="astructElevate_1_1EmptyTag_html"><div class="ttname"><a href="structElevate_1_1EmptyTag.html">Elevate::EmptyTag</a></div><div class="ttdef"><b>Definition</b> <a href="ReflectionTags_8ixx_source.html#l00016">ReflectionTags.ixx:16</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00034">34</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00033">33</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -662,7 +661,7 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00028">28</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00027">27</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
 
 </div>
 </div>
@@ -691,17 +690,17 @@ Macros</h2></td></tr>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 <div class="ttc" id="aclassElevate_1_1EECategory_html"><div class="ttname"><a href="classElevate_1_1EECategory.html">Elevate::EECategory</a></div><div class="ttdef"><b>Definition</b> <a href="EECategory_8ixx_source.html#l00010">EECategory.ixx:11</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00070">70</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   70</span><span class="preprocessor">#define EECATEGORY(name) \</span></div>
-<div class="line"><span class="lineno">   71</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">   72</span><span class="preprocessor">    inline static struct categoryRegistrar { \</span></div>
-<div class="line"><span class="lineno">   73</span><span class="preprocessor">        categoryRegistrar() { \</span></div>
-<div class="line"><span class="lineno">   74</span><span class="preprocessor">            ThisType::generated_classEntry.Category = ::Elevate::EECategory(name); \</span></div>
-<div class="line"><span class="lineno">   75</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">   76</span><span class="preprocessor">    } generated_categoryRegistrar; \</span></div>
-<div class="line"><span class="lineno">   77</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">   78</span><span class="preprocessor">    virtual ::Elevate::EECategory GetCategory() const override { return ThisType::generated_classEntry.Category; } \</span></div>
-<div class="line"><span class="lineno">   79</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00069">69</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   69</span><span class="preprocessor">#define EECATEGORY(name) \</span></div>
+<div class="line"><span class="lineno">   70</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">   71</span><span class="preprocessor">    inline static struct categoryRegistrar { \</span></div>
+<div class="line"><span class="lineno">   72</span><span class="preprocessor">        categoryRegistrar() { \</span></div>
+<div class="line"><span class="lineno">   73</span><span class="preprocessor">            ThisType::generated_classEntry.Category = ::Elevate::EECategory(name); \</span></div>
+<div class="line"><span class="lineno">   74</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">   75</span><span class="preprocessor">    } generated_categoryRegistrar; \</span></div>
+<div class="line"><span class="lineno">   76</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">   77</span><span class="preprocessor">    virtual ::Elevate::EECategory GetCategory() const override { return ThisType::generated_classEntry.Category; } \</span></div>
+<div class="line"><span class="lineno">   78</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -720,81 +719,81 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00231">231</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  231</span><span class="preprocessor">#define END_COMPONENT() \</span></div>
-<div class="line"><span class="lineno">  232</span><span class="preprocessor">END_OBJECT(); \</span></div>
-<div class="line"><span class="lineno">  233</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  234</span><span class="preprocessor">    inline static struct ComponentEntryEnd { \</span></div>
-<div class="line"><span class="lineno">  235</span><span class="preprocessor">        ComponentEntryEnd() { \</span></div>
-<div class="line"><span class="lineno">  236</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddTrait&lt;ThisType, ::Elevate::ComponentTypeTrait&gt;(); \</span></div>
-<div class="line"><span class="lineno">  237</span><span class="preprocessor">            auto* trait = ::Elevate::TypeRegistry::GetEntry&lt;ThisType&gt;().GetTrait&lt;::Elevate::ComponentTypeTrait&gt;(); \</span></div>
-<div class="line"><span class="lineno">  238</span><span class="preprocessor">            if (trait) { \</span></div>
-<div class="line"><span class="lineno">  239</span><span class="preprocessor">                trait-&gt;category = generated_classEntry.Category; \</span></div>
-<div class="line"><span class="lineno">  240</span><span class="preprocessor">                trait-&gt;getter = [](void* go) -&gt; void* \</span></div>
-<div class="line"><span class="lineno">  241</span><span class="preprocessor">                { \</span></div>
-<div class="line"><span class="lineno">  242</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
-<div class="line"><span class="lineno">  243</span><span class="preprocessor">                    return obj ? obj-&gt;GetComponent&lt;ThisType&gt;() : nullptr; \</span></div>
-<div class="line"><span class="lineno">  244</span><span class="preprocessor">                }; \</span></div>
-<div class="line"><span class="lineno">  245</span><span class="preprocessor">                trait-&gt;const_getter = [](const void* go) -&gt; const void* \</span></div>
-<div class="line"><span class="lineno">  246</span><span class="preprocessor">                { \</span></div>
-<div class="line"><span class="lineno">  247</span><span class="preprocessor">                    auto* obj = static_cast&lt;const GameObject*&gt;(go); \</span></div>
-<div class="line"><span class="lineno">  248</span><span class="preprocessor">                    return obj ? obj-&gt;GetComponent&lt;ThisType&gt;() : nullptr; \</span></div>
-<div class="line"><span class="lineno">  249</span><span class="preprocessor">                }; \</span></div>
-<div class="line"><span class="lineno">  250</span><span class="preprocessor">                trait-&gt;factory = [](void* go) -&gt; void* { \</span></div>
-<div class="line"><span class="lineno">  251</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
-<div class="line"><span class="lineno">  252</span><span class="preprocessor">                    if (obj) { \</span></div>
-<div class="line"><span class="lineno">  253</span><span class="preprocessor">                        return &amp;obj-&gt;AddComponent&lt;ThisType&gt;(); \</span></div>
-<div class="line"><span class="lineno">  254</span><span class="preprocessor">                    } \</span></div>
-<div class="line"><span class="lineno">  255</span><span class="preprocessor">                    return nullptr; \</span></div>
-<div class="line"><span class="lineno">  256</span><span class="preprocessor">                }; \</span></div>
-<div class="line"><span class="lineno">  257</span><span class="preprocessor">                trait-&gt;destructor = [](void* go) -&gt; void { \</span></div>
-<div class="line"><span class="lineno">  258</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
-<div class="line"><span class="lineno">  259</span><span class="preprocessor">                    if (obj) { \</span></div>
-<div class="line"><span class="lineno">  260</span><span class="preprocessor">                        obj-&gt;RemoveComponent&lt;ThisType&gt;(); \</span></div>
-<div class="line"><span class="lineno">  261</span><span class="preprocessor">                    } \</span></div>
-<div class="line"><span class="lineno">  262</span><span class="preprocessor">                }; \</span></div>
-<div class="line"><span class="lineno">  263</span><span class="preprocessor">            } \</span></div>
-<div class="line"><span class="lineno">  264</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  265</span><span class="preprocessor">    } generated_componentEntryEnd; \</span></div>
-<div class="line"><span class="lineno">  266</span><span class="preprocessor">    virtual Component* Clone() override { \</span></div>
-<div class="line"><span class="lineno">  267</span><span class="preprocessor">        return nullptr; \</span></div>
-<div class="line"><span class="lineno">  268</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  269</span><span class="preprocessor">    virtual void CopyFrom(Component* other) override { \</span></div>
-<div class="line"><span class="lineno">  270</span><span class="preprocessor">        if (auto o = dynamic_cast&lt;ThisType*&gt;(other)) { \</span></div>
-<div class="line"><span class="lineno">  271</span><span class="preprocessor">            if (generated_classEntry.HasBaseClass) { \</span></div>
-<div class="line"><span class="lineno">  272</span><span class="preprocessor">                auto parentFields = ParentFieldsHelper&lt;ThisType&gt;::Get(); \</span></div>
-<div class="line"><span class="lineno">  273</span><span class="preprocessor">                for (const ::Elevate::TypeField&amp; field : parentFields) { \</span></div>
-<div class="line"><span class="lineno">  274</span><span class="preprocessor">                     </span><span class="comment">/* field.CopyValue(o, this); */</span><span class="preprocessor"> \</span></div>
-<div class="line"><span class="lineno">  275</span><span class="preprocessor">                } \</span></div>
-<div class="line"><span class="lineno">  276</span><span class="preprocessor">            } \</span></div>
-<div class="line"><span class="lineno">  277</span><span class="preprocessor">            for (const ::Elevate::TypeField&amp; field : generated_classEntry.ClassFieldStack) { \</span></div>
-<div class="line"><span class="lineno">  278</span><span class="preprocessor">                 </span><span class="comment">/* field.CopyValue(o, this); */</span><span class="preprocessor"> \</span></div>
-<div class="line"><span class="lineno">  279</span><span class="preprocessor">            } \</span></div>
-<div class="line"><span class="lineno">  280</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  281</span><span class="preprocessor">        else { \</span></div>
-<div class="line"><span class="lineno">  282</span><span class="preprocessor">            CoreLogger::Error(&quot;Error: Tried setting a %s from a %s component in CopyFrom(Component*)&quot;, \</span></div>
-<div class="line"><span class="lineno">  283</span><span class="preprocessor">                this-&gt;GetName(), other ? other-&gt;GetName() : &quot;null&quot;); \</span></div>
-<div class="line"><span class="lineno">  284</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  285</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  286</span><span class="preprocessor">    virtual ::Elevate::GameObjectComponentFactory GetFactory() const override { \</span></div>
-<div class="line"><span class="lineno">  287</span><span class="preprocessor">        auto&amp; entry = TypeRegistry::GetEntry&lt;ThisType&gt;(); \</span></div>
-<div class="line"><span class="lineno">  288</span><span class="preprocessor">        if (auto* trait = entry.GetTrait&lt;::Elevate::ComponentTypeTrait&gt;()) { \</span></div>
-<div class="line"><span class="lineno">  289</span><span class="preprocessor">            return trait-&gt;factory; \</span></div>
-<div class="line"><span class="lineno">  290</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  291</span><span class="preprocessor">        return nullptr; \</span></div>
-<div class="line"><span class="lineno">  292</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  293</span><span class="preprocessor">    virtual ::Elevate::GameObjectComponentDestructor GetDestructor() const override { \</span></div>
-<div class="line"><span class="lineno">  294</span><span class="preprocessor">        auto&amp; entry = TypeRegistry::GetEntry&lt;ThisType&gt;(); \</span></div>
-<div class="line"><span class="lineno">  295</span><span class="preprocessor">        if (auto* trait = entry.GetTrait&lt;::Elevate::ComponentTypeTrait&gt;()) { \</span></div>
-<div class="line"><span class="lineno">  296</span><span class="preprocessor">            return trait-&gt;destructor; \</span></div>
-<div class="line"><span class="lineno">  297</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  298</span><span class="preprocessor">        return nullptr; \</span></div>
-<div class="line"><span class="lineno">  299</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  300</span><span class="preprocessor">    void SetFromProperties(const ::Elevate::PropertySet&amp; props) override { \</span></div>
-<div class="line"><span class="lineno">  301</span><span class="preprocessor">        GetLayout().ApplyState(props); \</span></div>
-<div class="line"><span class="lineno">  302</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  303</span><span class="preprocessor">    EDITOR_ONLY_COMPONENT_END_CODE(ThisType) \</span></div>
-<div class="line"><span class="lineno">  304</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00230">230</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  230</span><span class="preprocessor">#define END_COMPONENT() \</span></div>
+<div class="line"><span class="lineno">  231</span><span class="preprocessor">END_OBJECT(); \</span></div>
+<div class="line"><span class="lineno">  232</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  233</span><span class="preprocessor">    inline static struct ComponentEntryEnd { \</span></div>
+<div class="line"><span class="lineno">  234</span><span class="preprocessor">        ComponentEntryEnd() { \</span></div>
+<div class="line"><span class="lineno">  235</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddTrait&lt;ThisType, ::Elevate::ComponentTypeTrait&gt;(); \</span></div>
+<div class="line"><span class="lineno">  236</span><span class="preprocessor">            auto* trait = ::Elevate::TypeRegistry::GetEntry&lt;ThisType&gt;().GetTrait&lt;::Elevate::ComponentTypeTrait&gt;(); \</span></div>
+<div class="line"><span class="lineno">  237</span><span class="preprocessor">            if (trait) { \</span></div>
+<div class="line"><span class="lineno">  238</span><span class="preprocessor">                trait-&gt;category = generated_classEntry.Category; \</span></div>
+<div class="line"><span class="lineno">  239</span><span class="preprocessor">                trait-&gt;getter = [](void* go) -&gt; void* \</span></div>
+<div class="line"><span class="lineno">  240</span><span class="preprocessor">                { \</span></div>
+<div class="line"><span class="lineno">  241</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
+<div class="line"><span class="lineno">  242</span><span class="preprocessor">                    return obj ? obj-&gt;GetComponent&lt;ThisType&gt;() : nullptr; \</span></div>
+<div class="line"><span class="lineno">  243</span><span class="preprocessor">                }; \</span></div>
+<div class="line"><span class="lineno">  244</span><span class="preprocessor">                trait-&gt;const_getter = [](const void* go) -&gt; const void* \</span></div>
+<div class="line"><span class="lineno">  245</span><span class="preprocessor">                { \</span></div>
+<div class="line"><span class="lineno">  246</span><span class="preprocessor">                    auto* obj = static_cast&lt;const GameObject*&gt;(go); \</span></div>
+<div class="line"><span class="lineno">  247</span><span class="preprocessor">                    return obj ? obj-&gt;GetComponent&lt;ThisType&gt;() : nullptr; \</span></div>
+<div class="line"><span class="lineno">  248</span><span class="preprocessor">                }; \</span></div>
+<div class="line"><span class="lineno">  249</span><span class="preprocessor">                trait-&gt;factory = [](void* go) -&gt; void* { \</span></div>
+<div class="line"><span class="lineno">  250</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
+<div class="line"><span class="lineno">  251</span><span class="preprocessor">                    if (obj) { \</span></div>
+<div class="line"><span class="lineno">  252</span><span class="preprocessor">                        return &amp;obj-&gt;AddComponent&lt;ThisType&gt;(); \</span></div>
+<div class="line"><span class="lineno">  253</span><span class="preprocessor">                    } \</span></div>
+<div class="line"><span class="lineno">  254</span><span class="preprocessor">                    return nullptr; \</span></div>
+<div class="line"><span class="lineno">  255</span><span class="preprocessor">                }; \</span></div>
+<div class="line"><span class="lineno">  256</span><span class="preprocessor">                trait-&gt;destructor = [](void* go) -&gt; void { \</span></div>
+<div class="line"><span class="lineno">  257</span><span class="preprocessor">                    auto* obj = static_cast&lt;GameObject*&gt;(go); \</span></div>
+<div class="line"><span class="lineno">  258</span><span class="preprocessor">                    if (obj) { \</span></div>
+<div class="line"><span class="lineno">  259</span><span class="preprocessor">                        obj-&gt;RemoveComponent&lt;ThisType&gt;(); \</span></div>
+<div class="line"><span class="lineno">  260</span><span class="preprocessor">                    } \</span></div>
+<div class="line"><span class="lineno">  261</span><span class="preprocessor">                }; \</span></div>
+<div class="line"><span class="lineno">  262</span><span class="preprocessor">            } \</span></div>
+<div class="line"><span class="lineno">  263</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  264</span><span class="preprocessor">    } generated_componentEntryEnd; \</span></div>
+<div class="line"><span class="lineno">  265</span><span class="preprocessor">    virtual Component* Clone() override { \</span></div>
+<div class="line"><span class="lineno">  266</span><span class="preprocessor">        return nullptr; \</span></div>
+<div class="line"><span class="lineno">  267</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  268</span><span class="preprocessor">    virtual void CopyFrom(Component* other) override { \</span></div>
+<div class="line"><span class="lineno">  269</span><span class="preprocessor">        if (auto o = dynamic_cast&lt;ThisType*&gt;(other)) { \</span></div>
+<div class="line"><span class="lineno">  270</span><span class="preprocessor">            if (generated_classEntry.HasBaseClass) { \</span></div>
+<div class="line"><span class="lineno">  271</span><span class="preprocessor">                auto parentFields = ParentFieldsHelper&lt;ThisType&gt;::Get(); \</span></div>
+<div class="line"><span class="lineno">  272</span><span class="preprocessor">                for (const ::Elevate::TypeField&amp; field : parentFields) { \</span></div>
+<div class="line"><span class="lineno">  273</span><span class="preprocessor">                     </span><span class="comment">/* field.CopyValue(o, this); */</span><span class="preprocessor"> \</span></div>
+<div class="line"><span class="lineno">  274</span><span class="preprocessor">                } \</span></div>
+<div class="line"><span class="lineno">  275</span><span class="preprocessor">            } \</span></div>
+<div class="line"><span class="lineno">  276</span><span class="preprocessor">            for (const ::Elevate::TypeField&amp; field : generated_classEntry.ClassFieldStack) { \</span></div>
+<div class="line"><span class="lineno">  277</span><span class="preprocessor">                 </span><span class="comment">/* field.CopyValue(o, this); */</span><span class="preprocessor"> \</span></div>
+<div class="line"><span class="lineno">  278</span><span class="preprocessor">            } \</span></div>
+<div class="line"><span class="lineno">  279</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  280</span><span class="preprocessor">        else { \</span></div>
+<div class="line"><span class="lineno">  281</span><span class="preprocessor">            CoreLogger::Error(&quot;Error: Tried setting a %s from a %s component in CopyFrom(Component*)&quot;, \</span></div>
+<div class="line"><span class="lineno">  282</span><span class="preprocessor">                this-&gt;GetName(), other ? other-&gt;GetName() : &quot;null&quot;); \</span></div>
+<div class="line"><span class="lineno">  283</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  284</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  285</span><span class="preprocessor">    virtual ::Elevate::GameObjectComponentFactory GetFactory() const override { \</span></div>
+<div class="line"><span class="lineno">  286</span><span class="preprocessor">        auto&amp; entry = TypeRegistry::GetEntry&lt;ThisType&gt;(); \</span></div>
+<div class="line"><span class="lineno">  287</span><span class="preprocessor">        if (auto* trait = entry.GetTrait&lt;::Elevate::ComponentTypeTrait&gt;()) { \</span></div>
+<div class="line"><span class="lineno">  288</span><span class="preprocessor">            return trait-&gt;factory; \</span></div>
+<div class="line"><span class="lineno">  289</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  290</span><span class="preprocessor">        return nullptr; \</span></div>
+<div class="line"><span class="lineno">  291</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  292</span><span class="preprocessor">    virtual ::Elevate::GameObjectComponentDestructor GetDestructor() const override { \</span></div>
+<div class="line"><span class="lineno">  293</span><span class="preprocessor">        auto&amp; entry = TypeRegistry::GetEntry&lt;ThisType&gt;(); \</span></div>
+<div class="line"><span class="lineno">  294</span><span class="preprocessor">        if (auto* trait = entry.GetTrait&lt;::Elevate::ComponentTypeTrait&gt;()) { \</span></div>
+<div class="line"><span class="lineno">  295</span><span class="preprocessor">            return trait-&gt;destructor; \</span></div>
+<div class="line"><span class="lineno">  296</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  297</span><span class="preprocessor">        return nullptr; \</span></div>
+<div class="line"><span class="lineno">  298</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  299</span><span class="preprocessor">    void SetFromProperties(const ::Elevate::PropertySet&amp; props) override { \</span></div>
+<div class="line"><span class="lineno">  300</span><span class="preprocessor">        GetLayout().ApplyState(props); \</span></div>
+<div class="line"><span class="lineno">  301</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  302</span><span class="preprocessor">    EDITOR_ONLY_COMPONENT_END_CODE(ThisType) \</span></div>
+<div class="line"><span class="lineno">  303</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -820,15 +819,15 @@ Macros</h2></td></tr>
 <div class="line">    }; \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00058">58</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   58</span><span class="preprocessor">#define END_ENUM(EnumName) \</span></div>
-<div class="line"><span class="lineno">   59</span><span class="preprocessor">                    }); \</span></div>
-<div class="line"><span class="lineno">   60</span><span class="preprocessor">                return true; \</span></div>
-<div class="line"><span class="lineno">   61</span><span class="preprocessor">            }(); \</span></div>
-<div class="line"><span class="lineno">   62</span><span class="preprocessor">            (void)registered; \</span></div>
-<div class="line"><span class="lineno">   63</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">   64</span><span class="preprocessor">    }; \</span></div>
-<div class="line"><span class="lineno">   65</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00057">57</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   57</span><span class="preprocessor">#define END_ENUM(EnumName) \</span></div>
+<div class="line"><span class="lineno">   58</span><span class="preprocessor">                    }); \</span></div>
+<div class="line"><span class="lineno">   59</span><span class="preprocessor">                return true; \</span></div>
+<div class="line"><span class="lineno">   60</span><span class="preprocessor">            }(); \</span></div>
+<div class="line"><span class="lineno">   61</span><span class="preprocessor">            (void)registered; \</span></div>
+<div class="line"><span class="lineno">   62</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">   63</span><span class="preprocessor">    }; \</span></div>
+<div class="line"><span class="lineno">   64</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -849,13 +848,13 @@ Macros</h2></td></tr>
 <b>Value:</b><div class="fragment"><div class="line">    <a class="code hl_define" href="#a6bbb783058382ed84b2f508fabf54c2d">END_OBJECT_CUSTOM</a>(); \</div>
 <div class="line">    DECLARE_AUTO_OBJECT_LAYOUT(); \</div>
 <div class="line">    DECLARE_AUTO_OBJECT_NAME();</div>
-<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_a6bbb783058382ed84b2f508fabf54c2d"><div class="ttname"><a href="#a6bbb783058382ed84b2f508fabf54c2d">END_OBJECT_CUSTOM</a></div><div class="ttdeci">#define END_OBJECT_CUSTOM()</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00171">Reflection.h:171</a></div></div>
+<div class="ttc" id="aElevateEngine_2Core_2Reflection_2Reflection_8h_html_a6bbb783058382ed84b2f508fabf54c2d"><div class="ttname"><a href="#a6bbb783058382ed84b2f508fabf54c2d">END_OBJECT_CUSTOM</a></div><div class="ttdeci">#define END_OBJECT_CUSTOM()</div><div class="ttdef"><b>Definition</b> <a href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00170">Reflection.h:170</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00187">187</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  187</span><span class="preprocessor">#define END_OBJECT() \</span></div>
-<div class="line"><span class="lineno">  188</span><span class="preprocessor">    END_OBJECT_CUSTOM(); \</span></div>
-<div class="line"><span class="lineno">  189</span><span class="preprocessor">    DECLARE_AUTO_OBJECT_LAYOUT(); \</span></div>
-<div class="line"><span class="lineno">  190</span><span class="preprocessor">    DECLARE_AUTO_OBJECT_NAME();</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00186">186</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  186</span><span class="preprocessor">#define END_OBJECT() \</span></div>
+<div class="line"><span class="lineno">  187</span><span class="preprocessor">    END_OBJECT_CUSTOM(); \</span></div>
+<div class="line"><span class="lineno">  188</span><span class="preprocessor">    DECLARE_AUTO_OBJECT_LAYOUT(); \</span></div>
+<div class="line"><span class="lineno">  189</span><span class="preprocessor">    DECLARE_AUTO_OBJECT_NAME();</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -888,22 +887,22 @@ Macros</h2></td></tr>
 <div class="line">    <span class="keyword">virtual</span> std::type_index GetTypeIndex()<span class="keyword"> const override </span>{ <span class="keywordflow">return</span> <span class="keyword">typeid</span>(ThisType); } \</div>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00171">171</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  171</span><span class="preprocessor">#define END_OBJECT_CUSTOM() \</span></div>
-<div class="line"><span class="lineno">  172</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  173</span><span class="preprocessor">    inline static struct ClassEntryEnd { \</span></div>
-<div class="line"><span class="lineno">  174</span><span class="preprocessor">        ClassEntryEnd() { \</span></div>
-<div class="line"><span class="lineno">  175</span><span class="preprocessor">            ::Elevate::TypeRegistry::Register&lt;ThisType&gt;( \</span></div>
-<div class="line"><span class="lineno">  176</span><span class="preprocessor">                    generated_classEntry.ClassName, \</span></div>
-<div class="line"><span class="lineno">  177</span><span class="preprocessor">                    generated_classEntry.Options \</span></div>
-<div class="line"><span class="lineno">  178</span><span class="preprocessor">            ); \</span></div>
-<div class="line"><span class="lineno">  179</span><span class="preprocessor">            ::Elevate::TypeRegistry::PopClassStack(); \</span></div>
-<div class="line"><span class="lineno">  180</span><span class="preprocessor">            ::Elevate::TypeRegistry::GetReflectedTypes()[typeid(ThisType)] = generated_classEntry.ClassFieldStack; \</span></div>
-<div class="line"><span class="lineno">  181</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  182</span><span class="preprocessor">    } generated_classEntryEnd; \</span></div>
-<div class="line"><span class="lineno">  183</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  184</span><span class="preprocessor">    virtual std::type_index GetTypeIndex() const override { return typeid(ThisType); } \</span></div>
-<div class="line"><span class="lineno">  185</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00170">170</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  170</span><span class="preprocessor">#define END_OBJECT_CUSTOM() \</span></div>
+<div class="line"><span class="lineno">  171</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  172</span><span class="preprocessor">    inline static struct ClassEntryEnd { \</span></div>
+<div class="line"><span class="lineno">  173</span><span class="preprocessor">        ClassEntryEnd() { \</span></div>
+<div class="line"><span class="lineno">  174</span><span class="preprocessor">            ::Elevate::TypeRegistry::Register&lt;ThisType&gt;( \</span></div>
+<div class="line"><span class="lineno">  175</span><span class="preprocessor">                    generated_classEntry.ClassName, \</span></div>
+<div class="line"><span class="lineno">  176</span><span class="preprocessor">                    generated_classEntry.Options \</span></div>
+<div class="line"><span class="lineno">  177</span><span class="preprocessor">            ); \</span></div>
+<div class="line"><span class="lineno">  178</span><span class="preprocessor">            ::Elevate::TypeRegistry::PopClassStack(); \</span></div>
+<div class="line"><span class="lineno">  179</span><span class="preprocessor">            ::Elevate::TypeRegistry::GetReflectedTypes()[typeid(ThisType)] = generated_classEntry.ClassFieldStack; \</span></div>
+<div class="line"><span class="lineno">  180</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  181</span><span class="preprocessor">    } generated_classEntryEnd; \</span></div>
+<div class="line"><span class="lineno">  182</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  183</span><span class="preprocessor">    virtual std::type_index GetTypeIndex() const override { return typeid(ThisType); } \</span></div>
+<div class="line"><span class="lineno">  184</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -922,53 +921,53 @@ Macros</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00328">328</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  328</span><span class="preprocessor">#define END_STRUCT() \</span></div>
-<div class="line"><span class="lineno">  329</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  330</span><span class="preprocessor">    inline static struct StructEntryEnd { \</span></div>
-<div class="line"><span class="lineno">  331</span><span class="preprocessor">        StructEntryEnd() { \</span></div>
-<div class="line"><span class="lineno">  332</span><span class="preprocessor">            ::Elevate::TypeRegistry::PopClassStack(); \</span></div>
-<div class="line"><span class="lineno">  333</span><span class="preprocessor">            ::Elevate::TypeRegistry::Register&lt;ThisType&gt;( \</span></div>
-<div class="line"><span class="lineno">  334</span><span class="preprocessor">                generated_structEntry.StructName, \</span></div>
-<div class="line"><span class="lineno">  335</span><span class="preprocessor">                std::vector&lt;::Elevate::FieldOption&gt;{} \</span></div>
-<div class="line"><span class="lineno">  336</span><span class="preprocessor">            ); \</span></div>
-<div class="line"><span class="lineno">  337</span><span class="preprocessor">            ::Elevate::TypeRegistry::GetReflectedTypes()[typeid(ThisType)] = generated_structEntry.StructFieldStack; \</span></div>
-<div class="line"><span class="lineno">  338</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  339</span><span class="preprocessor">    } generated_structEntryEnd; \</span></div>
-<div class="line"><span class="lineno">  340</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  341</span><span class="preprocessor">    inline ::Elevate::TypeLayout GetLayout() const { \</span></div>
-<div class="line"><span class="lineno">  342</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; allFields; \</span></div>
-<div class="line"><span class="lineno">  343</span><span class="preprocessor">        if (generated_structEntry.HasBaseStruct) { \</span></div>
-<div class="line"><span class="lineno">  344</span><span class="preprocessor">            auto&amp; registryMap = ::Elevate::TypeRegistry::GetReflectedTypes(); \</span></div>
-<div class="line"><span class="lineno">  345</span><span class="preprocessor">            auto it = registryMap.find(generated_structEntry.BaseStructIndex); \</span></div>
-<div class="line"><span class="lineno">  346</span><span class="preprocessor">            if (it != registryMap.end()) { \</span></div>
-<div class="line"><span class="lineno">  347</span><span class="preprocessor">                for (const auto&amp; field : it-&gt;second) { \</span></div>
-<div class="line"><span class="lineno">  348</span><span class="preprocessor">                    allFields.push_back(field); \</span></div>
-<div class="line"><span class="lineno">  349</span><span class="preprocessor">                } \</span></div>
-<div class="line"><span class="lineno">  350</span><span class="preprocessor">            } \</span></div>
-<div class="line"><span class="lineno">  351</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  352</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : generated_structEntry.StructFieldStack) { \</span></div>
-<div class="line"><span class="lineno">  353</span><span class="preprocessor">            allFields.push_back(field); \</span></div>
-<div class="line"><span class="lineno">  354</span><span class="preprocessor">         } \</span></div>
-<div class="line"><span class="lineno">  355</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; instanceFields; \</span></div>
-<div class="line"><span class="lineno">  356</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : allFields) { \</span></div>
-<div class="line"><span class="lineno">  357</span><span class="preprocessor">            ::Elevate::TypeField instField = field; \</span></div>
-<div class="line"><span class="lineno">  358</span><span class="preprocessor">            instField.UseInstance(this); \</span></div>
-<div class="line"><span class="lineno">  359</span><span class="preprocessor">            instanceFields.push_back(instField); \</span></div>
-<div class="line"><span class="lineno">  360</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  361</span><span class="preprocessor">        return ::Elevate::TypeLayout(this, generated_structEntry.StructName, instanceFields); \</span></div>
-<div class="line"><span class="lineno">  362</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  363</span><span class="preprocessor">    EE_CLANG_DIAG_PUSH \</span></div>
-<div class="line"><span class="lineno">  364</span><span class="preprocessor">    EE_CLANG_DIAG_IGNORE_OVERRIDE \</span></div>
-<div class="line"><span class="lineno">  365</span><span class="preprocessor">    virtual std::type_index GetTypeIndex() const { return generated_structEntry.TypeIndex; } \</span></div>
-<div class="line"><span class="lineno">  366</span><span class="preprocessor">    EE_CLANG_DIAG_POP \</span></div>
-<div class="line"><span class="lineno">  367</span><span class="preprocessor">    inline ::Elevate::PropertySet GetProperties() const { \</span></div>
-<div class="line"><span class="lineno">  368</span><span class="preprocessor">        return GetLayout().CaptureState(); \</span></div>
-<div class="line"><span class="lineno">  369</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  370</span><span class="preprocessor">    inline void SetFromProperties(const ::Elevate::PropertySet&amp; props) { \</span></div>
-<div class="line"><span class="lineno">  371</span><span class="preprocessor">        GetLayout().ApplyState(props); \</span></div>
-<div class="line"><span class="lineno">  372</span><span class="preprocessor">    } \</span></div>
-<div class="line"><span class="lineno">  373</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00327">327</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  327</span><span class="preprocessor">#define END_STRUCT() \</span></div>
+<div class="line"><span class="lineno">  328</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  329</span><span class="preprocessor">    inline static struct StructEntryEnd { \</span></div>
+<div class="line"><span class="lineno">  330</span><span class="preprocessor">        StructEntryEnd() { \</span></div>
+<div class="line"><span class="lineno">  331</span><span class="preprocessor">            ::Elevate::TypeRegistry::PopClassStack(); \</span></div>
+<div class="line"><span class="lineno">  332</span><span class="preprocessor">            ::Elevate::TypeRegistry::Register&lt;ThisType&gt;( \</span></div>
+<div class="line"><span class="lineno">  333</span><span class="preprocessor">                generated_structEntry.StructName, \</span></div>
+<div class="line"><span class="lineno">  334</span><span class="preprocessor">                std::vector&lt;::Elevate::FieldOption&gt;{} \</span></div>
+<div class="line"><span class="lineno">  335</span><span class="preprocessor">            ); \</span></div>
+<div class="line"><span class="lineno">  336</span><span class="preprocessor">            ::Elevate::TypeRegistry::GetReflectedTypes()[typeid(ThisType)] = generated_structEntry.StructFieldStack; \</span></div>
+<div class="line"><span class="lineno">  337</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  338</span><span class="preprocessor">    } generated_structEntryEnd; \</span></div>
+<div class="line"><span class="lineno">  339</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  340</span><span class="preprocessor">    inline ::Elevate::TypeLayout GetLayout() const { \</span></div>
+<div class="line"><span class="lineno">  341</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; allFields; \</span></div>
+<div class="line"><span class="lineno">  342</span><span class="preprocessor">        if (generated_structEntry.HasBaseStruct) { \</span></div>
+<div class="line"><span class="lineno">  343</span><span class="preprocessor">            auto&amp; registryMap = ::Elevate::TypeRegistry::GetReflectedTypes(); \</span></div>
+<div class="line"><span class="lineno">  344</span><span class="preprocessor">            auto it = registryMap.find(generated_structEntry.BaseStructIndex); \</span></div>
+<div class="line"><span class="lineno">  345</span><span class="preprocessor">            if (it != registryMap.end()) { \</span></div>
+<div class="line"><span class="lineno">  346</span><span class="preprocessor">                for (const auto&amp; field : it-&gt;second) { \</span></div>
+<div class="line"><span class="lineno">  347</span><span class="preprocessor">                    allFields.push_back(field); \</span></div>
+<div class="line"><span class="lineno">  348</span><span class="preprocessor">                } \</span></div>
+<div class="line"><span class="lineno">  349</span><span class="preprocessor">            } \</span></div>
+<div class="line"><span class="lineno">  350</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  351</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : generated_structEntry.StructFieldStack) { \</span></div>
+<div class="line"><span class="lineno">  352</span><span class="preprocessor">            allFields.push_back(field); \</span></div>
+<div class="line"><span class="lineno">  353</span><span class="preprocessor">         } \</span></div>
+<div class="line"><span class="lineno">  354</span><span class="preprocessor">        std::vector&lt;::Elevate::TypeField&gt; instanceFields; \</span></div>
+<div class="line"><span class="lineno">  355</span><span class="preprocessor">        for (const ::Elevate::TypeField&amp; field : allFields) { \</span></div>
+<div class="line"><span class="lineno">  356</span><span class="preprocessor">            ::Elevate::TypeField instField = field; \</span></div>
+<div class="line"><span class="lineno">  357</span><span class="preprocessor">            instField.UseInstance(this); \</span></div>
+<div class="line"><span class="lineno">  358</span><span class="preprocessor">            instanceFields.push_back(instField); \</span></div>
+<div class="line"><span class="lineno">  359</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  360</span><span class="preprocessor">        return ::Elevate::TypeLayout(this, generated_structEntry.StructName, instanceFields); \</span></div>
+<div class="line"><span class="lineno">  361</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  362</span><span class="preprocessor">    EE_CLANG_DIAG_PUSH \</span></div>
+<div class="line"><span class="lineno">  363</span><span class="preprocessor">    EE_CLANG_DIAG_IGNORE_OVERRIDE \</span></div>
+<div class="line"><span class="lineno">  364</span><span class="preprocessor">    virtual std::type_index GetTypeIndex() const { return generated_structEntry.TypeIndex; } \</span></div>
+<div class="line"><span class="lineno">  365</span><span class="preprocessor">    EE_CLANG_DIAG_POP \</span></div>
+<div class="line"><span class="lineno">  366</span><span class="preprocessor">    inline ::Elevate::PropertySet GetProperties() const { \</span></div>
+<div class="line"><span class="lineno">  367</span><span class="preprocessor">        return GetLayout().CaptureState(); \</span></div>
+<div class="line"><span class="lineno">  368</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  369</span><span class="preprocessor">    inline void SetFromProperties(const ::Elevate::PropertySet&amp; props) { \</span></div>
+<div class="line"><span class="lineno">  370</span><span class="preprocessor">        GetLayout().ApplyState(props); \</span></div>
+<div class="line"><span class="lineno">  371</span><span class="preprocessor">    } \</span></div>
+<div class="line"><span class="lineno">  372</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -988,9 +987,9 @@ Macros</h2></td></tr>
 </div><div class="memdoc">
 <b>Value:</b><div class="fragment"><div class="line">                        { #name, <span class="keyword">static_cast&lt;</span>std::int64_t<span class="keyword">&gt;</span>(EnumType::name) },</div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00055">55</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   55</span><span class="preprocessor">#define ENUM_VALUE(name) \</span></div>
-<div class="line"><span class="lineno">   56</span><span class="preprocessor">                        { #name, static_cast&lt;std::int64_t&gt;(EnumType::name) },</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00054">54</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   54</span><span class="preprocessor">#define ENUM_VALUE(name) \</span></div>
+<div class="line"><span class="lineno">   55</span><span class="preprocessor">                        { #name, static_cast&lt;std::int64_t&gt;(EnumType::name) },</span></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -1029,23 +1028,23 @@ Macros</h2></td></tr>
 <div class="line">    <a class="code hl_define" href="#a4076abcead5e6bec28d9b7e99d32102b">EE_REQUIRE_SEMICOLON</a></div>
 <div class="ttc" id="astructElevate_1_1Internal_1_1ScopeSelector_html_aea7b9c84e4cedbb85ae66af283e2397a"><div class="ttname"><a href="structElevate_1_1Internal_1_1ScopeSelector.html#aea7b9c84e4cedbb85ae66af283e2397a">Elevate::Internal::ScopeSelector::GetStack</a></div><div class="ttdeci">static std::vector&lt; TypeField &gt; &amp; GetStack(T *)</div><div class="ttdef"><b>Definition</b> <a href="ReflectionInternal_8h_source.html#l00012">ReflectionInternal.h:12</a></div></div>
 </div><!-- fragment -->
-<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00154">154</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  154</span><span class="preprocessor">#define PROPERTY(param, ...) \</span></div>
-<div class="line"><span class="lineno">  155</span><span class="preprocessor">private: \</span></div>
-<div class="line"><span class="lineno">  156</span><span class="preprocessor">    inline static struct param##PropertyEntry { \</span></div>
-<div class="line"><span class="lineno">  157</span><span class="preprocessor">        param##PropertyEntry() { \</span></div>
-<div class="line"><span class="lineno">  158</span><span class="preprocessor">            using MemberT = decltype(ThisType::param); \</span></div>
-<div class="line"><span class="lineno">  159</span><span class="preprocessor">            auto&amp; targetStack = ::Elevate::Internal::ScopeSelector&lt;ThisType&gt;::GetStack(static_cast&lt;ThisType*&gt;(nullptr)); \</span></div>
-<div class="line"><span class="lineno">  160</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddPropertyDirect&lt;ThisType, MemberT&gt;( \</span></div>
-<div class="line"><span class="lineno">  161</span><span class="preprocessor">                &amp;ThisType::param, \</span></div>
-<div class="line"><span class="lineno">  162</span><span class="preprocessor">                #param, \</span></div>
-<div class="line"><span class="lineno">  163</span><span class="preprocessor">                { __VA_ARGS__ }, \</span></div>
-<div class="line"><span class="lineno">  164</span><span class="preprocessor">                targetStack \</span></div>
-<div class="line"><span class="lineno">  165</span><span class="preprocessor">            ); \</span></div>
-<div class="line"><span class="lineno">  166</span><span class="preprocessor">        } \</span></div>
-<div class="line"><span class="lineno">  167</span><span class="preprocessor">    } generated_##param##PropertyEntry; \</span></div>
-<div class="line"><span class="lineno">  168</span><span class="preprocessor">public: \</span></div>
-<div class="line"><span class="lineno">  169</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
+<p class="definition">Definition at line <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html#l00153">153</a> of file <a class="el" href="ElevateEngine_2Core_2Reflection_2Reflection_8h_source.html">Reflection.h</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  153</span><span class="preprocessor">#define PROPERTY(param, ...) \</span></div>
+<div class="line"><span class="lineno">  154</span><span class="preprocessor">private: \</span></div>
+<div class="line"><span class="lineno">  155</span><span class="preprocessor">    inline static struct param##PropertyEntry { \</span></div>
+<div class="line"><span class="lineno">  156</span><span class="preprocessor">        param##PropertyEntry() { \</span></div>
+<div class="line"><span class="lineno">  157</span><span class="preprocessor">            using MemberT = decltype(ThisType::param); \</span></div>
+<div class="line"><span class="lineno">  158</span><span class="preprocessor">            auto&amp; targetStack = ::Elevate::Internal::ScopeSelector&lt;ThisType&gt;::GetStack(static_cast&lt;ThisType*&gt;(nullptr)); \</span></div>
+<div class="line"><span class="lineno">  159</span><span class="preprocessor">            ::Elevate::TypeRegistry::AddPropertyDirect&lt;ThisType, MemberT&gt;( \</span></div>
+<div class="line"><span class="lineno">  160</span><span class="preprocessor">                &amp;ThisType::param, \</span></div>
+<div class="line"><span class="lineno">  161</span><span class="preprocessor">                #param, \</span></div>
+<div class="line"><span class="lineno">  162</span><span class="preprocessor">                { __VA_ARGS__ }, \</span></div>
+<div class="line"><span class="lineno">  163</span><span class="preprocessor">                targetStack \</span></div>
+<div class="line"><span class="lineno">  164</span><span class="preprocessor">            ); \</span></div>
+<div class="line"><span class="lineno">  165</span><span class="preprocessor">        } \</span></div>
+<div class="line"><span class="lineno">  166</span><span class="preprocessor">    } generated_##param##PropertyEntry; \</span></div>
+<div class="line"><span class="lineno">  167</span><span class="preprocessor">public: \</span></div>
+<div class="line"><span class="lineno">  168</span><span class="preprocessor">    EE_REQUIRE_SEMICOLON</span></div>
 </div><!-- fragment -->
 </div>
 </div>

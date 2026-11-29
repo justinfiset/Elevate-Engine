@@ -17,7 +17,7 @@ var searchData=
   ['lefty_14',['LeftY',['../namespaceElevate.html#ac0faa90075a2a8e6b0fa0fe626595e47aabe4297ac7e7b4b9dec427c6f8e65708',1,'Elevate']]],
   ['less_15',['Less',['../namespaceElevate.html#a37b3132c4688c0549c61869d806e72b5a1cfdf0e8d0c87a228c1f40d9bee7888b',1,'Elevate']]],
   ['lessequal_16',['LessEqual',['../namespaceElevate.html#a37b3132c4688c0549c61869d806e72b5ad3e6fdac55bb7b0edd7834c968ba1f38',1,'Elevate']]],
-  ['light_17',['Light',['../namespaceElevate_1_1Editor.html#a1935a8a5ab7f6ce54809e895b1da7880a9914a0ce04a7b7b6a8e39bec55064b82',1,'Elevate::Editor']]],
+  ['light_17',['Light',['../namespaceElevate.html#aee2d933634405dea4120956310d6d49ea9914a0ce04a7b7b6a8e39bec55064b82',1,'Elevate']]],
   ['linear_18',['Linear',['../namespaceElevate.html#a73e75abdccb456a4d3513d97c10dbb8fa32a843da6ea40ab3b17a3421ccdf671b',1,'Elevate']]],
   ['lineloop_19',['LineLoop',['../namespaceElevate.html#a7f8942dfad890eaf465cb12b3bfb050da2ba065d2b3004087cc8f111bf56f134b',1,'Elevate']]],
   ['lines_20',['Lines',['../namespaceElevate.html#a7f8942dfad890eaf465cb12b3bfb050daa0b0293a2db49f5f93c15a62e095c819',1,'Elevate']]],

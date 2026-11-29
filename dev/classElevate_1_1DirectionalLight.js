@@ -2,7 +2,7 @@ var classElevate_1_1DirectionalLight =
 [
     [ "DirectionalLight", "classElevate_1_1DirectionalLight.html#a484da0b96c39fc21c5a50fd3ca3e2a8e", null ],
     [ "DirectionalLight", "classElevate_1_1DirectionalLight.html#af31dc5186ffd25cc5312221449e1cae7", null ],
-    [ "BEGIN_COMPONENT", "classElevate_1_1DirectionalLight.html#a440b3fc2848585fb5a17551d8f9a4a01", null ],
+    [ "BEGIN_COMPONENT", "classElevate_1_1DirectionalLight.html#a96331832c1cbc7d4965ff997d2043c13", null ],
     [ "CalculateDirection", "classElevate_1_1DirectionalLight.html#a01c09618c6390a043d7872a62c9d1fb2", null ],
     [ "DECLARE_BASE", "classElevate_1_1DirectionalLight.html#ab898abde28d8c88d41dcb174f7e2976d", null ],
     [ "Destroy", "classElevate_1_1DirectionalLight.html#ada7af3e9ea62a47acbc3fc226be84d3e", null ],

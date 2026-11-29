@@ -71,7 +71,6 @@ var modules_dup =
     [ "Elevate.Editor.Renderer.ScenePreviewRenderer", "module__Elevate_8Editor_8Renderer_8ScenePreviewRenderer.html", "module__Elevate_8Editor_8Renderer_8ScenePreviewRenderer" ],
     [ "Elevate.Editor.Scenes.MaterialPreviewScene", "module__Elevate_8Editor_8Scenes_8MaterialPreviewScene.html", "module__Elevate_8Editor_8Scenes_8MaterialPreviewScene" ],
     [ "Elevate.Editor.Selection", "module__Elevate_8Editor_8Selection.html", "module__Elevate_8Editor_8Selection" ],
-    [ "Elevate.Editor.Theme", "module__Elevate_8Editor_8Theme.html", "module__Elevate_8Editor_8Theme" ],
     [ "Elevate.Editor.Types", "module__Elevate_8Editor_8Types.html", null ],
     [ "Elevate.Editor.Types.EditorTypeTrait", "module__Elevate_8Editor_8Types_8EditorTypeTrait.html", "module__Elevate_8Editor_8Types_8EditorTypeTrait" ],
     [ "Elevate.Editor.Views.Factories.Skybox", "module__Elevate_8Editor_8Views_8Factories_8Skybox.html", null ],
@@ -189,5 +188,6 @@ var modules_dup =
     [ "Elevate.Serialization.ISerializer", "module__Elevate_8Serialization_8ISerializer.html", "module__Elevate_8Serialization_8ISerializer" ],
     [ "Elevate.Serialization.JsonSerializer", "module__Elevate_8Serialization_8JsonSerializer.html", "module__Elevate_8Serialization_8JsonSerializer" ],
     [ "Elevate.Serialization.PropertyField", "module__Elevate_8Serialization_8PropertyField.html", "module__Elevate_8Serialization_8PropertyField" ],
-    [ "Elevate.Serialization", "module__Elevate_8Serialization.html", null ]
+    [ "Elevate.Serialization", "module__Elevate_8Serialization.html", null ],
+    [ "Elevate.Theme", "module__Elevate_8Theme.html", "module__Elevate_8Theme" ]
 ];

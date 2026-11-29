@@ -11,7 +11,7 @@ var searchData=
   ['d7_8',['D7',['../namespaceElevate.html#a5a6064d3a06fb6f85a93a3f199fc7767a94f5a64e61ba849a9213f6b6f62b151d',1,'Elevate']]],
   ['d8_9',['D8',['../namespaceElevate.html#a5a6064d3a06fb6f85a93a3f199fc7767ab1522194d726a396729c3148c2b3a0bd',1,'Elevate']]],
   ['d9_10',['D9',['../namespaceElevate.html#a5a6064d3a06fb6f85a93a3f199fc7767aadb7bf1cff0c81595de38f51cd60c62c',1,'Elevate']]],
-  ['dark_11',['Dark',['../namespaceElevate_1_1Editor.html#a1935a8a5ab7f6ce54809e895b1da7880aa18366b217ebf811ad1886e4f4f865b2',1,'Elevate::Editor']]],
+  ['dark_11',['Dark',['../namespaceElevate.html#aee2d933634405dea4120956310d6d49eaa18366b217ebf811ad1886e4f4f865b2',1,'Elevate']]],
   ['data_12',['data',['../structElevate_1_1TypeField.html#aaf3866edae7c6f2e93625741f0371bff',1,'Elevate::TypeField::data'],['../structElevate_1_1TextureLoadResult.html#a89db8b602edff389d88f0edd01027b92',1,'Elevate::TextureLoadResult::data'],['../structElevate_1_1TextureMetadataBuilder.html#a5aeefb3b7ef073d18b49bcfdef78f2fe',1,'Elevate::TextureMetadataBuilder::data']]],
   ['data_2eixx_13',['Data.ixx',['../Data_8ixx.html',1,'']]],
   ['datafactory_14',['DataFactory',['../classElevate_1_1Texture.html#a523c8914c43d892648b364ce29057ea1',1,'Elevate::Texture']]],

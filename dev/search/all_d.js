@@ -25,7 +25,7 @@ var searchData=
   ['lefty_22',['LeftY',['../namespaceElevate.html#ac0faa90075a2a8e6b0fa0fe626595e47aabe4297ac7e7b4b9dec427c6f8e65708',1,'Elevate']]],
   ['less_23',['Less',['../namespaceElevate.html#a37b3132c4688c0549c61869d806e72b5a1cfdf0e8d0c87a228c1f40d9bee7888b',1,'Elevate']]],
   ['lessequal_24',['LessEqual',['../namespaceElevate.html#a37b3132c4688c0549c61869d806e72b5ad3e6fdac55bb7b0edd7834c968ba1f38',1,'Elevate']]],
-  ['light_25',['Light',['../classElevate_1_1Light.html',1,'Elevate::Light'],['../classElevate_1_1Light.html#a18ff3714d694d068a66f49b29a24b692',1,'Elevate::Light::Light()=default'],['../classElevate_1_1Light.html#a4b47efb3f9d5230a972d0f3fd4db714a',1,'Elevate::Light::Light(const glm::vec3 &amp;color, float intensity=1.0f)'],['../namespaceElevate_1_1Editor.html#a1935a8a5ab7f6ce54809e895b1da7880a9914a0ce04a7b7b6a8e39bec55064b82',1,'Elevate::Editor::Light']]],
+  ['light_25',['Light',['../classElevate_1_1Light.html',1,'Elevate::Light'],['../classElevate_1_1Light.html#a18ff3714d694d068a66f49b29a24b692',1,'Elevate::Light::Light()=default'],['../classElevate_1_1Light.html#a4b47efb3f9d5230a972d0f3fd4db714a',1,'Elevate::Light::Light(const glm::vec3 &amp;color, float intensity=1.0f)'],['../namespaceElevate.html#aee2d933634405dea4120956310d6d49ea9914a0ce04a7b7b6a8e39bec55064b82',1,'Elevate::Light']]],
   ['light_2ecpp_26',['Light.cpp',['../Light_8cpp.html',1,'']]],
   ['light_2eixx_27',['Light.ixx',['../Light_8ixx.html',1,'']]],
   ['lightattenuation_28',['LightAttenuation',['../structElevate_1_1LightAttenuation.html',1,'Elevate']]],

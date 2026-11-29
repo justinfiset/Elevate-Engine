@@ -1,7 +1,7 @@
 var module__Elevate_8Renderer_8Lights_8DirectionalLight =
 [
     [ "DirectionalLight", "classElevate_1_1DirectionalLight.html", "classElevate_1_1DirectionalLight" ],
-    [ "Elevate::DirectionalLight::BEGIN_COMPONENT", "module__Elevate_8Renderer_8Lights_8DirectionalLight.html#a440b3fc2848585fb5a17551d8f9a4a01", null ],
+    [ "Elevate::DirectionalLight::BEGIN_COMPONENT", "module__Elevate_8Renderer_8Lights_8DirectionalLight.html#a96331832c1cbc7d4965ff997d2043c13", null ],
     [ "Elevate::DirectionalLight::DECLARE_BASE", "module__Elevate_8Renderer_8Lights_8DirectionalLight.html#ab898abde28d8c88d41dcb174f7e2976d", null ],
     [ "Elevate::DirectionalLight::EECATEGORY", "module__Elevate_8Renderer_8Lights_8DirectionalLight.html#a5ddf7778e237cc0632d70dbb24df85cf", null ],
     [ "Elevate::DirectionalLight::DirectionalLight", "module__Elevate_8Renderer_8Lights_8DirectionalLight.html#a484da0b96c39fc21c5a50fd3ca3e2a8e", null ],

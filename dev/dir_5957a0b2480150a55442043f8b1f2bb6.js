@@ -8,7 +8,6 @@ var dir_5957a0b2480150a55442043f8b1f2bb6 =
     [ "Renderer", "dir_6315bc9aa4620babb5457f1be948da02.html", "dir_6315bc9aa4620babb5457f1be948da02" ],
     [ "Scenes", "dir_ff11e4d7f2e0d332d6b97fcf02ef4088.html", "dir_ff11e4d7f2e0d332d6b97fcf02ef4088" ],
     [ "Selection", "dir_9e1023e8dda45188418cc98776b86643.html", "dir_9e1023e8dda45188418cc98776b86643" ],
-    [ "Theme", "dir_a83ba7226dc8b8331d9f6d9ba97a3931.html", "dir_a83ba7226dc8b8331d9f6d9ba97a3931" ],
     [ "Types", "dir_74b2ee56b5da51c1a05ce6a147c760de.html", "dir_74b2ee56b5da51c1a05ce6a147c760de" ],
     [ "Views", "dir_f4186fd1be2697a68f895997cf09e762.html", "dir_f4186fd1be2697a68f895997cf09e762" ],
     [ "Widgets", "dir_09cf454a6d11b96ed8c95a543d16a65e.html", "dir_09cf454a6d11b96ed8c95a543d16a65e" ],

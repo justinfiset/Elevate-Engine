@@ -8,6 +8,6 @@ var searchData=
   ['texturestate_5',['TextureState',['../namespaceElevate.html#a46ff8935a818fe99f49192bc7641b494',1,'Elevate']]],
   ['texturetype_6',['TextureType',['../namespaceElevate.html#ab6d1ddaea2448b8014e6f45d032905cc',1,'Elevate']]],
   ['texturewrap_7',['TextureWrap',['../namespaceElevate.html#ac2fb5fb5c108791340367622359210be',1,'Elevate']]],
-  ['theme_8',['Theme',['../namespaceElevate_1_1Editor.html#a1935a8a5ab7f6ce54809e895b1da7880',1,'Elevate::Editor']]],
+  ['theme_8',['Theme',['../namespaceElevate.html#aee2d933634405dea4120956310d6d49e',1,'Elevate']]],
   ['type_9',['Type',['../structElevate_1_1Editor_1_1EditorMessage.html#aeb4e7d7e799c3516db86880222aa81e5',1,'Elevate::Editor::EditorMessage']]]
 ];

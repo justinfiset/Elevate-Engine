@@ -50,7 +50,7 @@ var searchData=
   ['applicationevent_2eixx_47',['ApplicationEvent.ixx',['../ApplicationEvent_8ixx.html',1,'']]],
   ['applicationfactory_48',['ApplicationFactory',['../namespaceElevate.html#ac439ce1bb86c1c4db595612879c37b95',1,'Elevate']]],
   ['apply_49',['Apply',['../structElevate_1_1ValueCodec.html#a051da0bdd3574a2b3cc0511e062446bc',1,'Elevate::ValueCodec::Apply'],['../classElevate_1_1Material.html#ac1e5516cb71a14e7efd9e7b4bb5b4010',1,'Elevate::Material::Apply()']]],
-  ['applyfont_50',['ApplyFont',['../namespaceElevate_1_1Editor.html#a8516ca3b9bceb9ca7c41e6badb39bddd',1,'Elevate::Editor']]],
+  ['applyfont_50',['ApplyFont',['../namespaceElevate.html#ad1480310fafada7dff1938e4c9a3e81e',1,'Elevate']]],
   ['applystate_51',['ApplyState',['../classElevate_1_1TypeLayout.html#a1b8045dba25a6f73c57fa40fe025691b',1,'Elevate::TypeLayout']]],
   ['applysystemuniforms_52',['ApplySystemUniforms',['../classElevate_1_1Renderer.html#abf405456c7a08e9c084a9b4f2d383254',1,'Elevate::Renderer']]],
   ['apprender_53',['AppRender',['../namespaceElevate.html#a062abdc15cb1ce3f4e7eb153bf386a91a4b2eb3c601042333ac1c0565ff58e3d6',1,'Elevate']]],

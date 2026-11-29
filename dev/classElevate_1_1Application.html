@@ -183,7 +183,7 @@ Protected Member Functions</h2></td></tr>
 <div class="line"><span class="lineno">   71</span>    }</div>
 <div class="ttc" id="aApplication_8cpp_html_a2290aac021a7119e86af0aa6d962a226"><div class="ttname"><a href="Application_8cpp.html#a2290aac021a7119e86af0aa6d962a226">BIND_EVENT_FN</a></div><div class="ttdeci">#define BIND_EVENT_FN(x)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00041">Application.cpp:41</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Application_html_a0131ed4b34d2ffc7d776822ea765e504"><div class="ttname"><a href="#a0131ed4b34d2ffc7d776822ea765e504">Elevate::Application::CreateServiceProvider</a></div><div class="ttdeci">void CreateServiceProvider()</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00073">Application.cpp:73</a></div></div>
-<div class="ttc" id="aclassElevate_1_1Application_html_a30e25b0a4d18f5f780a79475edfa8da8"><div class="ttname"><a href="#a30e25b0a4d18f5f780a79475edfa8da8">Elevate::Application::GetGameState</a></div><div class="ttdeci">static const GameContextState &amp; GetGameState()</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00285">Application.cpp:285</a></div></div>
+<div class="ttc" id="aclassElevate_1_1Application_html_a30e25b0a4d18f5f780a79475edfa8da8"><div class="ttname"><a href="#a30e25b0a4d18f5f780a79475edfa8da8">Elevate::Application::GetGameState</a></div><div class="ttdeci">static const GameContextState &amp; GetGameState()</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00288">Application.cpp:288</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Application_html_a718bde7add1f023ecb6f9547c6e6de88"><div class="ttname"><a href="#a718bde7add1f023ecb6f9547c6e6de88">Elevate::Application::OnEvent</a></div><div class="ttdeci">void OnEvent(Event &amp;e)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00102">Application.cpp:102</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Assert_html_a9e5c4470e44a9daae19b991027f4c41f"><div class="ttname"><a href="classElevate_1_1Assert.html#a9e5c4470e44a9daae19b991027f4c41f">Elevate::Assert::That</a></div><div class="ttdeci">static void That(T &amp;&amp;condition, fmt::format_string&lt; Args... &gt; format, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="Assert_8ixx_source.html#l00024">Assert.ixx:24</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Internal_1_1LoggerFacade_html_a40d3a7402fcd5dbf7ab7537c33fd9bee"><div class="ttname"><a href="classElevate_1_1Internal_1_1LoggerFacade.html#a40d3a7402fcd5dbf7ab7537c33fd9bee">Elevate::Internal::LoggerFacade&lt; CoreLogger &gt;::Trace</a></div><div class="ttdeci">static void Trace(fmt::format_string&lt; Args... &gt; format, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="LoggerFacade_8ixx_source.html#l00034">LoggerFacade.ixx:34</a></div></div>
@@ -248,18 +248,21 @@ Protected Member Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00167">167</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  168</span>    {</div>
-<div class="line"><span class="lineno">  169</span>        <a class="code hl_function" href="#af10a851567e0be754a6def84b227e6eb">OnCreateLayers</a>();</div>
-<div class="line"><span class="lineno">  170</span> </div>
-<div class="line"><span class="lineno">  171</span>        <a class="code hl_function" href="#aacbb8a9174ea0c18fdfb403c13c684a2">PushOverlay</a>(<span class="keyword">new</span> ImGuiLayer());</div>
-<div class="line"><span class="lineno">  172</span> </div>
-<div class="line"><span class="lineno">  173</span><span class="preprocessor">#ifdef EE_EDITOR_BUILD</span></div>
-<div class="line"><span class="lineno">  174</span>        <a class="code hl_function" href="#aacbb8a9174ea0c18fdfb403c13c684a2">PushOverlay</a>(<span class="keyword">new</span> Editor::EditorLayer());</div>
-<div class="line"><span class="lineno">  175</span>        <a class="code hl_function" href="#a1dd78859e8268d44a61ea74816932734">SetGameState</a>(<a class="code hl_enumvalue" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3aae6c2ed48a530ad4cb8d885091236e617">GameContextState::EditorMode</a>);</div>
-<div class="line"><span class="lineno">  176</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  177</span>        <a class="code hl_function" href="#a1dd78859e8268d44a61ea74816932734">SetGameState</a>(<a class="code hl_enumvalue" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3aa09d1f32e99057000ce7197ae39f8e87e">GameContextState::Runtime</a>);</div>
-<div class="line"><span class="lineno">  178</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  179</span>    }</div>
-<div class="ttc" id="aclassElevate_1_1Application_html_a1dd78859e8268d44a61ea74816932734"><div class="ttname"><a href="#a1dd78859e8268d44a61ea74816932734">Elevate::Application::SetGameState</a></div><div class="ttdeci">static void SetGameState(GameContextState newState)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00290">Application.cpp:290</a></div></div>
+<div class="line"><span class="lineno">  169</span>        <span class="comment">// ImGuiLayer::OnAttach() creates the ImGui context. Attach it first so</span></div>
+<div class="line"><span class="lineno">  170</span>        <span class="comment">// user and editor layers can safely use ImGui from their OnAttach().</span></div>
+<div class="line"><span class="lineno">  171</span>        <span class="comment">// PushLayer still inserts before overlays, so render order is unchanged.</span></div>
+<div class="line"><span class="lineno">  172</span>        <a class="code hl_function" href="#aacbb8a9174ea0c18fdfb403c13c684a2">PushOverlay</a>(<span class="keyword">new</span> ImGuiLayer());</div>
+<div class="line"><span class="lineno">  173</span> </div>
+<div class="line"><span class="lineno">  174</span>        <a class="code hl_function" href="#af10a851567e0be754a6def84b227e6eb">OnCreateLayers</a>();</div>
+<div class="line"><span class="lineno">  175</span> </div>
+<div class="line"><span class="lineno">  176</span><span class="preprocessor">#ifdef EE_EDITOR_BUILD</span></div>
+<div class="line"><span class="lineno">  177</span>        <a class="code hl_function" href="#aacbb8a9174ea0c18fdfb403c13c684a2">PushOverlay</a>(<span class="keyword">new</span> Editor::EditorLayer());</div>
+<div class="line"><span class="lineno">  178</span>        <a class="code hl_function" href="#a1dd78859e8268d44a61ea74816932734">SetGameState</a>(<a class="code hl_enumvalue" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3aae6c2ed48a530ad4cb8d885091236e617">GameContextState::EditorMode</a>);</div>
+<div class="line"><span class="lineno">  179</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  180</span>        <a class="code hl_function" href="#a1dd78859e8268d44a61ea74816932734">SetGameState</a>(<a class="code hl_enumvalue" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3aa09d1f32e99057000ce7197ae39f8e87e">GameContextState::Runtime</a>);</div>
+<div class="line"><span class="lineno">  181</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  182</span>    }</div>
+<div class="ttc" id="aclassElevate_1_1Application_html_a1dd78859e8268d44a61ea74816932734"><div class="ttname"><a href="#a1dd78859e8268d44a61ea74816932734">Elevate::Application::SetGameState</a></div><div class="ttdeci">static void SetGameState(GameContextState newState)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00293">Application.cpp:293</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Application_html_aacbb8a9174ea0c18fdfb403c13c684a2"><div class="ttname"><a href="#aacbb8a9174ea0c18fdfb403c13c684a2">Elevate::Application::PushOverlay</a></div><div class="ttdeci">void PushOverlay(Layer *overlay)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00095">Application.cpp:95</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Application_html_af10a851567e0be754a6def84b227e6eb"><div class="ttname"><a href="#af10a851567e0be754a6def84b227e6eb">Elevate::Application::OnCreateLayers</a></div><div class="ttdeci">virtual void OnCreateLayers()</div><div class="ttdef"><b>Definition</b> <a href="Application_8ixx_source.html#l00051">Application.ixx:51</a></div></div>
 <div class="ttc" id="anamespaceElevate_html_aaca313f9381f3f38cd912f89f63b6b3aa09d1f32e99057000ce7197ae39f8e87e"><div class="ttname"><a href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3aa09d1f32e99057000ce7197ae39f8e87e">Elevate::Runtime</a></div><div class="ttdeci">@ Runtime</div><div class="ttdef"><b>Definition</b> <a href="GameContext_8ixx_source.html#l00011">GameContext.ixx:11</a></div></div>
@@ -334,85 +337,85 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00181">181</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  182</span>    {</div>
-<div class="line"><span class="lineno">  183</span>        <span class="keyword">static</span> <span class="keywordtype">float</span> lastTime = 0.0f;</div>
-<div class="line"><span class="lineno">  184</span> </div>
-<div class="line"><span class="lineno">  185</span><span class="preprocessor">#if !EE_ASSERTS_ENABLED</span></div>
-<div class="line"><span class="lineno">  186</span>        <span class="keywordflow">try</span></div>
-<div class="line"><span class="lineno">  187</span>        {</div>
-<div class="line"><span class="lineno">  188</span><span class="preprocessor">#endif </span><span class="comment">// #if EE_ASSERTS_ENABLED</span></div>
-<div class="line"><span class="lineno">  189</span>            <span class="comment">// TIME UPDATE //////////////////</span></div>
-<div class="line"><span class="lineno">  190</span>            <span class="keywordtype">float</span> currentTime = <a class="code hl_function" href="classElevate_1_1Time.html#ab2c84a0a69e223039e7fa4a3797191a1">Time::GetCurrentTime</a>();</div>
-<div class="line"><span class="lineno">  191</span>            <span class="keywordtype">float</span> rawDeltaTime = currentTime - lastTime;</div>
-<div class="line"><span class="lineno">  192</span>            <span class="keywordtype">float</span> deltaTime = std::min(rawDeltaTime, 0.25f); <span class="comment">// Clamping to prevent weird behaviours</span></div>
-<div class="line"><span class="lineno">  193</span>            <a class="code hl_function" href="classElevate_1_1Time.html#a2373b82691970d908082a0c478e3114d">Time::Update</a>((<span class="keywordtype">float</span>)m_Window-&gt;GetTime(), deltaTime);</div>
-<div class="line"><span class="lineno">  194</span>            lastTime = currentTime;</div>
-<div class="line"><span class="lineno">  196</span> </div>
-<div class="line"><span class="lineno">  197</span>            m_Scheduler-&gt;Update();</div>
-<div class="line"><span class="lineno">  198</span> </div>
-<div class="line"><span class="lineno">  199</span>            <a class="code hl_function" href="classElevate_1_1SoundEngine.html#ab41d72c921536de6a4c18993ef6e6f99">SoundEngine::RenderAudio</a>();</div>
-<div class="line"><span class="lineno">  200</span>            m_PhysicsSystem-&gt;Update(<a class="code hl_function" href="classElevate_1_1Time.html#af8bb45cd3c709d6cda92fa1e9f4a6df5">Time::GetDeltaTime</a>());</div>
-<div class="line"><span class="lineno">  201</span>            <a class="code hl_function" href="classElevate_1_1TextureManager.html#ad83628c7ee56217d5c29999bdcc0da0f">TextureManager::UpdateLoadingTextures</a>();</div>
-<div class="line"><span class="lineno">  202</span> </div>
-<div class="line"><span class="lineno">  203</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  204</span>            {</div>
-<div class="line"><span class="lineno">  205</span>                layer-&gt;OnUpdate();</div>
-<div class="line"><span class="lineno">  206</span>            }</div>
-<div class="line"><span class="lineno">  207</span> </div>
-<div class="line"><span class="lineno">  208</span>            <span class="comment">// Draw Layers and Scenes</span></div>
-<div class="line"><span class="lineno">  209</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  210</span>            {</div>
-<div class="line"><span class="lineno">  211</span>                layer-&gt;OnRender();</div>
-<div class="line"><span class="lineno">  212</span>            }</div>
-<div class="line"><span class="lineno">  213</span> </div>
-<div class="line"><span class="lineno">  214</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#ac363d8973115296b066801eba8b24009">Renderer::RenderFrame</a>();</div>
-<div class="line"><span class="lineno">  215</span> </div>
-<div class="line"><span class="lineno">  216</span>            <span class="comment">// If not in the editor, dump the content of the main color buffer to the main buffer</span></div>
-<div class="line"><span class="lineno">  217</span><span class="preprocessor">#ifndef EE_EDITOR_BUILD</span></div>
-<div class="line"><span class="lineno">  218</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a9dc0ad337274dfb4fa273eeb33535cee">Renderer::Present</a>(m_Window-&gt;GetWidth(), m_Window-&gt;GetHeight());</div>
-<div class="line"><span class="lineno">  219</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  220</span> </div>
-<div class="line"><span class="lineno">  221</span>            <span class="comment">// imgui</span></div>
-<div class="line"><span class="lineno">  222</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  223</span>            {</div>
-<div class="line"><span class="lineno">  224</span>                layer-&gt;OnImGuiRenderBegin();</div>
-<div class="line"><span class="lineno">  225</span>            }</div>
-<div class="line"><span class="lineno">  226</span> </div>
-<div class="line"><span class="lineno">  227</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  228</span>            {</div>
-<div class="line"><span class="lineno">  229</span>                layer-&gt;OnImGuiRender();</div>
-<div class="line"><span class="lineno">  230</span>            }</div>
-<div class="line"><span class="lineno">  231</span> </div>
-<div class="line"><span class="lineno">  232</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  233</span>            {</div>
-<div class="line"><span class="lineno">  234</span>                layer-&gt;OnImGuiRenderEnd();</div>
-<div class="line"><span class="lineno">  235</span>            }</div>
-<div class="line"><span class="lineno">  236</span> </div>
-<div class="line"><span class="lineno">  237</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a87ad2947f16f20c073bafde61b987574">Renderer::InvalidateStateCache</a>(); <span class="comment">// Clear the renderer state after ImGui rendering</span></div>
-<div class="line"><span class="lineno">  238</span>            <a class="code hl_function" href="classElevate_1_1Input.html#a248336b6c0e4a2812fb8559d0c0f4fa6">Input::ManageMidStates</a>();         <span class="comment">// Manage Key/Button up and down state</span></div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00184">184</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  185</span>    {</div>
+<div class="line"><span class="lineno">  186</span>        <span class="keyword">static</span> <span class="keywordtype">float</span> lastTime = 0.0f;</div>
+<div class="line"><span class="lineno">  187</span> </div>
+<div class="line"><span class="lineno">  188</span><span class="preprocessor">#if !EE_ASSERTS_ENABLED</span></div>
+<div class="line"><span class="lineno">  189</span>        <span class="keywordflow">try</span></div>
+<div class="line"><span class="lineno">  190</span>        {</div>
+<div class="line"><span class="lineno">  191</span><span class="preprocessor">#endif </span><span class="comment">// #if EE_ASSERTS_ENABLED</span></div>
+<div class="line"><span class="lineno">  192</span>            <span class="comment">// TIME UPDATE //////////////////</span></div>
+<div class="line"><span class="lineno">  193</span>            <span class="keywordtype">float</span> currentTime = <a class="code hl_function" href="classElevate_1_1Time.html#ab2c84a0a69e223039e7fa4a3797191a1">Time::GetCurrentTime</a>();</div>
+<div class="line"><span class="lineno">  194</span>            <span class="keywordtype">float</span> rawDeltaTime = currentTime - lastTime;</div>
+<div class="line"><span class="lineno">  195</span>            <span class="keywordtype">float</span> deltaTime = std::min(rawDeltaTime, 0.25f); <span class="comment">// Clamping to prevent weird behaviours</span></div>
+<div class="line"><span class="lineno">  196</span>            <a class="code hl_function" href="classElevate_1_1Time.html#a2373b82691970d908082a0c478e3114d">Time::Update</a>((<span class="keywordtype">float</span>)m_Window-&gt;GetTime(), deltaTime);</div>
+<div class="line"><span class="lineno">  197</span>            lastTime = currentTime;</div>
+<div class="line"><span class="lineno">  199</span> </div>
+<div class="line"><span class="lineno">  200</span>            m_Scheduler-&gt;Update();</div>
+<div class="line"><span class="lineno">  201</span> </div>
+<div class="line"><span class="lineno">  202</span>            <a class="code hl_function" href="classElevate_1_1SoundEngine.html#ab41d72c921536de6a4c18993ef6e6f99">SoundEngine::RenderAudio</a>();</div>
+<div class="line"><span class="lineno">  203</span>            m_PhysicsSystem-&gt;Update(<a class="code hl_function" href="classElevate_1_1Time.html#af8bb45cd3c709d6cda92fa1e9f4a6df5">Time::GetDeltaTime</a>());</div>
+<div class="line"><span class="lineno">  204</span>            <a class="code hl_function" href="classElevate_1_1TextureManager.html#ad83628c7ee56217d5c29999bdcc0da0f">TextureManager::UpdateLoadingTextures</a>();</div>
+<div class="line"><span class="lineno">  205</span> </div>
+<div class="line"><span class="lineno">  206</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  207</span>            {</div>
+<div class="line"><span class="lineno">  208</span>                layer-&gt;OnUpdate();</div>
+<div class="line"><span class="lineno">  209</span>            }</div>
+<div class="line"><span class="lineno">  210</span> </div>
+<div class="line"><span class="lineno">  211</span>            <span class="comment">// Draw Layers and Scenes</span></div>
+<div class="line"><span class="lineno">  212</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  213</span>            {</div>
+<div class="line"><span class="lineno">  214</span>                layer-&gt;OnRender();</div>
+<div class="line"><span class="lineno">  215</span>            }</div>
+<div class="line"><span class="lineno">  216</span> </div>
+<div class="line"><span class="lineno">  217</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#ac363d8973115296b066801eba8b24009">Renderer::RenderFrame</a>();</div>
+<div class="line"><span class="lineno">  218</span> </div>
+<div class="line"><span class="lineno">  219</span>            <span class="comment">// If not in the editor, dump the content of the main color buffer to the main buffer</span></div>
+<div class="line"><span class="lineno">  220</span><span class="preprocessor">#ifndef EE_EDITOR_BUILD</span></div>
+<div class="line"><span class="lineno">  221</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a9dc0ad337274dfb4fa273eeb33535cee">Renderer::Present</a>(m_Window-&gt;GetWidth(), m_Window-&gt;GetHeight());</div>
+<div class="line"><span class="lineno">  222</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  223</span> </div>
+<div class="line"><span class="lineno">  224</span>            <span class="comment">// imgui</span></div>
+<div class="line"><span class="lineno">  225</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  226</span>            {</div>
+<div class="line"><span class="lineno">  227</span>                layer-&gt;OnImGuiRenderBegin();</div>
+<div class="line"><span class="lineno">  228</span>            }</div>
+<div class="line"><span class="lineno">  229</span> </div>
+<div class="line"><span class="lineno">  230</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  231</span>            {</div>
+<div class="line"><span class="lineno">  232</span>                layer-&gt;OnImGuiRender();</div>
+<div class="line"><span class="lineno">  233</span>            }</div>
+<div class="line"><span class="lineno">  234</span> </div>
+<div class="line"><span class="lineno">  235</span>            <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  236</span>            {</div>
+<div class="line"><span class="lineno">  237</span>                layer-&gt;OnImGuiRenderEnd();</div>
+<div class="line"><span class="lineno">  238</span>            }</div>
 <div class="line"><span class="lineno">  239</span> </div>
-<div class="line"><span class="lineno">  240</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a16519688fb3e0f350b480ecf7a1cbfc1">Renderer::FlushBuffers</a>();</div>
-<div class="line"><span class="lineno">  241</span>            <span class="comment">// Poll events and swap buffers</span></div>
-<div class="line"><span class="lineno">  242</span>            m_Window-&gt;OnUpdate(skipEventPolling);</div>
-<div class="line"><span class="lineno">  243</span> </div>
-<div class="line"><span class="lineno">  244</span><span class="preprocessor">#ifdef EE_PLATFORM_WEB</span></div>
-<div class="line"><span class="lineno">  245</span>            <span class="keywordflow">if</span> (!m_Running)</div>
-<div class="line"><span class="lineno">  246</span>            {</div>
-<div class="line"><span class="lineno">  247</span>                emscripten_cancel_main_loop();</div>
-<div class="line"><span class="lineno">  248</span>                <a class="code hl_function" href="#ad747e7f9492296cc567503202400e7e3">Exit</a>();</div>
-<div class="line"><span class="lineno">  249</span>            }</div>
-<div class="line"><span class="lineno">  250</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  251</span> </div>
-<div class="line"><span class="lineno">  252</span><span class="preprocessor">#if !EE_ASSERTS_ENABLED</span></div>
-<div class="line"><span class="lineno">  253</span>        }</div>
-<div class="line"><span class="lineno">  254</span>        <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; exc)</div>
-<div class="line"><span class="lineno">  255</span>        {</div>
-<div class="line"><span class="lineno">  256</span>            <a class="code hl_function" href="classElevate_1_1Internal_1_1LoggerFacade.html#ac56a85f21c2bb65fa9f0dac1023f153d">CoreLogger::Error</a>(<span class="stringliteral">&quot;{}&quot;</span>, exc.what());</div>
-<div class="line"><span class="lineno">  257</span>        }</div>
-<div class="line"><span class="lineno">  258</span><span class="preprocessor">#endif </span><span class="comment">// #if EE_ASSERTS_ENABLED</span></div>
-<div class="line"><span class="lineno">  259</span>    }</div>
-<div class="ttc" id="aclassElevate_1_1Application_html_ad747e7f9492296cc567503202400e7e3"><div class="ttname"><a href="#ad747e7f9492296cc567503202400e7e3">Elevate::Application::Exit</a></div><div class="ttdeci">void Exit()</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00274">Application.cpp:274</a></div></div>
+<div class="line"><span class="lineno">  240</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a87ad2947f16f20c073bafde61b987574">Renderer::InvalidateStateCache</a>(); <span class="comment">// Clear the renderer state after ImGui rendering</span></div>
+<div class="line"><span class="lineno">  241</span>            <a class="code hl_function" href="classElevate_1_1Input.html#a248336b6c0e4a2812fb8559d0c0f4fa6">Input::ManageMidStates</a>();         <span class="comment">// Manage Key/Button up and down state</span></div>
+<div class="line"><span class="lineno">  242</span> </div>
+<div class="line"><span class="lineno">  243</span>            <a class="code hl_function" href="classElevate_1_1Renderer.html#a16519688fb3e0f350b480ecf7a1cbfc1">Renderer::FlushBuffers</a>();</div>
+<div class="line"><span class="lineno">  244</span>            <span class="comment">// Poll events and swap buffers</span></div>
+<div class="line"><span class="lineno">  245</span>            m_Window-&gt;OnUpdate(skipEventPolling);</div>
+<div class="line"><span class="lineno">  246</span> </div>
+<div class="line"><span class="lineno">  247</span><span class="preprocessor">#ifdef EE_PLATFORM_WEB</span></div>
+<div class="line"><span class="lineno">  248</span>            <span class="keywordflow">if</span> (!m_Running)</div>
+<div class="line"><span class="lineno">  249</span>            {</div>
+<div class="line"><span class="lineno">  250</span>                emscripten_cancel_main_loop();</div>
+<div class="line"><span class="lineno">  251</span>                <a class="code hl_function" href="#ad747e7f9492296cc567503202400e7e3">Exit</a>();</div>
+<div class="line"><span class="lineno">  252</span>            }</div>
+<div class="line"><span class="lineno">  253</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  254</span> </div>
+<div class="line"><span class="lineno">  255</span><span class="preprocessor">#if !EE_ASSERTS_ENABLED</span></div>
+<div class="line"><span class="lineno">  256</span>        }</div>
+<div class="line"><span class="lineno">  257</span>        <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; exc)</div>
+<div class="line"><span class="lineno">  258</span>        {</div>
+<div class="line"><span class="lineno">  259</span>            <a class="code hl_function" href="classElevate_1_1Internal_1_1LoggerFacade.html#ac56a85f21c2bb65fa9f0dac1023f153d">CoreLogger::Error</a>(<span class="stringliteral">&quot;{}&quot;</span>, exc.what());</div>
+<div class="line"><span class="lineno">  260</span>        }</div>
+<div class="line"><span class="lineno">  261</span><span class="preprocessor">#endif </span><span class="comment">// #if EE_ASSERTS_ENABLED</span></div>
+<div class="line"><span class="lineno">  262</span>    }</div>
+<div class="ttc" id="aclassElevate_1_1Application_html_ad747e7f9492296cc567503202400e7e3"><div class="ttname"><a href="#ad747e7f9492296cc567503202400e7e3">Elevate::Application::Exit</a></div><div class="ttdeci">void Exit()</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00277">Application.cpp:277</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Input_html_a248336b6c0e4a2812fb8559d0c0f4fa6"><div class="ttname"><a href="classElevate_1_1Input.html#a248336b6c0e4a2812fb8559d0c0f4fa6">Elevate::Input::ManageMidStates</a></div><div class="ttdeci">static void ManageMidStates()</div><div class="ttdef"><b>Definition</b> <a href="Input_8ixx_source.html#l00049">Input.ixx:49</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Internal_1_1LoggerFacade_html_ac56a85f21c2bb65fa9f0dac1023f153d"><div class="ttname"><a href="classElevate_1_1Internal_1_1LoggerFacade.html#ac56a85f21c2bb65fa9f0dac1023f153d">Elevate::Internal::LoggerFacade&lt; CoreLogger &gt;::Error</a></div><div class="ttdeci">static void Error(fmt::format_string&lt; Args... &gt; format, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="LoggerFacade_8ixx_source.html#l00061">LoggerFacade.ixx:61</a></div></div>
 <div class="ttc" id="aclassElevate_1_1Renderer_html_a16519688fb3e0f350b480ecf7a1cbfc1"><div class="ttname"><a href="classElevate_1_1Renderer.html#a16519688fb3e0f350b480ecf7a1cbfc1">Elevate::Renderer::FlushBuffers</a></div><div class="ttdeci">static void FlushBuffers()</div><div class="ttdef"><b>Definition</b> <a href="Renderer_8cpp_source.html#l00414">Renderer.cpp:414</a></div></div>
@@ -450,16 +453,16 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00274">274</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  275</span>    {</div>
-<div class="line"><span class="lineno">  276</span>        <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
-<div class="line"><span class="lineno">  277</span>        {</div>
-<div class="line"><span class="lineno">  278</span>            layer-&gt;Cleanup();</div>
-<div class="line"><span class="lineno">  279</span>        }</div>
-<div class="line"><span class="lineno">  280</span> </div>
-<div class="line"><span class="lineno">  281</span>        <a class="code hl_function" href="classElevate_1_1SoundEngine.html#a27f89cfed26100f929193364c0ed9a1b">SoundEngine::Terminate</a>();</div>
-<div class="line"><span class="lineno">  282</span>        m_PhysicsSystem-&gt;Shutdown();</div>
-<div class="line"><span class="lineno">  283</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00277">277</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  278</span>    {</div>
+<div class="line"><span class="lineno">  279</span>        <span class="keywordflow">for</span> (Layer* layer : m_LayerStack)</div>
+<div class="line"><span class="lineno">  280</span>        {</div>
+<div class="line"><span class="lineno">  281</span>            layer-&gt;Cleanup();</div>
+<div class="line"><span class="lineno">  282</span>        }</div>
+<div class="line"><span class="lineno">  283</span> </div>
+<div class="line"><span class="lineno">  284</span>        <a class="code hl_function" href="classElevate_1_1SoundEngine.html#a27f89cfed26100f929193364c0ed9a1b">SoundEngine::Terminate</a>();</div>
+<div class="line"><span class="lineno">  285</span>        m_PhysicsSystem-&gt;Shutdown();</div>
+<div class="line"><span class="lineno">  286</span>    }</div>
 <div class="ttc" id="aclassElevate_1_1SoundEngine_html_a27f89cfed26100f929193364c0ed9a1b"><div class="ttname"><a href="classElevate_1_1SoundEngine.html#a27f89cfed26100f929193364c0ed9a1b">Elevate::SoundEngine::Terminate</a></div><div class="ttdeci">static void Terminate()</div><div class="ttdef"><b>Definition</b> <a href="SoundEngine_8cpp_source.html#l00044">SoundEngine.cpp:44</a></div></div>
 </div><!-- fragment -->
 </div>
@@ -515,10 +518,10 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00305">305</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  306</span>    {</div>
-<div class="line"><span class="lineno">  307</span>        <span class="keywordflow">return</span> s_Instance-&gt;m_args;</div>
-<div class="line"><span class="lineno">  308</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00308">308</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  309</span>    {</div>
+<div class="line"><span class="lineno">  310</span>        <span class="keywordflow">return</span> s_Instance-&gt;m_args;</div>
+<div class="line"><span class="lineno">  311</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -545,10 +548,10 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00285">285</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  286</span>    {</div>
-<div class="line"><span class="lineno">  287</span>        <span class="keywordflow">return</span> s_Instance-&gt;m_state;</div>
-<div class="line"><span class="lineno">  288</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00288">288</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  289</span>    {</div>
+<div class="line"><span class="lineno">  290</span>        <span class="keywordflow">return</span> s_Instance-&gt;m_state;</div>
+<div class="line"><span class="lineno">  291</span>    }</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -755,17 +758,17 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00311">311</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  312</span>    {</div>
-<div class="line"><span class="lineno">  313</span>        GameContextEvent e(oldState, newState);</div>
-<div class="line"><span class="lineno">  314</span> </div>
-<div class="line"><span class="lineno">  315</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#a225ceccb9e1e7762900483195cd23d93">PhysicsSystem::IsInitialized</a>())</div>
-<div class="line"><span class="lineno">  316</span>        {</div>
-<div class="line"><span class="lineno">  317</span>            <a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#a07d1c36b8c67b70befa844f74f8fdfdb">PhysicsSystem::Get</a>().<a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#afb25acf2be5352e709e0b352f7916d86">FlushAllBodies</a>(); <span class="comment">// Reset the physic system</span></div>
-<div class="line"><span class="lineno">  318</span>        }</div>
-<div class="line"><span class="lineno">  319</span> </div>
-<div class="line"><span class="lineno">  320</span>        <a class="code hl_function" href="#a718bde7add1f023ecb6f9547c6e6de88">OnEvent</a>(e);</div>
-<div class="line"><span class="lineno">  321</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00314">314</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  315</span>    {</div>
+<div class="line"><span class="lineno">  316</span>        GameContextEvent e(oldState, newState);</div>
+<div class="line"><span class="lineno">  317</span> </div>
+<div class="line"><span class="lineno">  318</span>        <span class="keywordflow">if</span> (<a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#a225ceccb9e1e7762900483195cd23d93">PhysicsSystem::IsInitialized</a>())</div>
+<div class="line"><span class="lineno">  319</span>        {</div>
+<div class="line"><span class="lineno">  320</span>            <a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#a07d1c36b8c67b70befa844f74f8fdfdb">PhysicsSystem::Get</a>().<a class="code hl_function" href="classElevate_1_1PhysicsSystem.html#afb25acf2be5352e709e0b352f7916d86">FlushAllBodies</a>(); <span class="comment">// Reset the physic system</span></div>
+<div class="line"><span class="lineno">  321</span>        }</div>
+<div class="line"><span class="lineno">  322</span> </div>
+<div class="line"><span class="lineno">  323</span>        <a class="code hl_function" href="#a718bde7add1f023ecb6f9547c6e6de88">OnEvent</a>(e);</div>
+<div class="line"><span class="lineno">  324</span>    }</div>
 <div class="ttc" id="aclassElevate_1_1PhysicsSystem_html_a07d1c36b8c67b70befa844f74f8fdfdb"><div class="ttname"><a href="classElevate_1_1PhysicsSystem.html#a07d1c36b8c67b70befa844f74f8fdfdb">Elevate::PhysicsSystem::Get</a></div><div class="ttdeci">static PhysicsSystem &amp; Get()</div><div class="ttdef"><b>Definition</b> <a href="PhysicsSystem_8cpp_source.html#l00011">PhysicsSystem.cpp:11</a></div></div>
 <div class="ttc" id="aclassElevate_1_1PhysicsSystem_html_a225ceccb9e1e7762900483195cd23d93"><div class="ttname"><a href="classElevate_1_1PhysicsSystem.html#a225ceccb9e1e7762900483195cd23d93">Elevate::PhysicsSystem::IsInitialized</a></div><div class="ttdeci">static bool IsInitialized()</div><div class="ttdef"><b>Definition</b> <a href="PhysicsSystem_8cpp_source.html#l00017">PhysicsSystem.cpp:17</a></div></div>
 <div class="ttc" id="aclassElevate_1_1PhysicsSystem_html_afb25acf2be5352e709e0b352f7916d86"><div class="ttname"><a href="classElevate_1_1PhysicsSystem.html#afb25acf2be5352e709e0b352f7916d86">Elevate::PhysicsSystem::FlushAllBodies</a></div><div class="ttdeci">virtual void FlushAllBodies()=0</div></div>
@@ -857,19 +860,19 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00261">261</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  262</span>    {</div>
-<div class="line"><span class="lineno">  263</span><span class="preprocessor">#ifdef EE_PLATFORM_WEB</span></div>
-<div class="line"><span class="lineno">  264</span>        emscripten_set_main_loop_arg(WebMainLoop, <span class="keyword">this</span>, 0, <span class="keyword">true</span>);</div>
-<div class="line"><span class="lineno">  265</span><span class="preprocessor">#else</span></div>
-<div class="line"><span class="lineno">  266</span>        <span class="keywordflow">while</span> (m_Running)</div>
-<div class="line"><span class="lineno">  267</span>        {</div>
-<div class="line"><span class="lineno">  268</span>            <a class="code hl_function" href="#a9ba5d4cbc6efc070b914799e9e599baa">EngineFrame</a>();</div>
-<div class="line"><span class="lineno">  269</span>        }</div>
-<div class="line"><span class="lineno">  270</span>        <a class="code hl_function" href="#ad747e7f9492296cc567503202400e7e3">Exit</a>();</div>
-<div class="line"><span class="lineno">  271</span><span class="preprocessor">#endif</span></div>
-<div class="line"><span class="lineno">  272</span>    }</div>
-<div class="ttc" id="aclassElevate_1_1Application_html_a9ba5d4cbc6efc070b914799e9e599baa"><div class="ttname"><a href="#a9ba5d4cbc6efc070b914799e9e599baa">Elevate::Application::EngineFrame</a></div><div class="ttdeci">void EngineFrame(bool skipEventPolling=false)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00181">Application.cpp:181</a></div></div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00264">264</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  265</span>    {</div>
+<div class="line"><span class="lineno">  266</span><span class="preprocessor">#ifdef EE_PLATFORM_WEB</span></div>
+<div class="line"><span class="lineno">  267</span>        emscripten_set_main_loop_arg(WebMainLoop, <span class="keyword">this</span>, 0, <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  268</span><span class="preprocessor">#else</span></div>
+<div class="line"><span class="lineno">  269</span>        <span class="keywordflow">while</span> (m_Running)</div>
+<div class="line"><span class="lineno">  270</span>        {</div>
+<div class="line"><span class="lineno">  271</span>            <a class="code hl_function" href="#a9ba5d4cbc6efc070b914799e9e599baa">EngineFrame</a>();</div>
+<div class="line"><span class="lineno">  272</span>        }</div>
+<div class="line"><span class="lineno">  273</span>        <a class="code hl_function" href="#ad747e7f9492296cc567503202400e7e3">Exit</a>();</div>
+<div class="line"><span class="lineno">  274</span><span class="preprocessor">#endif</span></div>
+<div class="line"><span class="lineno">  275</span>    }</div>
+<div class="ttc" id="aclassElevate_1_1Application_html_a9ba5d4cbc6efc070b914799e9e599baa"><div class="ttname"><a href="#a9ba5d4cbc6efc070b914799e9e599baa">Elevate::Application::EngineFrame</a></div><div class="ttdeci">void EngineFrame(bool skipEventPolling=false)</div><div class="ttdef"><b>Definition</b> <a href="Application_8cpp_source.html#l00184">Application.cpp:184</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -896,20 +899,20 @@ Protected Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00290">290</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  291</span>    {</div>
-<div class="line"><span class="lineno">  292</span>        <span class="keywordflow">if</span> (s_Instance-&gt;m_state != newState)</div>
-<div class="line"><span class="lineno">  293</span>        {</div>
-<div class="line"><span class="lineno">  294</span>            <a class="code hl_enumeration" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3a">GameContextState</a> oldState = s_Instance-&gt;m_state;</div>
-<div class="line"><span class="lineno">  295</span>            s_Instance-&gt;m_state = newState;</div>
-<div class="line"><span class="lineno">  296</span> </div>
-<div class="line"><span class="lineno">  297</span>            <a class="code hl_function" href="classElevate_1_1Internal_1_1LoggerFacade.html#ab70bbb674b97f373a4ed49b1b22ee281">CoreLogger::Info</a>(<span class="stringliteral">&quot;GameContext state changed from {} to {}&quot;</span>,</div>
-<div class="line"><span class="lineno">  298</span>                <a class="code hl_function" href="namespaceElevate.html#a3334896a162702230b934d59cb3bbe83">GetGameContextStateName</a>(oldState),</div>
-<div class="line"><span class="lineno">  299</span>                <a class="code hl_function" href="namespaceElevate.html#a3334896a162702230b934d59cb3bbe83">GetGameContextStateName</a>(newState));</div>
-<div class="line"><span class="lineno">  300</span> </div>
-<div class="line"><span class="lineno">  301</span>            s_Instance-&gt;OnStateChange(oldState, newState);</div>
-<div class="line"><span class="lineno">  302</span>        }</div>
-<div class="line"><span class="lineno">  303</span>    }</div>
+<p class="definition">Definition at line <a class="el" href="Application_8cpp_source.html#l00293">293</a> of file <a class="el" href="Application_8cpp_source.html">Application.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  294</span>    {</div>
+<div class="line"><span class="lineno">  295</span>        <span class="keywordflow">if</span> (s_Instance-&gt;m_state != newState)</div>
+<div class="line"><span class="lineno">  296</span>        {</div>
+<div class="line"><span class="lineno">  297</span>            <a class="code hl_enumeration" href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3a">GameContextState</a> oldState = s_Instance-&gt;m_state;</div>
+<div class="line"><span class="lineno">  298</span>            s_Instance-&gt;m_state = newState;</div>
+<div class="line"><span class="lineno">  299</span> </div>
+<div class="line"><span class="lineno">  300</span>            <a class="code hl_function" href="classElevate_1_1Internal_1_1LoggerFacade.html#ab70bbb674b97f373a4ed49b1b22ee281">CoreLogger::Info</a>(<span class="stringliteral">&quot;GameContext state changed from {} to {}&quot;</span>,</div>
+<div class="line"><span class="lineno">  301</span>                <a class="code hl_function" href="namespaceElevate.html#a3334896a162702230b934d59cb3bbe83">GetGameContextStateName</a>(oldState),</div>
+<div class="line"><span class="lineno">  302</span>                <a class="code hl_function" href="namespaceElevate.html#a3334896a162702230b934d59cb3bbe83">GetGameContextStateName</a>(newState));</div>
+<div class="line"><span class="lineno">  303</span> </div>
+<div class="line"><span class="lineno">  304</span>            s_Instance-&gt;OnStateChange(oldState, newState);</div>
+<div class="line"><span class="lineno">  305</span>        }</div>
+<div class="line"><span class="lineno">  306</span>    }</div>
 <div class="ttc" id="aclassElevate_1_1Internal_1_1LoggerFacade_html_ab70bbb674b97f373a4ed49b1b22ee281"><div class="ttname"><a href="classElevate_1_1Internal_1_1LoggerFacade.html#ab70bbb674b97f373a4ed49b1b22ee281">Elevate::Internal::LoggerFacade&lt; CoreLogger &gt;::Info</a></div><div class="ttdeci">static void Info(fmt::format_string&lt; Args... &gt; format, Args &amp;&amp;... args)</div><div class="ttdef"><b>Definition</b> <a href="LoggerFacade_8ixx_source.html#l00043">LoggerFacade.ixx:43</a></div></div>
 <div class="ttc" id="anamespaceElevate_html_a3334896a162702230b934d59cb3bbe83"><div class="ttname"><a href="namespaceElevate.html#a3334896a162702230b934d59cb3bbe83">Elevate::GetGameContextStateName</a></div><div class="ttdeci">const char * GetGameContextStateName(GameContextState state)</div><div class="ttdef"><b>Definition</b> <a href="GameContext_8cpp_source.html#l00022">GameContext.cpp:22</a></div></div>
 <div class="ttc" id="anamespaceElevate_html_aaca313f9381f3f38cd912f89f63b6b3a"><div class="ttname"><a href="namespaceElevate.html#aaca313f9381f3f38cd912f89f63b6b3a">Elevate::GameContextState</a></div><div class="ttdeci">GameContextState</div><div class="ttdef"><b>Definition</b> <a href="GameContext_8ixx_source.html#l00007">GameContext.ixx:8</a></div></div>

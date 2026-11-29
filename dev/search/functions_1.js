@@ -23,7 +23,7 @@ var searchData=
   ['application_20',['Application',['../classElevate_1_1Application.html#a36cdafcf896d128b9385d7232c45eb8b',1,'Elevate::Application']]],
   ['applicationarguments_21',['ApplicationArguments',['../structElevate_1_1ApplicationArguments.html#af8dca09374552f14efc0e4bbc4365bfd',1,'Elevate::ApplicationArguments::ApplicationArguments()=default'],['../structElevate_1_1ApplicationArguments.html#ad3cce45c82364176645f8ca5250a40df',1,'Elevate::ApplicationArguments::ApplicationArguments(int argc, char **argv)']]],
   ['apply_22',['Apply',['../classElevate_1_1Material.html#ac1e5516cb71a14e7efd9e7b4bb5b4010',1,'Elevate::Material']]],
-  ['applyfont_23',['ApplyFont',['../namespaceElevate_1_1Editor.html#a8516ca3b9bceb9ca7c41e6badb39bddd',1,'Elevate::Editor']]],
+  ['applyfont_23',['ApplyFont',['../namespaceElevate.html#ad1480310fafada7dff1938e4c9a3e81e',1,'Elevate']]],
   ['applystate_24',['ApplyState',['../classElevate_1_1TypeLayout.html#a1b8045dba25a6f73c57fa40fe025691b',1,'Elevate::TypeLayout']]],
   ['applysystemuniforms_25',['ApplySystemUniforms',['../classElevate_1_1Renderer.html#abf405456c7a08e9c084a9b4f2d383254',1,'Elevate::Renderer']]],
   ['apprenderevent_26',['AppRenderEvent',['../classElevate_1_1AppRenderEvent.html#a6f73973c442c9370d1613c6ecdf5b381',1,'Elevate::AppRenderEvent']]],

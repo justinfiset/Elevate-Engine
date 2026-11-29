@@ -711,6 +711,11 @@ var namespaceElevate =
       [ "ClampToEdge", "namespaceElevate.html#ac2fb5fb5c108791340367622359210bea74556551231333c36debc3d373261134", null ],
       [ "ClampToBorder", "namespaceElevate.html#ac2fb5fb5c108791340367622359210beafb07f88f6f11cc5ab9c951290716f147", null ]
     ] ],
+    [ "Theme", "namespaceElevate.html#aee2d933634405dea4120956310d6d49e", [
+      [ "Dark", "namespaceElevate.html#aee2d933634405dea4120956310d6d49eaa18366b217ebf811ad1886e4f4f865b2", null ],
+      [ "Light", "namespaceElevate.html#aee2d933634405dea4120956310d6d49ea9914a0ce04a7b7b6a8e39bec55064b82", null ]
+    ] ],
+    [ "ApplyFont", "namespaceElevate.html#ad1480310fafada7dff1938e4c9a3e81e", null ],
     [ "BuildAssetMetadata", "namespaceElevate.html#a42a39ce36eecdb4bf41e392859c8ed8e", null ],
     [ "BuildTable", "namespaceElevate.html#a9dc4ac45baad6462ea62b865231fcdbb", null ],
     [ "ComponentName", "namespaceElevate.html#a6321daebce23bc783771dba2121f14d4", null ],
@@ -722,6 +727,7 @@ var namespaceElevate =
     [ "END_ENUM", "namespaceElevate.html#a2b04087cafccb4d2fd500345a207356c", null ],
     [ "END_ENUM", "namespaceElevate.html#a6f2ce088b5cc48e566a66c962f420559", null ],
     [ "FormatAssetNameForUI", "namespaceElevate.html#a3841f1e18f0294d940172e05e7622e61", null ],
+    [ "GetCurrentTheme", "namespaceElevate.html#a30af0b75290d96ec0780ec2fab4aedc4", null ],
     [ "GetDataAPIType", "namespaceElevate.html#af5a38a4b356e2b30f17e2cf472956263", null ],
     [ "GetDataTypeCount", "namespaceElevate.html#aa579c3ec0db34eaa309e53c8ad46e33d", null ],
     [ "GetDataTypeSize", "namespaceElevate.html#a4794a41df6a80b4dd8e42de14692b9d8", null ],
@@ -753,7 +759,9 @@ var namespaceElevate =
     [ "RegisterPhysicsSystemBackend", "namespaceElevate.html#ac5d3ccd50252dc5a5c2495c8face53b8", null ],
     [ "SerializeRecursive", "namespaceElevate.html#a762f69a24f135c3f4747be2d48880b54", null ],
     [ "SerializeValue", "namespaceElevate.html#a69c879e7e30aebc98a9c26b3b81ec3f0", null ],
+    [ "SetDarkTheme", "namespaceElevate.html#aa62040e1c1725ac1b8ee58f46f9eb116", null ],
     [ "SetGameStateProvider", "namespaceElevate.html#ab5abc7351ae36f935acc05ed4d056be9", null ],
+    [ "SetLightTheme", "namespaceElevate.html#a6fe5a67e1243a268346a3dfd7f70dc15", null ],
     [ "ToInternalFormat", "namespaceElevate.html#acd8bee0db614983fad5c89b2e63b18a5", null ],
     [ "ToOpenGL", "namespaceElevate.html#a3db2cbae1c5876f9ed5cabd83f172ab6", null ],
     [ "ToOpenGL", "namespaceElevate.html#a420cae547c6e9aa278ebe58140f5b0e2", null ],
