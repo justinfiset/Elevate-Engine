@@ -25,7 +25,7 @@ By default the whole project `Content/` directory is preloaded. A project can ad
 
 Editor-capable Web builds load their first-run ImGui layout from a committed `imgui.web.ini` in the project folder, falling back to `ElevateEngine/Resources/Web/imgui.ini`. Layout changes are persisted in browser `localStorage` under `elevate.imgui.ini` instead of the Emscripten filesystem, so they survive reloads. The native `imgui.ini` remains user-specific and is not used by Web builds.
 
-In editor-capable Web builds, hold **Ctrl** while right-dragging to move the camera faster. Web builds use Ctrl instead of Shift because Firefox treats Shift + right-click as its own context menu and does not let the page cancel it.
+In editor-capable Web builds, hold **Space** while moving with **WASD** to move the camera faster; native builds use **Shift**. Web cannot use Ctrl because the browser intercepts Ctrl + W/A/S/D (Close Tab, Select All, Save, Bookmark), and Shift + right-click opens Firefox's native context menu before the page can cancel it.
 
 ## Visual Studio shortcut
 

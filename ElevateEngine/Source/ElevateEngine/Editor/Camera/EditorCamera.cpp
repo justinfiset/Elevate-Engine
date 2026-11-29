@@ -30,9 +30,10 @@ namespace Elevate
 		float baseCamSpeed = 0.5f;
 
 #if defined(EE_PLATFORM_WEB)
-		// Firefox opens its native context menu for Shift + right-click before
-		// the page can cancel it, so Web uses Ctrl as the sprint modifier.
-		constexpr KeyCode SprintKey = KeyCode::LeftControl;
+		// Ctrl + WASD is intercepted by the browser (Save, Select All, Bookmark,
+		// Close Tab), and Shift + right-click opens Firefox's native context menu
+		// before the page can cancel it. Space has neither problem.
+		constexpr KeyCode SprintKey = KeyCode::Space;
 #else
 		constexpr KeyCode SprintKey = KeyCode::LeftShift;
 #endif
