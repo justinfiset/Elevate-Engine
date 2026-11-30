@@ -54,6 +54,15 @@ export namespace Elevate
 
 		virtual bool RemoveFromGameObject() { return false; }
 
+		// Optional non-reflected data needed to rebuild component-owned runtime
+		// state (for example generated meshes) after a scene is loaded.
+		virtual std::string GetPersistenceData() const;
+		virtual void SetPersistenceData(const std::string& data);
+
+		// Components register with engine systems in Init(). Re-run Destroy()
+		// and Init() after deserialization so those systems see saved values.
+		void Reinitialize();
+
 	protected:
 		virtual void Init() {}
 		virtual void Destroy() {}

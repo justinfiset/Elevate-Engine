@@ -25,6 +25,21 @@ namespace Elevate
 {
 	std::uint32_t Scene::s_nextRegistryId = 1;
 
+	std::string Component::GetPersistenceData() const
+	{
+		return {};
+	}
+
+	void Component::SetPersistenceData(const std::string&)
+	{
+	}
+
+	void Component::Reinitialize()
+	{
+		Destroy();
+		Init();
+	}
+
 	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene) {}
 
 	Scene::Scene(SceneManager* sceneManager, std::string name, SceneType type) : m_name(name), m_type(type)

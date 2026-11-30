@@ -49,6 +49,7 @@ import Elevate.Editor.Widgets.ContextMenu;
 import Elevate.Editor.Widgets.IconMenuItem;
 import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.AssetPreviewSystem;
+import Elevate.Editor.Systems.AssetOpenSystem;
 
 namespace fs = std::filesystem;
 
@@ -62,6 +63,29 @@ namespace Elevate::Editor
 			newPath += oldPath.extension();
 		}
 		return newPath;
+	}
+
+	static void PushAccentButtonColors(const ImVec4& color)
+	{
+		ImGui::PushStyleColor(ImGuiCol_Button, color);
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+			ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+			ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
+	}
+
+	static void PopAccentButtonColors()
+	{
+		ImGui::PopStyleColor(3);
+	}
+
+	static float SplitModalButtonWidth(size_t buttonCount)
+	{
+		const float spacing = ImGui::GetStyle().ItemSpacing.x;
+		const float available = ImGui::GetContentRegionAvail().x;
+		const float width =
+			(available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
+		return width > 1.0f ? width : 1.0f;
 	}
 
 	static fs::path MakeUniquePath(const fs::path& desired)
@@ -277,7 +301,7 @@ namespace Elevate::Editor
 					ImGui::PopID();
 					break;
 				}
-				else
+				else if (!AssetOpenSystem::TryOpen(item.path, item.extension))
 				{
 					Shell::OpenWithDefaultApp(item.path);
 				}
@@ -527,7 +551,14 @@ namespace Elevate::Editor
 		ImGui::TextDisabled("This cannot be undone.");
 		ImGui::Separator();
 
-		if (ImGui::Button("Delete", ImVec2(120, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter))
+		const float buttonWidth = SplitModalButtonWidth(2);
+
+		PushAccentButtonColors(ImVec4(0.68f, 0.16f, 0.16f, 1.0f));
+		const bool confirmDelete = ImGui::Button("Delete", ImVec2(buttonWidth, 0)) ||
+			ImGui::IsKeyPressed(ImGuiKey_Enter);
+		PopAccentButtonColors();
+
+		if (confirmDelete)
 		{
 			for (const FileItem& item : m_pendingDelete)
 			{
@@ -539,13 +570,26 @@ namespace Elevate::Editor
 
 		ImGui::SameLine();
 
-		if (ImGui::Button("Cancel", ImVec2(120, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape))
+		PushAccentButtonColors(ImVec4(0.22f, 0.24f, 0.27f, 1.0f));
+		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) ||
+			ImGui::IsKeyPressed(ImGuiKey_Escape);
+		PopAccentButtonColors();
+
+		if (cancel)
 		{
 			m_pendingDelete.clear();
 			ImGui::CloseCurrentPopup();
 		}
 
 		ImGui::EndPopup();
+	}
+
+	void AssetBrowserPanel::RequestRefresh()
+	{
+		if (s_instance)
+		{
+			s_instance->m_shouldUpdate = true;
+		}
 	}
 
 	void AssetBrowserPanel::SelectAsset(const Asset* asset)
@@ -648,6 +692,7 @@ namespace Elevate::Editor
 
 					auto assetPtr = std::static_pointer_cast<Asset>(asset);
 					AssetRegistry::RegisterAssetOnDisk(assetPtr, filePath.string());
+					m_shouldUpdate = true;
 					SelectAsset(assetPtr.get());
 
 					// Use the file name (not the display name) so the rename field matches what is on disk

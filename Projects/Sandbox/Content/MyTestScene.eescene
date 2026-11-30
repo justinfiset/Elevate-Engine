@@ -1,0 +1,273 @@
+{
+    "format": "ElevateScene",
+    "version": 1,
+    "name": "Demo Scene",
+    "type": "0",
+    "objects": [
+        {
+            "guid": "05513fed-4c76-4840-a3c9-a260e6070c17",
+            "name": "Emissive Cube",
+            "parent": "",
+            "position": [
+                3.0,
+                1.0,
+                -4.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                0.800000011920929,
+                0.800000011920929,
+                0.800000011920929
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"2ec40870-8d2c-42fc-a86b-e5e45893c549\",\"m_material\":\"e0000000-0000-0000-0000-000000000005\"}",
+                    "persistence": "0 0.349999994 0.5 0 \"\" 5"
+                },
+                {
+                    "type": "Box Collider",
+                    "properties": "{\"m_guid\":\"be440739-b3d7-4bbe-b09c-4e2c6ac03961\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_Shape\":{\"m_HalfExtents\":{\"x\":0.4000000059604645,\"y\":0.4000000059604645,\"z\":0.4000000059604645}}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"810c3b34-c6b3-4641-b5e5-8889c7516a6e\",\"m_data\":{\"m_type\":2,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
+        },
+        {
+            "guid": "dfa40481-130e-4f21-9d4a-5e011a657f9a",
+            "name": "Backpack",
+            "parent": "",
+            "position": [
+                0.0,
+                0.8999999761581421,
+                -4.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                0.44999998807907104,
+                0.44999998807907104,
+                0.44999998807907104
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"fe55d542-22aa-49dc-a396-b6d1bf33366f\",\"m_material\":\"e0000000-0000-0000-0000-000000000004\"}",
+                    "persistence": "-1 0.349999994 0.5 0 \"Content/Models/backpack.obj\" 4"
+                },
+                {
+                    "type": "Box Collider",
+                    "properties": "{\"m_guid\":\"1695dbaa-e653-4bee-ac76-42f392ac39e7\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":0.25999999046325684,\"z\":-0.41999998688697815},\"m_Shape\":{\"m_HalfExtents\":{\"x\":0.8399999737739563,\"y\":1.0399999618530273,\"z\":0.7799999713897705}}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"cc54caad-805a-465c-9cb5-9e49c34f4dec\",\"m_data\":{\"m_type\":2,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
+        },
+        {
+            "guid": "87835190-aae6-42f8-84cc-e9f46e38b841",
+            "name": "Point Light",
+            "parent": "dfa40481-130e-4f21-9d4a-5e011a657f9a",
+            "position": [
+                -2.0,
+                0.0,
+                2.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "type": "Point Light",
+                    "properties": "{\"m_guid\":\"a65dba81-c61b-4831-b0fc-90785c152523\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":0.10000000149011612,\"m_attenuation\":{\"Constant\":1.0,\"Linear\":0.09000000357627869,\"Quadratic\":0.03200000151991844},\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0}}"
+                }
+            ]
+        },
+        {
+            "guid": "e01e22ad-cb1c-4f92-a74b-4aa2936df287",
+            "name": "Cube",
+            "parent": "",
+            "position": [
+                2.0,
+                0.6000000238418579,
+                0.0
+            ],
+            "rotation": [
+                0.0,
+                -0.7071068286895752,
+                0.0,
+                0.7071068286895752
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"fe0b0bc7-22d8-4777-bbf1-1b560e1d0e61\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\"}",
+                    "persistence": "0 0.349999994 0.5 0 \"\" 2"
+                },
+                {
+                    "type": "Box Collider",
+                    "properties": "{\"m_guid\":\"5c2d7cc0-3c6c-4b60-99b4-01b43c41a90d\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_Shape\":{\"m_HalfExtents\":{\"x\":0.5,\"y\":0.5,\"z\":0.5}}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"3af28333-d879-464f-b55e-f0fd15172300\",\"m_data\":{\"m_type\":2,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
+        },
+        {
+            "guid": "11a0e147-fca5-42ad-bdb8-26b881038cc4",
+            "name": "Directional Light",
+            "parent": "",
+            "position": [
+                7.0,
+                4.0,
+                6.0
+            ],
+            "rotation": [
+                -0.14644663035869598,
+                0.3535534143447876,
+                0.3535534143447876,
+                0.8535533547401428
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "type": "Directional Light",
+                    "properties": "{\"m_guid\":\"24838cd6-9ed5-4ccd-8752-f9941987e28b\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":0.5,\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0,\"FarPlane\":100.0}}"
+                }
+            ]
+        },
+        {
+            "guid": "7069a50c-b031-440e-a204-a50f3b146582",
+            "name": "Terrain",
+            "parent": "",
+            "position": [
+                0.0,
+                0.10000000149011612,
+                0.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                30.0,
+                1.0,
+                30.0
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"7d6a03f9-b26a-400c-ab48-ea2ad392b2be\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\"}",
+                    "persistence": "6 0.349999994 0.5 0 \"\" 2"
+                },
+                {
+                    "type": "Box Collider",
+                    "properties": "{\"m_guid\":\"71015dc2-1f55-4c46-bc9b-8b451da49f53\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":-0.10000000149011612,\"z\":0.0},\"m_Shape\":{\"m_HalfExtents\":{\"x\":15.0,\"y\":0.10000000149011612,\"z\":15.0}}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"110e616b-2c2a-4b3b-8ea9-66095453a466\",\"m_data\":{\"m_type\":2,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
+        },
+        {
+            "guid": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
+            "name": "Player",
+            "parent": "",
+            "position": [
+                0.0,
+                1.7999999523162842,
+                0.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "type": "First Person Controller",
+                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0}"
+                },
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"c0f33d2c-03a6-44b7-a1e1-ce7c1e90d860\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\"}",
+                    "persistence": "5 0.349999994 0.5 -0.850000024 \"\" 2"
+                },
+                {
+                    "type": "Capsule Collider",
+                    "properties": "{\"m_guid\":\"2aabd58e-874c-43d2-ab02-2f0c84bef3a2\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":-0.8500000238418579,\"z\":0.0},\"m_Shape\":{\"m_Radius\":0.3499999940395355,\"m_HalfHeight\":0.5}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"2e4995d0-04ce-409c-ac68-226770296f4c\",\"m_data\":{\"m_type\":1,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
+        },
+        {
+            "guid": "fcf9bac6-02ef-43b3-9580-e5ffe69784b7",
+            "name": "Player Camera",
+            "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
+            "position": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                1.0,
+                1.0,
+                1.0
+            ],
+            "components": [
+                {
+                    "type": "First Person Camera",
+                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224}"
+                }
+            ]
+        }
+    ]
+}

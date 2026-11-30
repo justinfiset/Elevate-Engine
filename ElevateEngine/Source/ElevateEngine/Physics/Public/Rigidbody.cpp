@@ -81,6 +81,11 @@ namespace Elevate
 
 	void Rigidbody::AddCollider(const IPhysicsCollider* collider)
 	{
+		if (!collider || std::find(m_Colliders.begin(), m_Colliders.end(), collider) != m_Colliders.end())
+		{
+			return;
+		}
+
 		m_Colliders.push_back(collider);
 		PhysicsSystem::Get().RebuildRigidbody(this);
 	}

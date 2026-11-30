@@ -2,6 +2,8 @@ module;
 
 #include <memory>
 #include <algorithm>
+#include <iomanip>
+#include <sstream>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -15,7 +17,9 @@ module Elevate.Renderer.Materials.Material;
 
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Data;
+import Elevate.Foundations.Guid;
 
+import Elevate.Core.Assets.AssetRegistry;
 import Elevate.Core.Types.TypeField;
 import Elevate.Core.Types.TypeLayout;
 import Elevate.Core.Types.TypeRegistry;
@@ -207,10 +211,39 @@ namespace Elevate
 		return m_shader;
 	}
 
+	namespace
+	{
+		// Runtime materials need stable GUIDs so saved scene references still
+		// resolve after reopening the scene or restarting the editor.
+		Guid MakeRuntimeMaterialGuid(MaterialID id)
+		{
+			std::ostringstream out;
+			out << "e0000000-0000-0000-0000-"
+				<< std::hex << std::setw(12) << std::setfill('0') << id;
+			return Guid::FromString(out.str());
+		}
+	}
+
 	MaterialPtr MaterialFactory::Create(const std::shared_ptr<Shader>& shader)
 	{
 		if (!shader) return nullptr;
-		return std::shared_ptr<Material>(new Material(shader));
+
+		// Build the stable EEObjectPtr only after registration so the pointer's
+		// cached GUID matches the material's real GUID. Previously the pointer
+		// kept the random constructor GUID, so scenes serialized that stale value.
+		std::shared_ptr<Material> material(new Material(shader));
+		const Guid legacyGuid = material->GetGuid();
+		const Guid stableGuid = MakeRuntimeMaterialGuid(material->GetID());
+
+		material->SetGuid(stableGuid);
+		AssetRegistry::RegisterAsset(std::static_pointer_cast<Asset>(material));
+
+		// Scenes saved before stable runtime material GUIDs used the random
+		// constructor GUID. Keep those references resolvable in this session;
+		// once the scene is re-saved it will contain the stable GUID.
+		AssetRegistry::RegisterAssetAlias(legacyGuid, stableGuid);
+
+		return MaterialPtr(material);
 	}
 
 	MaterialPtr MaterialRegistry::LoadMaterial(const std::shared_ptr<Shader>& shader)

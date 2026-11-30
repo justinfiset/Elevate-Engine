@@ -31,6 +31,11 @@ export namespace Elevate
 			m_Transform.SetRotation(rotation);
 			OnSetRotation();
 		}
+		inline void SetRotationQuaternion(const glm::quat& rotation)
+		{
+			m_Transform.SetRotationQuaternion(rotation);
+			OnSetRotation();
+		}
 		inline void SetScale(glm::vec3 scale)
 		{
 			m_Transform.SetScale(scale);

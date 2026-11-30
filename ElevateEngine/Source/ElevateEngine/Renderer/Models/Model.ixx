@@ -42,12 +42,16 @@ export namespace Elevate
 
 		void SetMaterial(MaterialPtr material);
 
+		std::string GetPersistenceData() const override;
+		void SetPersistenceData(const std::string& data) override;
+
 		void Render() override;
 
 		// Capsule-specific constructor: dimensions match Elevate::CapsuleShape.
 		Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY = 0.0f, MaterialPtr material = nullptr);
 
 	private:
+		void RebuildMesh();
 		void LoadModel(const std::string& path);
 		static bool ParseModel(const std::filesystem::path& path, MeshData& data);
 		static void ProcessNode(std::string basePath, aiNode* node, const aiScene* scene, MeshData& data);
@@ -65,6 +69,13 @@ export namespace Elevate
 
 		Mesh m_batchedMesh;
 		std::string m_Directory;
+
+		// Non-reflected source description used to rebuild m_batchedMesh after load.
+		int m_primitiveType = -1;
+		float m_capsuleRadius = 0.35f;
+		float m_capsuleHalfHeight = 0.5f;
+		float m_capsuleCenterY = 0.0f;
+		std::string m_modelPath;
 
 		END_COMPONENT();
 	};

@@ -63,13 +63,14 @@ export namespace Elevate
 				return nullptr;
 			}
 
-			if (!s_indexedAssets.contains(guid))
+			const Guid resolvedGuid = ResolveAlias(guid);
+			if (!s_indexedAssets.contains(resolvedGuid))
 			{
 				CoreLogger::Error("Asset with GUID {} is not indexed in AssetRegistry.", guid.ToString());
 				return nullptr;
 			}
 
-			auto& entry = s_indexedAssets.at(guid);
+			auto& entry = s_indexedAssets.at(resolvedGuid);
 			if (entry.isLoaded && entry.Instance)
 			{
 				return std::dynamic_pointer_cast<T>(entry.Instance);
@@ -104,6 +105,11 @@ export namespace Elevate
 		static void RegisterAsset(const std::shared_ptr<Asset>& asset);
 		static void RegisterAssetOnDisk(const std::shared_ptr<Asset>& asset, const std::filesystem::path& filePath);
 
+		// Lets old saved GUIDs resolve to a newer canonical asset (used for
+		// runtime materials whose GUIDs were stabilized after scenes were saved).
+		static void RegisterAssetAlias(const Guid& alias, const Guid& target);
+		static Guid ResolveAlias(const Guid& guid);
+
 		static void UpdateAssetPath(std::filesystem::path oldPath, std::filesystem::path newPath);
 
 		static void UnregisterAsset(const Guid& guid);
@@ -121,6 +127,7 @@ export namespace Elevate
 	private:
 		static std::unordered_map<Guid, AssetEntry> s_indexedAssets;
 		static std::unordered_map<std::filesystem::path, Guid> s_pathRegistry;
+		static std::unordered_map<Guid, Guid> s_assetAliases;
 
 		std::unordered_map<std::string, AssetMetadata> m_nameMeta;		// Key ex: Material
 		std::unordered_map<std::string, AssetMetadata> m_extensionMeta;	// Key ex: .mat

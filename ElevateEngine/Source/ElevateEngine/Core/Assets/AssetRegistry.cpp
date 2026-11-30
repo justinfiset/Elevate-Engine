@@ -38,6 +38,7 @@ namespace Elevate
 {
 	std::unordered_map<Guid, AssetEntry> AssetRegistry::s_indexedAssets;
 	std::unordered_map<std::filesystem::path, Guid> AssetRegistry::s_pathRegistry;
+	std::unordered_map<Guid, Guid> AssetRegistry::s_assetAliases;
 
 	std::string FormatAssetNameForUI(const std::filesystem::path& filePath)
 	{
@@ -135,12 +136,34 @@ namespace Elevate
 
 	const AssetEntry* AssetRegistry::GetEntry(const Guid& guid)
 	{
-		auto it = s_indexedAssets.find(guid);
+		const Guid resolvedGuid = ResolveAlias(guid);
+		auto it = s_indexedAssets.find(resolvedGuid);
 		if (it != s_indexedAssets.end())
 		{
 			return &it->second;
 		}
 		return nullptr;
+	}
+
+	Guid AssetRegistry::ResolveAlias(const Guid& guid)
+	{
+		auto it = s_assetAliases.find(guid);
+		return it != s_assetAliases.end() ? it->second : guid;
+	}
+
+	void AssetRegistry::RegisterAssetAlias(const Guid& alias, const Guid& target)
+	{
+		if (!alias.IsValid() || !target.IsValid() || alias == target)
+		{
+			return;
+		}
+
+		if (!s_indexedAssets.contains(target))
+		{
+			return;
+		}
+
+		s_assetAliases[alias] = target;
 	}
 
 	void AssetRegistry::UnregisterAsset(const Guid& guid)
@@ -157,6 +180,18 @@ namespace Elevate
 		}
 
 		s_indexedAssets.erase(it);
+
+		for (auto aliasIt = s_assetAliases.begin(); aliasIt != s_assetAliases.end(); )
+		{
+			if (aliasIt->second == guid)
+			{
+				aliasIt = s_assetAliases.erase(aliasIt);
+			}
+			else
+			{
+				++aliasIt;
+			}
+		}
 	}
 
 	void AssetRegistry::UnregisterAssetByPath(const std::filesystem::path& path)

@@ -42,7 +42,7 @@ export namespace Elevate
 		virtual std::string GetName() const { return "EEObject"; }
 		virtual TypeLayout GetLayout() const { return TypeLayout(nullptr, GetName(), {}); }
 		PropertySet GetProperties() const { return GetLayout().CaptureState(); }
-		virtual void SetFromProperties(const ::Elevate::PropertySet& props) {}
+		virtual void SetFromProperties(const ::Elevate::PropertySet& props);
 		virtual std::type_index GetTypeIndex() const { return typeid(EEObject); }
 
 		virtual void SetName(const std::string& name)

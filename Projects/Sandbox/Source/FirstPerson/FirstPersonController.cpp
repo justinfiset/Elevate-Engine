@@ -46,8 +46,20 @@ namespace Sandbox
 			if (saneInitialPosition)
 			{
 				m_spawnPosition = initialPosition;
+
+				// Play always begins at the authored spawn, even if a previous
+				// Play session ended while the controller was airborne.
+				gameObject->GetTransform().SetPosition(m_spawnPosition);
 			}
 
+			// Init() only runs when components are created. Reset runtime state
+			// on every Play so a retained jump velocity cannot launch the
+			// player into the sky on the next session.
+			m_horizontalVelocity = glm::vec3(0.0f);
+			m_verticalVelocity = 0.0f;
+			m_isGrounded = true;
+			m_isCrouching = false;
+			m_currentEyeHeight = m_eyeHeight;
 			m_coyoteTimer = m_coyoteTime;
 			m_jumpBufferTimer = 0.0f;
 		}

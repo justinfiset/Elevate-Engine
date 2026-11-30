@@ -97,6 +97,7 @@ export namespace Elevate::Editor
 		void OnImGuiRender() override;
 
 		static void SelectAsset(const Asset* asset);
+		static void RequestRefresh();
 
 	private:
 		inline static AssetBrowserPanel* s_instance;

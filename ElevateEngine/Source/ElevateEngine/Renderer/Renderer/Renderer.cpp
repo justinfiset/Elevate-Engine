@@ -667,11 +667,12 @@ namespace Elevate
 		}
 
 		glm::mat4 view = glm::mat4(glm::mat3(s_data.View));
-		shader->SetUniformMatrix4fv("projection", s_data.Projection);
-		shader->SetUniformMatrix4fv("view", view);
 
 		PushRenderState(cubemap->GetRenderState());
 		BindShader(shader);
+
+		shader->SetUniformMatrix4fv("projection", s_data.Projection);
+		shader->SetUniformMatrix4fv("view", view);
 		RendererBackend::BindCubemapTexture(cubemap->GetTextureID(), 0);
 		shader->SetUniform1i("skybox", 0);
 		DrawArray(cubemap->GetVertexArray().get(), DrawPrimitiveType::Triangles);
@@ -757,6 +758,8 @@ namespace Elevate
 			// Bind the gNormal
 			BindTexture(s_geometryFramebuffer->GetColorTexture(1), 1);
 			s_ssaoShader->SetUniform1i("gNormal", 1);
+			BindTexture(s_geometryFramebuffer->GetColorTexture(2), 3);
+			s_ssaoShader->SetUniform1i("gMaterial", 3);
 			// Bind the noise texture
 			BindTexture(s_ssaoNoiseTexture, 2);
 			s_ssaoShader->SetUniform1i("noiseTexture", 2);

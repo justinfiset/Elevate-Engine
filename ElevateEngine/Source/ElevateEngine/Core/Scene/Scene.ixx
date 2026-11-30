@@ -39,11 +39,12 @@ export namespace Elevate
 		virtual void RenderScene();
 		virtual void Notify(Event& event); // Dispatch an event to gameobjects
 		std::string GetName() const override;
+		void SetName(const std::string& name) override { m_name = name; }
 
 		void AddObject(const EEObjectPtr<GameObject>& newObject, const std::weak_ptr<GameObject>& parent);
 		const std::vector<EEObjectPtr<GameObject>>& GetRootObjects() const { return m_rootObjects; }
 
-		inline SceneType GetType() { return m_type; }
+		inline SceneType GetType() const { return m_type; }
 
 		uint32_t GetRegistryId();
 		ComponentRegistry& GetComponentRegistry();

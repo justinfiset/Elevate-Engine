@@ -1,6 +1,8 @@
 module;
 
+#include <iomanip>
 #include <mutex>
+#include <sstream>
 #include <string>
 #include <memory>
 #include <filesystem>
@@ -41,35 +43,31 @@ namespace Elevate
 		}
 	}
 
+	void ApplyMeshTextures(const Mesh& mesh, Material& material)
+	{
+		// Mesh inserts the white placeholder texture when a mesh has no real
+		// textures. Binding it as a diffuse texture would disable the default
+		// shader's checkerboard fallback for untextured primitives.
+		const std::shared_ptr<Texture> placeholder = TextureManager::GetDefaultTexture();
+
+		for (const auto& texture : mesh.GetTextures())
+		{
+			if (!texture || texture == placeholder)
+			{
+				continue;
+			}
+
+			material.SetTexture(GetUniformNameByType(texture), texture);
+		}
+	}
+
 	Model::Model(PrimitiveType type, MaterialPtr material) : Model("", nullptr)
 	{
 		SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
 
-		switch (type)
-		{
-		case PrimitiveType::Cube:
-			m_batchedMesh = Mesh::GenerateCube(1.0f);
-			break;
-		case PrimitiveType::UVSphere:
-			m_batchedMesh = Mesh::GenerateUVSphere(1.0f, 36, 18);
-			break;
-		case PrimitiveType::Capsule:
-			m_batchedMesh = Mesh::GenerateCapsule();
-			break;
-		case PrimitiveType::Cubesphere:
-		case PrimitiveType::Icosphere:
-		case PrimitiveType::Cylinder:
-		case PrimitiveType::Plane:
-			m_batchedMesh = Mesh::GeneratePlane(1.0f, 1);
-			break;
-		case PrimitiveType::Quad:
-			m_batchedMesh = Mesh::GenerateQuad(1.0f);
-			break;
-		case PrimitiveType::Torus:
-		default:
-			Assert::That(false, "Unsupported primitive shape given for mesh creation.");
-			break;
-		}
+		m_primitiveType = static_cast<int>(type);
+		m_modelPath.clear();
+		RebuildMesh();
 	}
 
 	Model::Model(std::string path, MaterialPtr material)
@@ -77,6 +75,8 @@ namespace Elevate
 		// todo : add a macro or const expression for the default value in asset maangers
 		SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
 
+		m_primitiveType = -1;
+		m_modelPath = path;
 		if (!path.empty())
 		{
 			LoadModel(path);
@@ -91,7 +91,113 @@ namespace Elevate
 	Model::Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY, MaterialPtr material)
 	{
 		SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
-		m_batchedMesh = Mesh::GenerateCapsule(capsuleRadius, capsuleHalfHeight, 16, 8, capsuleCenterY);
+
+		m_primitiveType = static_cast<int>(PrimitiveType::Capsule);
+		m_capsuleRadius = capsuleRadius;
+		m_capsuleHalfHeight = capsuleHalfHeight;
+		m_capsuleCenterY = capsuleCenterY;
+		m_modelPath.clear();
+		RebuildMesh();
+	}
+
+	void Model::RebuildMesh()
+	{
+		switch (static_cast<PrimitiveType>(m_primitiveType))
+		{
+		case PrimitiveType::Cube:
+			m_batchedMesh = Mesh::GenerateCube(1.0f);
+			break;
+		case PrimitiveType::UVSphere:
+			m_batchedMesh = Mesh::GenerateUVSphere(1.0f, 36, 18);
+			break;
+		case PrimitiveType::Capsule:
+			m_batchedMesh = Mesh::GenerateCapsule(m_capsuleRadius, m_capsuleHalfHeight, 16, 8, m_capsuleCenterY);
+			break;
+		case PrimitiveType::Cubesphere:
+		case PrimitiveType::Icosphere:
+		case PrimitiveType::Cylinder:
+		case PrimitiveType::Plane:
+			m_batchedMesh = Mesh::GeneratePlane(1.0f, 1);
+			break;
+		case PrimitiveType::Quad:
+			m_batchedMesh = Mesh::GenerateQuad(1.0f);
+			break;
+		case PrimitiveType::Torus:
+		default:
+			break;
+		}
+	}
+
+	std::string Model::GetPersistenceData() const
+	{
+		if (m_primitiveType < 0 && m_modelPath.empty())
+			return {};
+
+		const MaterialPtr material = m_material;
+		const MaterialID materialId = material ? material->GetID() : EE_DEFAULT_MATERIAL;
+
+		std::ostringstream out;
+		out << m_primitiveType << ' '
+			<< std::setprecision(9) << m_capsuleRadius << ' '
+			<< m_capsuleHalfHeight << ' ' << m_capsuleCenterY << ' '
+			<< std::quoted(m_modelPath) << ' ' << materialId;
+		return out.str();
+	}
+
+	void Model::SetPersistenceData(const std::string& data)
+	{
+		if (data.empty())
+			return;
+
+		int primitiveType = -1;
+		float radius = 0.35f;
+		float halfHeight = 0.5f;
+		float centerY = 0.0f;
+		std::string path;
+		int materialId = -1;
+
+		std::istringstream in(data);
+		in >> primitiveType >> radius >> halfHeight >> centerY >> std::quoted(path);
+		if (!in)
+		{
+			CoreLogger::Warn("Model: failed to parse persistence data '{}'.", data);
+			return;
+		}
+
+		// Older scene files do not have the trailing material id. They are still
+		// handled through the reflected material GUID and its registry alias.
+		const bool hasMaterialId = static_cast<bool>(in >> materialId);
+
+		// Resolve the material before rebuilding the mesh. RebuildMesh() inserts
+		// the white placeholder texture for empty meshes; applying the material
+		// afterwards would bind that placeholder as a real diffuse texture and
+		// hide the shader's checkerboard fallback.
+		(void)m_material.get();
+
+		if (hasMaterialId)
+		{
+			SetMaterial(MaterialRegistry::GetMaterial(static_cast<MaterialID>(materialId)));
+		}
+		else if (!m_material)
+		{
+			SetMaterial(MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
+		}
+
+		m_primitiveType = primitiveType;
+		m_capsuleRadius = radius;
+		m_capsuleHalfHeight = halfHeight;
+		m_capsuleCenterY = centerY;
+		m_modelPath = path;
+
+		if (m_primitiveType >= 0)
+		{
+			m_modelPath.clear();
+			RebuildMesh();
+		}
+		else if (!m_modelPath.empty())
+		{
+			LoadModel(m_modelPath);
+		}
 	}
 
 	void Model::SetMaterial(MaterialPtr material)
@@ -99,10 +205,7 @@ namespace Elevate
 		m_material = material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL);
 		if (m_material)
 		{
-			for (auto& tex : m_batchedMesh.GetTextures())
-			{
-				m_material->SetTexture(GetUniformNameByType(tex), tex);
-			}
+			ApplyMeshTextures(m_batchedMesh, *m_material);
 		}
 	}
 
@@ -302,10 +405,7 @@ namespace Elevate
 		m_batchedMesh = Mesh(data);
 		if (m_material)
 		{
-			for (auto& tex : m_batchedMesh.GetTextures())
-			{
-				m_material->SetTexture(GetUniformNameByType(tex), tex);
-			}
+			ApplyMeshTextures(m_batchedMesh, *m_material);
 		}
 	}
 

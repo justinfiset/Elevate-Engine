@@ -1,8 +1,10 @@
 module;
 
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #include <format>
+#include <string>
 
 #include "imgui.h"
 #include <glm/glm.hpp>
@@ -17,6 +19,8 @@ import Elevate.Core.Scene;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Core.Events.KeyEvent;
+import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Files.FileDialog;
 // Renderer
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Meshes.Mesh;
@@ -33,6 +37,7 @@ import Elevate.Input;
 import Elevate.Editor.Camera;
 import Elevate.Editor.Commands.GameobjectCommand;
 import Elevate.Editor.Renderer.ScenePreviewRenderer;
+import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
 import Elevate.Editor.Resources;
 // Panels
@@ -51,6 +56,12 @@ namespace Elevate::Editor
 	EditorLayer::EditorLayer()
 	{
 		s_Instance = this;
+
+		AssetOpenSystem::RegisterHandler("eescene", [](const std::string& path) {
+			EditorLayer::Get().RequestOpenScene(path);
+			return true;
+		});
+
 		CameraManager::SetEditorCameraProvider([]() -> Camera* { return EditorLayer::Get().GetCamera(); });
 		ScenePreviewRenderer::SetSceneManagerProvider([]() -> std::shared_ptr<SceneManager> {
 			return Application::Get().GetServices().Resolve<SceneManager>();
@@ -82,6 +93,227 @@ namespace Elevate::Editor
 #ifdef EE_USES_WWISE
 		CreateWidget<WwiseBrowserPanel>();
 #endif // #ifdef EE_USES_WWISE
+	}
+
+	namespace
+	{
+		std::string EnsureSceneExtension(std::string path)
+		{
+			const std::string extension = ".eescene";
+			if (path.size() >= extension.size() &&
+				path.compare(path.size() - extension.size(), extension.size(), extension) == 0)
+			{
+				return path;
+			}
+
+			return path + extension;
+		}
+
+		void PushAccentButtonColors(const ImVec4& color)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Button, color);
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
+				ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive,
+				ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
+		}
+
+		void PopAccentButtonColors()
+		{
+			ImGui::PopStyleColor(3);
+		}
+
+		float SplitModalButtonWidth(size_t buttonCount)
+		{
+			const float spacing = ImGui::GetStyle().ItemSpacing.x;
+			const float available = ImGui::GetContentRegionAvail().x;
+			const float width =
+				(available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
+			return width > 1.0f ? width : 1.0f;
+		}
+	}
+
+	void EditorLayer::RequestSaveScene(bool openAfterSave)
+	{
+		if (!openAfterSave)
+		{
+			m_sceneToOpenAfterSave.clear();
+		}
+
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot save a scene: no runtime scene is active.");
+			return;
+		}
+
+		m_pendingSceneSave = true;
+		FileDialog::RequestSaveFile(
+			"Save scene",
+			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
+			{ "*.eescene" },
+			"Elevate Scene (*.eescene)"
+		);
+	}
+
+	void EditorLayer::RequestOpenScene()
+	{
+		m_pendingSceneSave = false;
+		m_sceneToOpenAfterSave.clear();
+		FileDialog::RequestOpenFile(
+			"Open scene",
+			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
+			{ "*.eescene" },
+			"Elevate Scene (*.eescene)",
+			false
+		);
+	}
+
+	void EditorLayer::RequestOpenScene(const std::string& path)
+	{
+		if (path.empty())
+		{
+			return;
+		}
+
+		m_pendingSceneOpenPath = EnsureSceneExtension(path);
+		m_openScenePrompt = true;
+	}
+
+	bool EditorLayer::SaveSceneToFile(const std::string& path)
+	{
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot save a scene: no runtime scene is active.");
+			return false;
+		}
+
+		if (!SceneSerializer::SaveToFile(path, *scene))
+		{
+			return false;
+		}
+
+		m_currentScenePath = path;
+		AssetBrowserPanel::RequestRefresh();
+		return true;
+	}
+
+	bool EditorLayer::LoadSceneFromFile(const std::string& path)
+	{
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot load a scene: no runtime scene is active.");
+			return false;
+		}
+
+		if (!SceneSerializer::LoadFromFile(path, *scene))
+		{
+			return false;
+		}
+
+		m_currentScenePath = path;
+		return true;
+	}
+
+	void EditorLayer::PollSceneFileDialog()
+	{
+		std::string selectedPath;
+		if (!FileDialog::DisplayAndGetResult(selectedPath) || selectedPath.empty())
+			return;
+
+		const bool isSave = m_pendingSceneSave;
+		m_pendingSceneSave = false;
+
+		const std::string path = EnsureSceneExtension(std::move(selectedPath));
+		const bool success = isSave ? SaveSceneToFile(path) : LoadSceneFromFile(path);
+
+		if (success && isSave && !m_sceneToOpenAfterSave.empty())
+		{
+			const std::string nextPath = m_sceneToOpenAfterSave;
+			m_sceneToOpenAfterSave.clear();
+			LoadSceneFromFile(nextPath);
+		}
+	}
+
+	void EditorLayer::DrawSceneOpenConfirmation()
+	{
+		if (m_openScenePrompt)
+		{
+			ImGui::OpenPopup("Save before opening scene?");
+			m_openScenePrompt = false;
+		}
+
+		ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+		if (!ImGui::BeginPopupModal("Save before opening scene?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			return;
+		}
+
+		const std::string sceneName = std::filesystem::path(m_pendingSceneOpenPath).filename().string();
+		ImGui::Text("Save the current scene before opening '%s'?", sceneName.c_str());
+		if (m_currentScenePath.empty())
+		{
+			ImGui::TextDisabled("The current scene has not been saved yet.");
+		}
+		else
+		{
+			ImGui::TextDisabled("Current: %s", m_currentScenePath.c_str());
+		}
+		ImGui::Separator();
+
+		const float buttonWidth = SplitModalButtonWidth(3);
+
+		PushAccentButtonColors(ImVec4(0.16f, 0.55f, 0.28f, 1.0f));
+		const bool saveAndOpen = ImGui::Button("Save & Open", ImVec2(buttonWidth, 0)) ||
+			ImGui::IsKeyPressed(ImGuiKey_Enter);
+		PopAccentButtonColors();
+
+		if (saveAndOpen)
+		{
+			const std::string nextPath = m_pendingSceneOpenPath;
+			m_pendingSceneOpenPath.clear();
+
+			if (m_currentScenePath.empty())
+			{
+				m_sceneToOpenAfterSave = nextPath;
+				RequestSaveScene(true);
+			}
+			else if (SaveSceneToFile(m_currentScenePath))
+			{
+				LoadSceneFromFile(nextPath);
+			}
+
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::SameLine();
+		PushAccentButtonColors(ImVec4(0.72f, 0.38f, 0.10f, 1.0f));
+		const bool openWithoutSaving = ImGui::Button("Open without saving", ImVec2(buttonWidth, 0));
+		PopAccentButtonColors();
+
+		if (openWithoutSaving)
+		{
+			const std::string nextPath = m_pendingSceneOpenPath;
+			m_pendingSceneOpenPath.clear();
+			LoadSceneFromFile(nextPath);
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::SameLine();
+		PushAccentButtonColors(ImVec4(0.22f, 0.24f, 0.27f, 1.0f));
+		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) ||
+			ImGui::IsKeyPressed(ImGuiKey_Escape);
+		PopAccentButtonColors();
+
+		if (cancel)
+		{
+			m_pendingSceneOpenPath.clear();
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
 	}
 
 	void EditorLayer::OnAttach()
@@ -156,6 +388,9 @@ namespace Elevate::Editor
 	{
 		ImGuiIO& io = ImGui::GetIO();
 
+		PollSceneFileDialog();
+		DrawSceneOpenConfirmation();
+
 		// MENU
 		if (ImGui::BeginMainMenuBar())
 		{
@@ -165,7 +400,8 @@ namespace Elevate::Editor
 				// TODO handle projects
 				if (ImGui::MenuItem("New project")) { /* Action pour cr�er une nouvelle sc�ne */ }
 				if (ImGui::MenuItem("Open project")) { /* Action pour ouvrir un fichier */ }
-				if (ImGui::MenuItem("Save")) { /* Action pour sauvegarder */ }
+				if (ImGui::MenuItem("Save scene")) { RequestSaveScene(); }
+				if (ImGui::MenuItem("Open scene")) { RequestOpenScene(); }
 				if (ImGui::MenuItem("Exit")) { exit(0); }
 				ImGui::EndMenu();
 			}
@@ -325,7 +561,10 @@ namespace Elevate::Editor
 				}
 			}
 
-			if (Input::IsKeyPressed(KeyCode::LeftControl))
+			const bool controlHeld = Input::IsKeyPressed(KeyCode::LeftControl) ||
+				Input::IsKeyPressed(KeyCode::RightControl);
+
+			if (controlHeld)
 			{
 				if (ke.GetKeyCode() == KeyCode::Z)
 				{
@@ -334,6 +573,25 @@ namespace Elevate::Editor
 				else if (ke.GetKeyCode() == KeyCode::Y)
 				{
 					Redo();
+				}
+				else if (ke.GetKeyCode() == KeyCode::S)
+				{
+					// Saving is an editor-only operation. During Play/Paused we
+					// consume the shortcut so it neither saves nor reaches game
+					// layers as a movement key.
+					if (Application::GetGameState() == GameContextState::EditorMode)
+					{
+						if (m_currentScenePath.empty())
+						{
+							RequestSaveScene();
+						}
+						else
+						{
+							SaveSceneToFile(m_currentScenePath);
+						}
+					}
+
+					event.Handled = true;
 				}
 			}
 			break;

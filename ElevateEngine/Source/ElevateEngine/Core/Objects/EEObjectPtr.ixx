@@ -48,12 +48,10 @@ export namespace Elevate
 
 		virtual const Guid& GetGuid() const = 0;
 		virtual void SetGuid(const Guid& guid) = 0;
+		virtual void SetObject(const std::shared_ptr<EEObject>& object) = 0;
 	};
 
 	template<typename T>
-	// Keep the object-pointer hierarchy single-chain. GCC 15 can omit
-	// non-virtual thunks for overrides in a class template instantiated from a
-	// module BMI when the overridden interface is a secondary direct base.
 	class EEObjectPtr : public IEEObjectPtr
 	{
 	private:
@@ -102,6 +100,12 @@ export namespace Elevate
 				m_guid = guid;
 				m_ptr = nullptr;
 			}
+		}
+
+		void SetObject(const std::shared_ptr<EEObject>& object) override
+		{
+			m_ptr = std::shared_ptr<T>(object, reinterpret_cast<T*>(object.get()));
+			m_guid = object ? object->GetGuid() : Guid{};
 		}
 
 		const Guid& GetGuid() const override

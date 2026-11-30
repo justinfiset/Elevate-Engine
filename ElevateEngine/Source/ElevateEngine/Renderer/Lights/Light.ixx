@@ -37,6 +37,7 @@ export namespace Elevate
 		PROPERTY(CastShadows);
 		PROPERTY(Resolution);
 		PROPERTY(ZPadding);
+		PROPERTY(FarPlane);
 		END_STRUCT();
 	};
 

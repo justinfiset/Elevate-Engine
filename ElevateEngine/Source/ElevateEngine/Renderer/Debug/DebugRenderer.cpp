@@ -241,11 +241,15 @@ void Elevate::DebugRenderer::InternalInit()
 
 void Elevate::DebugRenderer::InternalRender()
 {
+	// Debug geometry is an editor overlay. Render it through scene meshes so
+	// collider outlines remain visible when the collider is inside or behind
+	// an opaque object.
 	RenderState state;
 	state.BlendMode = BlendModeType::None;
 	state.CullMode = CullFace::None;
-	state.DepthTest = true;
-	state.DepthWrite = true;
+	state.DepthTest = false;
+	state.DepthWrite = false;
+	state.DepthFunc = DepthFunction::Always;
 	Renderer::PushRenderState(state);
 	// Render the lines
 	Renderer::ApplySystemUniforms(m_lineShader);

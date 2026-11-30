@@ -46,12 +46,6 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 			ImGui::EndMenu();
 		}
 
-		ImGui::SameLine();
-		if (ImGui::Button("Edit"))
-		{
-			// Ouvre un autre menu custom
-		}
-
 		// Permet d'aligner le prochain menu � gauche en fonction de la taille du texte
 		ImGui::Dummy(ImVec2(ImGui::GetWindowSize().x - ImGui::CalcTextSize("XXX:XXX").x - ImGui::GetCursorPos().x - 10.0f, 0.0f));
 

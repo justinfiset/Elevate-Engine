@@ -8,4 +8,12 @@ namespace Elevate
 	{
 		m_guid = guid;
 	}
+
+	void EEObject::SetFromProperties(const PropertySet& props)
+	{
+		if (!props.empty())
+		{
+			GetLayout().ApplyState(props);
+		}
+	}
 }

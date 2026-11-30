@@ -395,13 +395,18 @@ namespace Elevate
 
 	void GameObject::Destroy()
 	{
-		if (m_parent.lock())
+		// Removing this object from its parent/root can release the last
+		// external shared_ptr while this member is still executing. Keep a
+		// local owner alive until Destroy() finishes.
+		std::shared_ptr<GameObject> keepAlive = GetShared();
+
+		if (const std::shared_ptr<GameObject> parent = m_parent.lock())
 		{
-			m_parent.lock()->RemoveChild(GetShared());
+			parent->RemoveChild(keepAlive);
 		}
-		else
+		else if (m_scene)
 		{
-			m_scene->RemoveFromRoot(GetShared());
+			m_scene->RemoveFromRoot(keepAlive);
 		}
 
 		auto childsCopy = m_childs;

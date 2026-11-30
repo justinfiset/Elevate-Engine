@@ -207,9 +207,21 @@ namespace Elevate
                     return false;
                 }
 
-                // TODO: Implement ObjectPtr restoration from guid string
-                CoreLogger::Error("ObjectPtr restoration from guid string is not implemented.");
-                return false;
+                if (value->empty() || *value == "00000000-0000-0000-0000-000000000000")
+                {
+                    static_cast<IEEObjectPtr *>(data)->SetGuid(Guid{});
+                    return true;
+                }
+
+                const Guid guid = Guid::FromString(*value);
+                if (!guid.IsValid())
+                {
+                    CoreLogger::Error("Failed to restore ObjectPtr from invalid guid string: {}", *value);
+                    return false;
+                }
+
+                static_cast<IEEObjectPtr *>(data)->SetGuid(guid);
+                return true;
             }};
     }
 
@@ -251,6 +263,16 @@ namespace Elevate
     const ValueCodec *ValueCodecRegistry::Find(EngineDataType type)
     {
         static const auto table = BuildTable();
+
+        // These are structural types handled by TypeLayout itself (or fields
+        // without data). They are not expected to have a scalar codec.
+        if (type == EngineDataType::None
+            || type == EngineDataType::Array
+            || type == EngineDataType::Custom
+            || type == EngineDataType::Unknown)
+        {
+            return nullptr;
+        }
 
         const size_t index = static_cast<size_t>(type);
         if (index >= table.size() || !table[index].Capture)

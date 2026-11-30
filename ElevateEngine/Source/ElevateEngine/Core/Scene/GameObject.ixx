@@ -76,7 +76,7 @@ export namespace Elevate
 		glm::vec3 GetUp() const override { return GetTransform().GetUp(); }
 		glm::vec3 GetForward() const override { return GetTransform().GetForward(); }
 
-		inline const bool HasChild() const { return m_childs.empty(); }
+		inline const bool HasChild() const { return !m_childs.empty(); }
 		inline std::set<EEObjectPtr<GameObject>> GetChilds() const
 		{
 			return m_childs;
