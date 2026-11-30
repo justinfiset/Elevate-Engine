@@ -48,6 +48,12 @@ export namespace Elevate
 
 		void SetWidth(std::uint32_t width)
 		{
+			width = glm::max(width, 1u);
+			if (m_width == width)
+			{
+				return;
+			}
+
 			m_width = width;
 			UpdateAspectRatio();
 		}
@@ -59,12 +65,25 @@ export namespace Elevate
 
 		void SetHeight(std::uint32_t height)
 		{
+			height = glm::max(height, 1u);
+			if (m_height == height)
+			{
+				return;
+			}
+
 			m_height = height;
 			UpdateAspectRatio();
 		}
 
 		void SetSize(std::uint32_t width, std::uint32_t height)
 		{
+			width = glm::max(width, 1u);
+			height = glm::max(height, 1u);
+			if (m_width == width && m_height == height)
+			{
+				return;
+			}
+
 			m_width = width;
 			m_height = height;
 			UpdateAspectRatio();
@@ -106,7 +125,10 @@ export namespace Elevate
 	private:
 		void UpdateAspectRatio()
 		{
+			m_width = glm::max(m_width, 1u);
+			m_height = glm::max(m_height, 1u);
 			m_aspectRatio = (float)m_width / (float)m_height;
+			m_isDirty = true;
 		}
 
 		mutable glm::mat4 m_projectionMatrix = glm::mat4(0.0f);

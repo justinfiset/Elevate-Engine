@@ -28,6 +28,10 @@ export namespace Elevate
 
 		const PhysicsShape* GetPhysicsShape() const override { return &m_Shape; }
 
+#ifdef EE_EDITOR_BUILD
+		void RenderWhenSelected() override;
+#endif
+
 	private:
 		SphereShape m_Shape;
 		PROPERTY(m_Shape, FlattenTag());

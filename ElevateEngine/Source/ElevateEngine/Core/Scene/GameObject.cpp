@@ -299,22 +299,15 @@ namespace Elevate
 	std::vector<Component*> GameObject::GetComponents()
 	{
 		std::vector<Component*> components;
+		components.reserve(m_componentTraits.size());
 
-		if (!m_scene)
+		for (ComponentTypeTrait* trait : m_componentTraits)
 		{
-			return components;
-		}
-
-		for (auto& [type, entry] : TypeRegistry::GetEntries())
-		{
-			if (auto* trait = entry.GetTrait<ComponentTypeTrait>())
+			if (trait && trait->getter)
 			{
-				if (trait->getter)
+				if (Component* component = static_cast<Component*>(trait->getter(this)))
 				{
-					if (Component* component = static_cast<Component*>(trait->getter(this)))
-					{
-						components.push_back(component);
-					}
+					components.push_back(component);
 				}
 			}
 		}
@@ -325,20 +318,15 @@ namespace Elevate
 	std::vector<const Component*> GameObject::GetComponents() const
 	{
 		std::vector<const Component*> components;
-		if (!m_scene)
-		{
-			return components;
-		}
+		components.reserve(m_componentTraits.size());
 
-		for (auto& [type, entry] : TypeRegistry::GetEntries())
+		for (ComponentTypeTrait* trait : m_componentTraits)
 		{
-			if (auto* trait = entry.GetTrait<ComponentTypeTrait>()) {
-				if (trait->const_getter)
+			if (trait && trait->const_getter)
+			{
+				if (const Component* component = static_cast<const Component*>(trait->const_getter(this)))
 				{
-					if (const Component* component = static_cast<const Component*>(trait->const_getter(this)))
-					{
-						components.push_back(component);
-					}
+					components.push_back(component);
 				}
 			}
 		}

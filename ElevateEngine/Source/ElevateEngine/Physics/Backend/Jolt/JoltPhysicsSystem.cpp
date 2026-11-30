@@ -6,6 +6,7 @@
 #include <Jolt/Jolt.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdarg>
 #include <functional>
 #include <cstdint>
@@ -21,7 +22,12 @@
 #include <Jolt/Core/Memory.h>
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/RegisterTypes.h>
+#include <Jolt/Physics/Body/BodyFilter.h>
+#include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
+#include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
+#include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/StaticCompoundShape.h>
+#include <Jolt/Physics/Collision/ShapeCast.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
 
 #include <ElevateEngine/Physics/Public/PhysicsBackend.h>
@@ -48,6 +54,33 @@ namespace Elevate
 
 namespace Elevate::Jolt
 {
+	namespace
+	{
+		bool IsFinite(const glm::vec3& value)
+		{
+			return std::isfinite(value.x)
+				&& std::isfinite(value.y)
+				&& std::isfinite(value.z);
+		}
+
+		bool IsFinite(const glm::quat& value)
+		{
+			return std::isfinite(value.w)
+				&& std::isfinite(value.x)
+				&& std::isfinite(value.y)
+				&& std::isfinite(value.z);
+		}
+
+		bool IsSaneTransform(const glm::vec3& position, const glm::quat& rotation)
+		{
+			return IsFinite(position)
+				&& IsFinite(rotation)
+				&& glm::abs(position.x) < 1000.0f
+				&& glm::abs(position.y) < 1000.0f
+				&& glm::abs(position.z) < 1000.0f;
+		}
+	}
+
 	///////////////////////////////////////////////////////////////////////
 	/// JoltPhysicsSystem
 	///////////////////////////////////////////////////////////////////////
@@ -130,6 +163,12 @@ namespace Elevate::Jolt
 
 	void JoltPhysicsSystem::Shutdown()
 	{
+		m_QueryCapsule = nullptr;
+		m_QueryCapsuleRadius = -1.0f;
+		m_QueryCapsuleHalfHeight = -1.0f;
+		m_dynamicBodyCount = 0;
+		m_loggedInvalidTransform = false;
+
 		delete m_JobSystem;
 		m_JobSystem = nullptr;
 
@@ -157,6 +196,22 @@ namespace Elevate::Jolt
 		// collision world sees the current player position even on frames where
 		// no fixed step is due.
 		SyncKinematicBodies();
+
+		// A scene with only static/kinematic bodies does not need simulation
+		// steps. Broadphase queries still see kinematic bodies because
+		// SyncKinematicBodies() updates them every frame. Scan the actual
+		// bodies as well so a stale counter can never start the simulation.
+		const bool hasDynamicBody = std::any_of(
+			m_Bodies.begin(),
+			m_Bodies.end(),
+			[](const auto& body) { return body.isDynamic; }
+		);
+
+		if (m_dynamicBodyCount <= 0 || !hasDynamicBody)
+		{
+			m_accumulator = 0.0f;
+			return;
+		}
 
 		m_accumulator += deltaTime;
 
@@ -212,14 +267,42 @@ namespace Elevate::Jolt
 		}
 
 		m_Bodies.clear();
+		m_dynamicBodyCount = 0;
+		m_loggedInvalidTransform = false;
 	}
 
 	void JoltPhysicsSystem::AddRigidbody(IPhysicsRigidbody* rigidbody)
 	{
+		if (!rigidbody)
+		{
+			return;
+		}
+
+		// Rigidbody::Awake() runs when Play starts, while colliders already
+		// created a body during scene construction. Adding the same component
+		// twice put duplicate bodies in Jolt and made sweeps report the
+		// player's own duplicate as a wall.
+		auto existing = std::find_if(
+			m_Bodies.begin(),
+			m_Bodies.end(),
+			[rigidbody](const auto& body) { return body.rigidbody == rigidbody; }
+		);
+
+		if (existing != m_Bodies.end())
+		{
+			return;
+		}
+
 		JPH::StaticCompoundShapeSettings compoundSettings;
 		const glm::vec3 position = rigidbody->GetPosition();
 		const glm::quat quat = rigidbody->GetRotation();
 		const auto& colliders = rigidbody->GetPhysicsColliders();
+
+		if (!IsSaneTransform(position, quat))
+		{
+			CoreLogger::Warn("Skipping physics body with an invalid transform.");
+			return;
+		}
 
 		if (colliders.empty())
 		{
@@ -252,11 +335,14 @@ namespace Elevate::Jolt
 			return;
 		}
 
+		const JPH::EMotionType motionType = GetBodyMotionType(rigidbody);
+		const bool isDynamic = motionType == JPH::EMotionType::Dynamic;
+
 		JPH::BodyCreationSettings bodySettings(
 			compoundResult.Get(),
 			JPH::RVec3(position.x, position.y, position.z),
 			JPH::Quat(quat.x, quat.y, quat.z, quat.w),
-			GetBodyMotionType(rigidbody),
+			motionType,
 			GetObjectLayer(rigidbody)
 		);
 
@@ -272,7 +358,13 @@ namespace Elevate::Jolt
 		JoltPhysicsBody joltBody;
 		joltBody.rigidbody = rigidbody;
 		joltBody.bodyID = bodyID;
+		joltBody.isDynamic = isDynamic;
 		m_Bodies.push_back(joltBody);
+
+		if (isDynamic)
+		{
+			++m_dynamicBodyCount;
+		}
 	}
 
 	void JoltPhysicsSystem::RemoveRigidbody(IPhysicsRigidbody* rigidbody)
@@ -287,10 +379,17 @@ namespace Elevate::Jolt
 			return;
 		}
 
+		const bool wasDynamic = it->isDynamic;
+
 		m_BodyInterface->RemoveBody(it->bodyID);
 		m_BodyInterface->DestroyBody(it->bodyID);
 
 		m_Bodies.erase(it);
+
+		if (wasDynamic && m_dynamicBodyCount > 0)
+		{
+			--m_dynamicBodyCount;
+		}
 	}
 
 	void JoltPhysicsSystem::RebuildRigidbody(IPhysicsRigidbody* rigidbody)
@@ -299,13 +398,179 @@ namespace Elevate::Jolt
 		AddRigidbody(rigidbody);
 	}
 
+	bool JoltPhysicsSystem::SweepCapsule(
+		const glm::vec3& center,
+		const glm::quat& rotation,
+		float radius,
+		float halfHeight,
+		const glm::vec3& direction,
+		float distance,
+		PhysicsHit& outHit,
+		const IPhysicsRigidbody* ignoredBody,
+		const IPhysicsRigidbody* ignoredBody2,
+		const IPhysicsRigidbody* ignoredBody3,
+		float minNormalY)
+	{
+		if (radius <= 0.0f || halfHeight < 0.0f || distance <= 0.0f || glm::length(direction) <= 0.0001f)
+		{
+			return false;
+		}
+
+		if (!m_QueryCapsule
+			|| m_QueryCapsuleRadius != radius
+			|| m_QueryCapsuleHalfHeight != halfHeight)
+		{
+			JPH::CapsuleShapeSettings capsuleSettings(halfHeight, radius);
+			auto shapeResult = capsuleSettings.Create();
+
+			if (shapeResult.HasError())
+			{
+				CoreLogger::Error("Failed to create query capsule: {}", shapeResult.GetError().c_str());
+				return false;
+			}
+
+			m_QueryCapsule = shapeResult.Get();
+			m_QueryCapsuleRadius = radius;
+			m_QueryCapsuleHalfHeight = halfHeight;
+		}
+
+		const JPH::ShapeRefC& shape = m_QueryCapsule;
+
+		const glm::vec3 normalizedDirection = glm::normalize(direction);
+		const JPH::Vec3 jphDirection(
+			normalizedDirection.x * distance,
+			normalizedDirection.y * distance,
+			normalizedDirection.z * distance
+		);
+		const JPH::RVec3 jphCenter(center.x, center.y, center.z);
+		const JPH::Quat jphRotation(rotation.x, rotation.y, rotation.z, rotation.w);
+		const JPH::RMat44 startTransform = JPH::RMat44::sRotationTranslation(jphRotation, jphCenter);
+		const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(
+			shape.GetPtr(),
+			JPH::Vec3::sOne(),
+			startTransform,
+			jphDirection
+		);
+
+		JPH::ShapeCastSettings settings;
+		settings.mActiveEdgeMovementDirection = jphDirection;
+		settings.mReturnDeepestPoint = true;
+
+		const auto broadPhaseFilter = m_PhysicsSystem.GetDefaultBroadPhaseLayerFilter(PhysicsLayers::MOVING);
+		const auto objectLayerFilter = m_PhysicsSystem.GetDefaultLayerFilter(PhysicsLayers::MOVING);
+
+		JPH::BodyFilter emptyBodyFilter;
+		JPH::IgnoreMultipleBodiesFilter ignoredBodiesFilter;
+		bool hasIgnoredBodies = false;
+
+		auto addIgnoredBody = [&](const IPhysicsRigidbody* rigidbody)
+		{
+			if (!rigidbody)
+			{
+				return;
+			}
+
+			for (const auto& body : m_Bodies)
+			{
+				if (body.rigidbody == rigidbody)
+				{
+					ignoredBodiesFilter.IgnoreBody(body.bodyID);
+					hasIgnoredBodies = true;
+					return;
+				}
+			}
+		};
+
+		addIgnoredBody(ignoredBody);
+		addIgnoredBody(ignoredBody2);
+		addIgnoredBody(ignoredBody3);
+
+		const JPH::BodyFilter& bodyFilter = hasIgnoredBodies
+			? static_cast<const JPH::BodyFilter&>(ignoredBodiesFilter)
+			: emptyBodyFilter;
+
+		auto runQuery = [&](auto& collector)
+		{
+			m_PhysicsSystem.GetNarrowPhaseQuery().CastShape(
+				shapeCast,
+				settings,
+				JPH::RVec3(0.0, 0.0, 0.0),
+				collector,
+				broadPhaseFilter,
+				objectLayerFilter,
+				bodyFilter
+			);
+		};
+
+		const JPH::ShapeCastResult* selectedHit = nullptr;
+
+		if (minNormalY > -1.0f)
+		{
+			// Ground probes need the first walkable hit, not the first hit:
+			// a wall beside the capsule can otherwise mask the floor.
+			JPH::AllHitCollisionCollector<JPH::CastShapeCollector> collector;
+			runQuery(collector);
+			collector.Sort();
+
+			for (const JPH::ShapeCastResult& candidate : collector.mHits)
+			{
+				const JPH::Vec3 normal = -candidate.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
+				if (normal.LengthSq() > 0.0001f && normal.GetY() >= minNormalY)
+				{
+					selectedHit = &candidate;
+					break;
+				}
+			}
+		}
+		else
+		{
+			JPH::ClosestHitCollisionCollector<JPH::CastShapeCollector> collector;
+			runQuery(collector);
+
+			if (collector.HadHit())
+			{
+				selectedHit = &collector.mHit;
+			}
+		}
+
+		if (!selectedHit)
+		{
+			return false;
+		}
+
+		const JPH::ShapeCastResult& hit = *selectedHit;
+		const JPH::Vec3 jphNormal = -hit.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
+
+		outHit.position = glm::vec3(
+			static_cast<float>(hit.mContactPointOn2.GetX()),
+			static_cast<float>(hit.mContactPointOn2.GetY()),
+			static_cast<float>(hit.mContactPointOn2.GetZ())
+		);
+		outHit.normal = jphNormal.LengthSq() > 0.0001f
+			? glm::normalize(glm::vec3(jphNormal.GetX(), jphNormal.GetY(), jphNormal.GetZ()))
+			: -normalizedDirection;
+		outHit.distance = hit.mFraction * distance;
+		outHit.rigidbody = nullptr;
+
+		for (const auto& body : m_Bodies)
+		{
+			if (body.bodyID == hit.mBodyID2)
+			{
+				outHit.rigidbody = body.rigidbody;
+				break;
+			}
+		}
+
+		return true;
+	}
+
 	void JoltPhysicsSystem::SyncDynamicBodies()
 	{
 		for (auto& body : m_Bodies)
 		{
 			IPhysicsRigidbody* rigidbody = body.rigidbody;
 
-			if (!rigidbody->IsDynamic())
+			if (!body.isDynamic)
 			{
 				continue;
 			}
@@ -315,9 +580,29 @@ namespace Elevate::Jolt
 			JPH::Quat rotation;
 			m_BodyInterface->GetPositionAndRotation(body.bodyID, position, rotation);
 
+			const glm::vec3 glmMotionPosition{
+				position.GetX(), position.GetY(), position.GetZ()
+			};
+			const glm::quat glmRotation{
+				rotation.GetW(), rotation.GetX(), rotation.GetY(), rotation.GetZ()
+			};
+
+			// Do not copy a runaway Jolt transform into the scene.
+			if (!IsSaneTransform(glmMotionPosition, glmRotation))
+			{
+				if (!m_loggedInvalidTransform)
+				{
+					CoreLogger::Error("Ignoring invalid dynamic body transform.");
+					m_loggedInvalidTransform = true;
+				}
+				continue;
+			}
+
+			m_loggedInvalidTransform = false;
+
 			// Apply the data to the world object through the physics interface.
-			rigidbody->SetPosition(glm::vec3{ position.GetX(), position.GetY(), position.GetZ() });
-			rigidbody->SetRotation(glm::quat{ rotation.GetX(), rotation.GetY(), rotation.GetZ(), rotation.GetW() });
+			rigidbody->SetPosition(glmMotionPosition);
+			rigidbody->SetRotation(glmRotation);
 		}
 	}
 
@@ -327,13 +612,27 @@ namespace Elevate::Jolt
 		{
 			IPhysicsRigidbody* rigidbody = body.rigidbody;
 
-			if (!rigidbody->IsKinematic())
+			if (body.isDynamic || rigidbody->IsStatic())
 			{
 				continue;
 			}
 
 			const glm::vec3 position = rigidbody->GetPosition();
 			const glm::quat rotation = rigidbody->GetRotation();
+
+			// Jolt asserts in the broadphase when an AABB contains infinities
+			// or NaNs. Refuse to push an invalid transform into the sim.
+			if (!IsSaneTransform(position, rotation))
+			{
+				if (!m_loggedInvalidTransform)
+				{
+					CoreLogger::Error("Skipping invalid kinematic body transform.");
+					m_loggedInvalidTransform = true;
+				}
+				continue;
+			}
+
+			m_loggedInvalidTransform = false;
 
 			m_BodyInterface->SetPositionAndRotation(
 				body.bodyID,

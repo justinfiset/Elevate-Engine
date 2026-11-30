@@ -54,10 +54,52 @@ vec3 GetNormal()
     }
 }
 
+// Procedural stand-in for Unreal's default checker/grid debug texture.
+// Uses world space so grid size stays constant across scaled objects, and
+// picks a projection from the geometric normal to avoid stretching on walls.
+vec3 GetDebugGridColor(vec3 worldPos, vec3 worldNormal)
+{
+    vec3 absNormal = abs(normalize(worldNormal));
+    vec2 uv;
+
+    if (absNormal.y >= absNormal.x && absNormal.y >= absNormal.z)
+    {
+        uv = worldPos.xz;
+    }
+    else if (absNormal.x >= absNormal.z)
+    {
+        uv = worldPos.zy;
+    }
+    else
+    {
+        uv = worldPos.xy;
+    }
+
+    vec2 pixelWidth = max(fwidth(uv), vec2(0.0001));
+    vec2 minorCell = abs(fract(uv - 0.5) - 0.5) / pixelWidth;
+    float minorLine = 1.0 - min(min(minorCell.x, minorCell.y), 1.0);
+
+    vec2 majorUv = uv * 0.1;
+    vec2 majorWidth = max(fwidth(majorUv), vec2(0.0001));
+    vec2 majorCell = abs(fract(majorUv - 0.5) - 0.5) / majorWidth;
+    float majorLine = 1.0 - min(min(majorCell.x, majorCell.y), 1.0);
+
+    float checker = mod(floor(uv.x) + floor(uv.y), 2.0);
+    vec3 color = mix(vec3(0.16, 0.17, 0.19), vec3(0.25, 0.26, 0.29), checker);
+    color = mix(color, vec3(0.45, 0.47, 0.50), minorLine * 0.65);
+    color = mix(color, vec3(0.88, 0.90, 0.95), majorLine * 0.80);
+
+    return color;
+}
+
 void main()
 {
     // o_Color
-    vec3 albedo     = GetTextureColor(diffuseTex, textCord, defaultColor, has_diffuseTex);
+    vec3 albedo = GetTextureColor(diffuseTex, textCord, defaultColor, has_diffuseTex);
+    if (has_diffuseTex != 1)
+    {
+        albedo = GetDebugGridColor(fragPos, TBN[2]);
+    }
     // o_Normal
     vec3 unitNormal = GetNormal();
     // o_Material

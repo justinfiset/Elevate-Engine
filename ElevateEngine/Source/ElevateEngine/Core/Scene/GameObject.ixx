@@ -1,5 +1,6 @@
 module;
 
+#include <algorithm>
 #include <vector>
 #include <set>
 #include <memory>
@@ -146,6 +147,11 @@ export namespace Elevate
 		uint32_t m_entityId = INVALID_ENTITY_ID;
 		uint32_t m_goId = INVALID_ENTITY_ID;
 
+		// Only the component traits actually present on this object. Iterating
+		// TypeRegistry::GetEntries() for every Update/Render/Notify call made
+		// input events extremely expensive while rotating the camera.
+		std::vector<ComponentTypeTrait*> m_componentTraits;
+
 		static uint32_t s_goIdCount;
 		bool m_isInitialized = false;
 
@@ -176,6 +182,13 @@ namespace Elevate
 
 		T& comp = registry.Add<T>(registryId, m_entityId, std::forward<Args>(args)...);
 		comp.gameObject = this;
+
+		ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().GetTrait<ComponentTypeTrait>();
+		if (trait && std::find(m_componentTraits.begin(), m_componentTraits.end(), trait) == m_componentTraits.end())
+		{
+			m_componentTraits.push_back(trait);
+		}
+
 		comp.Init();
 		return comp;
 	}
@@ -226,5 +239,13 @@ namespace Elevate
 
 		component->Destroy();
 		registry.Remove<T>(registryId, m_entityId);
+
+		if (ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().GetTrait<ComponentTypeTrait>())
+		{
+			m_componentTraits.erase(
+				std::remove(m_componentTraits.begin(), m_componentTraits.end(), trait),
+				m_componentTraits.end()
+			);
+		}
 	}
 }

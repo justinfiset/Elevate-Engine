@@ -1,6 +1,9 @@
 module;
 
+#include <cmath>
 #include <cstddef>
+#include <cstdint>
+#include <vector>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/constants.hpp>
@@ -49,9 +52,11 @@ void Elevate::DebugRenderer::AddDebugCone(const glm::vec3& origin, const glm::ve
 		glm::vec3 p0 = center + (right * std::cos(angle0) + up * std::sin(angle0)) * radius;
 		glm::vec3 p1 = center + (right * std::cos(angle1) + up * std::sin(angle1)) * radius;
 
-		AddDebugLine({ p0, p1, color });
-		AddDebugLine({ p0, origin, color });
+		AppendDebugLine({ p0, p1, color });
+		AppendDebugLine({ p0, origin, color });
 	}
+
+	UploadDebugLines();
 }
 
 void Elevate::DebugRenderer::AddDebugCube(const glm::vec3& origin, const glm::vec3& extent, const glm::vec4& color, glm::vec3 up, const glm::vec3& left)
@@ -76,22 +81,157 @@ void Elevate::DebugRenderer::AddDebugCube(const glm::vec3& origin, const glm::ve
 		origin - x + y + z };
 
 	// Bottom
-	AddDebugLine({ corners[0], corners[1], color });
-	AddDebugLine({ corners[1], corners[5], color });
-	AddDebugLine({ corners[5], corners[4], color });
-	AddDebugLine({ corners[4], corners[0], color });
+	AppendDebugLine({ corners[0], corners[1], color });
+	AppendDebugLine({ corners[1], corners[5], color });
+	AppendDebugLine({ corners[5], corners[4], color });
+	AppendDebugLine({ corners[4], corners[0], color });
 
 	// Top
-	AddDebugLine({ corners[3], corners[2], color });
-	AddDebugLine({ corners[2], corners[6], color });
-	AddDebugLine({ corners[6], corners[7], color });
-	AddDebugLine({ corners[7], corners[3], color });
+	AppendDebugLine({ corners[3], corners[2], color });
+	AppendDebugLine({ corners[2], corners[6], color });
+	AppendDebugLine({ corners[6], corners[7], color });
+	AppendDebugLine({ corners[7], corners[3], color });
 
 	// Vertical
-	AddDebugLine({ corners[0], corners[3], color });
-	AddDebugLine({ corners[1], corners[2], color });
-	AddDebugLine({ corners[5], corners[6], color });
-	AddDebugLine({ corners[4], corners[7], color });
+	AppendDebugLine({ corners[0], corners[3], color });
+	AppendDebugLine({ corners[1], corners[2], color });
+	AppendDebugLine({ corners[5], corners[6], color });
+	AppendDebugLine({ corners[4], corners[7], color });
+
+	UploadDebugLines();
+}
+
+void Elevate::DebugRenderer::AddDebugSphere(const glm::vec3& center, float radius, const glm::vec4& color, uint16_t segments, uint16_t rings)
+{
+	if (radius <= 0.0f)
+	{
+		return;
+	}
+
+	if (segments < 3) segments = 3;
+	if (rings < 3) rings = 3;
+
+	const float pi = glm::pi<float>();
+
+	auto pointAt = [&](float latitude, float longitude)
+	{
+		const float radial = radius * cosf(latitude);
+		return center + glm::vec3(
+			radial * cosf(longitude),
+			radius * sinf(latitude),
+			radial * sinf(longitude)
+		);
+	};
+
+	// Latitude rings.
+	for (uint16_t ring = 1; ring < rings; ++ring)
+	{
+		const float latitude = -pi * 0.5f + pi * ring / rings;
+
+		for (uint16_t segment = 0; segment < segments; ++segment)
+		{
+			const float longitude0 = glm::two_pi<float>() * segment / segments;
+			const float longitude1 = glm::two_pi<float>() * (segment + 1) / segments;
+
+			AppendDebugLine({ pointAt(latitude, longitude0), pointAt(latitude, longitude1), color });
+		}
+	}
+
+	// Longitude meridians.
+	const uint16_t meridianCount = segments < 8 ? 4 : static_cast<uint16_t>(segments / 2);
+	for (uint16_t meridian = 0; meridian < meridianCount; ++meridian)
+	{
+		const float longitude = glm::two_pi<float>() * meridian / meridianCount;
+
+		for (uint16_t ring = 0; ring < rings; ++ring)
+		{
+			const float latitude0 = -pi * 0.5f + pi * ring / rings;
+			const float latitude1 = -pi * 0.5f + pi * (ring + 1) / rings;
+
+			AppendDebugLine({ pointAt(latitude0, longitude), pointAt(latitude1, longitude), color });
+		}
+	}
+
+	UploadDebugLines();
+}
+
+void Elevate::DebugRenderer::AddDebugCapsule(const glm::vec3& center, float radius, float halfHeight, const glm::vec4& color, glm::vec3 up, uint16_t segments, uint16_t capRings)
+{
+	if (radius <= 0.0f)
+	{
+		return;
+	}
+
+	if (halfHeight < 0.0f) halfHeight = 0.0f;
+	if (segments < 3) segments = 3;
+	if (capRings < 2) capRings = 2;
+
+	const float axisLength = glm::length(up);
+	const glm::vec3 axis = axisLength > 0.0001f ? up / axisLength : glm::vec3(0.0f, 1.0f, 0.0f);
+	const glm::vec3 reference = std::abs(axis.y) < 0.999f
+		? glm::vec3(0.0f, 1.0f, 0.0f)
+		: glm::vec3(1.0f, 0.0f, 0.0f);
+	const glm::vec3 right = glm::normalize(glm::cross(axis, reference));
+	const glm::vec3 forward = glm::normalize(glm::cross(right, axis));
+
+	struct CapsuleRing
+	{
+		float height;
+		float radius;
+	};
+
+	std::vector<CapsuleRing> rings;
+	rings.push_back({ -halfHeight - radius, 0.0f });
+
+	const float halfPi = glm::half_pi<float>();
+	for (uint16_t ring = 1; ring <= capRings; ++ring)
+	{
+		const float angle = -halfPi + halfPi * ring / capRings;
+		rings.push_back({ -halfHeight + radius * sinf(angle), radius * cosf(angle) });
+	}
+
+	for (uint16_t ring = 1; ring <= capRings; ++ring)
+	{
+		const float angle = halfPi * ring / capRings;
+		rings.push_back({ halfHeight + radius * sinf(angle), radius * cosf(angle) });
+	}
+
+	auto pointAt = [&](const CapsuleRing& ring, float longitude)
+	{
+		return center
+			+ axis * ring.height
+			+ right * (ring.radius * cosf(longitude))
+			+ forward * (ring.radius * sinf(longitude));
+	};
+
+	for (const CapsuleRing& ring : rings)
+	{
+		if (ring.radius <= 0.0001f)
+		{
+			continue;
+		}
+
+		for (uint16_t segment = 0; segment < segments; ++segment)
+		{
+			const float longitude0 = glm::two_pi<float>() * segment / segments;
+			const float longitude1 = glm::two_pi<float>() * (segment + 1) / segments;
+
+			AppendDebugLine({ pointAt(ring, longitude0), pointAt(ring, longitude1), color });
+		}
+	}
+
+	const uint16_t meridianCount = segments < 8 ? 4 : static_cast<uint16_t>(segments / 2);
+	for (uint16_t meridian = 0; meridian < meridianCount; ++meridian)
+	{
+		const float longitude = glm::two_pi<float>() * meridian / meridianCount;
+
+		for (std::size_t ring = 0; ring + 1 < rings.size(); ++ring)
+		{
+			AppendDebugLine({ pointAt(rings[ring], longitude), pointAt(rings[ring + 1], longitude), color });
+		}
+	}
+
+	UploadDebugLines();
 }
 
 void Elevate::DebugRenderer::InternalInit()
@@ -147,9 +287,20 @@ void Elevate::DebugRenderer::ClearDebugLines()
 
 void Elevate::DebugRenderer::AddDebugLine(DebugLineData line)
 {
+	AppendDebugLine(line);
+	UploadDebugLines();
+}
+
+void Elevate::DebugRenderer::AppendDebugLine(const DebugLineData& line)
+{
 	DebugRenderer& instance = Get();
 	instance.m_debugLineArray.push_back({ line.Start, line.Color });
 	instance.m_debugLineArray.push_back({ line.End, line.Color });
+}
+
+void Elevate::DebugRenderer::UploadDebugLines()
+{
+	DebugRenderer& instance = Get();
 
 	if (instance.m_lineBuffer)
 	{

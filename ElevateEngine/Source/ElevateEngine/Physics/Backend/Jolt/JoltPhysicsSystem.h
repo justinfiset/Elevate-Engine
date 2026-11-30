@@ -8,6 +8,9 @@
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
 
+#include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
+
 import Elevate.Physics.IPhysicsRigidbody;
 import Elevate.Physics.PhysicsSystem;
 
@@ -18,6 +21,11 @@ namespace Elevate::Jolt
 	{
 		IPhysicsRigidbody* rigidbody = nullptr;
 		JPH::BodyID bodyID;
+
+		// Remember the motion type used when the body was created. The
+		// component's type can change before RebuildRigidbody() runs, so
+		// reading it again during removal would miscount dynamic bodies.
+		bool isDynamic = false;
 	};
 
 	///////////////////////////////////////////////////////////////////////
@@ -91,6 +99,20 @@ namespace Elevate::Jolt
 		void RemoveRigidbody(IPhysicsRigidbody* rigidbody) override;
 		void RebuildRigidbody(IPhysicsRigidbody* rigidbody) override;
 
+		bool SweepCapsule(
+			const glm::vec3& center,
+			const glm::quat& rotation,
+			float radius,
+			float halfHeight,
+			const glm::vec3& direction,
+			float distance,
+			PhysicsHit& outHit,
+			const IPhysicsRigidbody* ignoredBody = nullptr,
+			const IPhysicsRigidbody* ignoredBody2 = nullptr,
+			const IPhysicsRigidbody* ignoredBody3 = nullptr,
+			float minNormalY = -2.0f
+		) override;
+
 	private:
 		/// <summary>
 		/// Syncs all of the rigidbodies positions to the positions calculated by
@@ -117,5 +139,15 @@ namespace Elevate::Jolt
 		JPH::BodyID m_TestFloor;
 
 		float m_accumulator = 0.0f;
+
+		// Reused by NarrowPhaseQuery casts. The controller performs several
+		// capsule sweeps per frame, so rebuilding the query shape every time
+		// would allocate unnecessarily.
+		JPH::ShapeRefC m_QueryCapsule;
+		float m_QueryCapsuleRadius = -1.0f;
+		float m_QueryCapsuleHalfHeight = -1.0f;
+
+		int m_dynamicBodyCount = 0;
+		bool m_loggedInvalidTransform = false;
 	};
 }

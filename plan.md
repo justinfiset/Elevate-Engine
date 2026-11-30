@@ -32,11 +32,24 @@ save → close → reopen → Play.
 
 ## 3. FPS controller foundation
 
-- [ ] Add a small pointer-lock/cursor-mode wrapper to the input module.
+- [x] Add a small pointer-lock/cursor-mode wrapper to the input module.
 - [ ] Add click-to-play overlay and Esc-to-unlock.
-- [ ] Write the controller in a throwaway scene: WASD, mouse look, Space jump,
+- [x] Write the controller in a throwaway scene: WASD, mouse look, Space jump,
       Shift sprint.
-- [ ] Do not depend on right-click, so Shift is fine on Web.
+- [x] Do not depend on right-click, so Shift is fine on Web.
+
+### 3.1 Slope testing (next)
+
+- [ ] Add a rotated plane station (~15–25°) with a static collider to the
+      throwaway scene.
+- [ ] Add a downward raycast/sweep to `Elevate.Physics`; gameplay code should
+      not touch Jolt directly.
+- [ ] Return ground height and ground normal from that query.
+- [ ] Replace the hard `m_eyeHeight` floor clamp with ground snapping and a
+      max walkable angle.
+- [ ] Test walking up, walking down, jumping onto, and crouching on the ramp.
+- [ ] Only move to a Jolt character controller if the query-based version is
+      not enough.
 
 ## 4. Web check
 

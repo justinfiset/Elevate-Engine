@@ -296,34 +296,45 @@ namespace Elevate
 
 		s_renderTarget = target;
 
-		if (s_renderTarget)
-		{
-			cam.GetProjection()->SetSize(s_renderTarget->GetWidth(), s_renderTarget->GetHeight());
-		}
+		// The editor resizes the main framebuffer to the Game view. Keep the
+		// active camera's aspect in sync with the buffer it will actually be
+		// rendered into, including for runtime cameras (which are started
+		// with the window size instead of the Game view size).
+		Framebuffer& renderTarget = s_renderTarget ? *s_renderTarget : *s_mainFramebuffer;
+		cam.GetProjection()->SetSize(renderTarget.GetWidth(), renderTarget.GetHeight());
 
 		auto camProjection = cam.GetProjection();
 
-		s_data.CameraPosition = cam.gameObject->GetPosition();
+		// The camera is usually a child object. Use its world position so
+		// lighting/shader camera data does not collapse to local (0,0,0).
+		s_data.CameraPosition = cam.gameObject
+			? cam.gameObject->GetGlobalPosition()
+			: glm::vec3(0.0f);
 		s_data.View = cam.GenViewMatrix();
 		s_data.Projection = camProjection->GetProjectionMatrix();
 		s_data.ViewProj = s_data.Projection * s_data.View;
+		s_data.InverseView = glm::inverse(s_data.View);
+		s_data.InverseProjection = glm::inverse(s_data.Projection);
 		s_data.ActiveLighting = GetSceneLighting(scene.get());
 		auto environment = GetSceneEnvironment(scene.get());
 
 		constexpr std::array<float, SHADOW_CASCADE_COUNT + 1> cascadeSplits = { 0.0f, 0.05f, 0.15f, 0.40f, 1.0f };
-		float clipRange = camProjection->GetFar() - camProjection->GetNear();
+		const float clipRange = camProjection->GetFar() - camProjection->GetNear();
 
 		for (int i = 0; i < SHADOW_CASCADE_COUNT; i++)
 		{
-			float currentNear = cascadeSplits[i];
-			float currentFar = cascadeSplits[i + 1];
+			const float currentFar = cascadeSplits[i + 1];
 
-			auto corners = cam.CalculateFrustumCorners(currentNear, currentFar);
-			s_data.LightSpaceMatrices[i] = GetSceneLighting(scene.get())->GetDirectionalLightSpaceMatrix(corners);
+			if (s_data.ActiveLighting && s_data.ActiveLighting->GetDirLight())
+			{
+				const auto corners = cam.CalculateFrustumCorners(cascadeSplits[i], currentFar);
+				s_data.LightSpaceMatrices[i] = s_data.ActiveLighting->GetDirectionalLightSpaceMatrix(corners);
+			}
+
 			s_data.CascadeSplitDepths[i] = camProjection->GetNear() + (currentFar * clipRange);
 		}
 
-		s_data.ActiveCubemap = environment->cubemap.get();
+		s_data.ActiveCubemap = environment ? environment->cubemap.get() : nullptr;
 	}
 
 	void Renderer::RenderFrame()
@@ -381,8 +392,8 @@ namespace Elevate
 		shader->SetCameraPosition(s_data.CameraPosition);
 		shader->SetUniformMatrix4fv("view", s_data.View);
 
-		shader->SetUniformMatrix4fv("inverseProjection", glm::inverse(s_data.Projection));
-		shader->SetUniformMatrix4fv("inverseView", glm::inverse(s_data.View));
+		shader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
+		shader->SetUniformMatrix4fv("inverseView", s_data.InverseView);
 
 		shader->SetUniformMatrix4fv(
 			"lightSpaceMatrices[0]",
@@ -731,7 +742,7 @@ namespace Elevate
 				static_cast<float>(s_ssaoFramebuffer->GetHeight()) / 4.0f);
 			s_ssaoShader->SetUniform2f("noiseScale", noiseScale);
 
-			s_ssaoShader->SetUniformMatrix4fv("inverseProjection", glm::inverse(s_data.Projection));
+			s_ssaoShader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
 			s_ssaoShader->SetUniformMatrix4fv("projection", s_data.Projection);
 			s_ssaoShader->SetUniformMatrix4fv("view", s_data.View);
 

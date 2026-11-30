@@ -50,7 +50,12 @@ export namespace Elevate
 			m_previewModel = &materialPreviewSphere->AddComponent<Model>(PrimitiveType::UVSphere);
 
 			auto materialPreviewCamera = GameObject::Create(std::string(k_cameraName), sharedThis);
-			m_camera = &materialPreviewCamera->AddComponent<Camera>();
+			// Preview cameras must not replace the scene's runtime camera in
+			// CameraManager. They only render into their own 256x256 target.
+			m_camera = &materialPreviewCamera->AddComponent<Camera>(
+				CameraProjectionMode::Perspective,
+				false
+			);
 			materialPreviewCamera->SetPosition({ 0.0f, distance * std::sin(pitch), distance * std::cos(pitch) });
 			materialPreviewCamera->SetRotation({ -k_pitchDeg, 0.0f, 0.0f });
 

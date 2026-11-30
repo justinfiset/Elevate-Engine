@@ -14,7 +14,12 @@ namespace Sandbox
 		BEGIN_COMPONENT(FirstPersonController);
 
 		void Init() override;
+		void Start() override;
 		void Update() override;
+
+		float GetCapsuleRadius() const { return m_capsuleRadius; }
+		float GetCapsuleHalfHeight() const { return m_capsuleHalfHeight; }
+		float GetCapsuleCenterY() const { return -(m_capsuleHalfHeight + m_capsuleRadius); }
 
 	private:
 		float m_moveSpeed = 4.5f;
@@ -45,12 +50,33 @@ namespace Sandbox
 		float m_crouchSmoothing = 0.10f;
 		PROPERTY(m_crouchSmoothing);
 
+		float m_capsuleRadius = 0.35f;
+		PROPERTY(m_capsuleRadius);
+
+		float m_capsuleHalfHeight = 0.5f;
+		PROPERTY(m_capsuleHalfHeight);
+
+		float m_skinWidth = 0.02f;
+		PROPERTY(m_skinWidth);
+
+		// Floor top (0.1) plus the capsule height (1.7) for this demo scene.
+		float m_minY = 1.8f;
+		PROPERTY(m_minY);
+
+		float m_groundSnapDistance = 0.12f;
+		PROPERTY(m_groundSnapDistance);
+
+		float m_maxSlopeAngle = 45.0f;
+		PROPERTY(m_maxSlopeAngle);
+
 		bool m_isGrounded = true;
 		bool m_isCrouching = false;
 
 		glm::vec3 m_horizontalVelocity = glm::vec3(0.0f);
 		float m_verticalVelocity = 0.0f;
 		float m_currentEyeHeight = 1.7f;
+
+		glm::vec3 m_spawnPosition = { 0.0f, 1.8f, 0.0f };
 
 		END_COMPONENT();
 	};

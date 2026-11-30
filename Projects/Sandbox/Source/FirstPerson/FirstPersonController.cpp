@@ -1,6 +1,8 @@
 #include "FirstPersonController.h"
 #include "FirstPersonCamera.h"
 
+#include <cmath>
+
 // Core
 import Elevate.Core.Application;
 import Elevate.Core.Transform;
@@ -9,6 +11,8 @@ import Elevate.Core.Scene;
 import Elevate.Foundations.Time;
 // Input
 import Elevate.Input;
+// Physics
+import Elevate.Physics;
 
 namespace Sandbox
 {
@@ -19,6 +23,29 @@ namespace Sandbox
 		m_isGrounded = true;
 		m_isCrouching = false;
 		m_currentEyeHeight = m_eyeHeight;
+	}
+
+	void FirstPersonController::Start()
+	{
+		if (gameObject)
+		{
+			const glm::vec3 initialPosition = gameObject->GetTransform().GetPosition();
+
+			// GameObject::Create() zeroes the transform before the scene sets
+			// the authored position. Never capture that transient value as the
+			// recovery point.
+			const bool saneInitialPosition =
+				std::isfinite(initialPosition.x)
+				&& std::isfinite(initialPosition.y)
+				&& std::isfinite(initialPosition.z)
+				&& initialPosition.y > m_minY - 0.5f
+				&& initialPosition.y < 100.0f;
+
+			if (saneInitialPosition)
+			{
+				m_spawnPosition = initialPosition;
+			}
+		}
 	}
 
 	void FirstPersonController::Update()
@@ -38,7 +65,9 @@ namespace Sandbox
 			return;
 		}
 
-		const float deltaTime = Elevate::Time::GetDeltaTime();
+		// The engine clamps to 0.25s; keep the character controller even
+		// tighter so a hitch cannot turn into a huge fall impulse.
+		const float deltaTime = glm::min(Elevate::Time::GetDeltaTime(), 0.05f);
 		if (deltaTime <= 0.0f)
 		{
 			return;
@@ -115,13 +144,42 @@ namespace Sandbox
 		m_horizontalVelocity = glm::mix(m_horizontalVelocity, targetVelocity, moveBlend);
 
 		glm::vec3 position = bodyTransform.GetPosition();
-		position += m_horizontalVelocity * deltaTime;
+
+		// Keep the character inside the showcase gym instead of teleporting
+		// to the origin when a query returns an unexpected value.
+		auto sanitizePosition = [&](glm::vec3& value)
+		{
+			const bool finite = std::isfinite(value.x)
+				&& std::isfinite(value.y)
+				&& std::isfinite(value.z);
+
+			if (!finite)
+			{
+				value = m_spawnPosition;
+				return;
+			}
+
+			value.x = glm::clamp(value.x, -50.0f, 50.0f);
+			value.z = glm::clamp(value.z, -50.0f, 50.0f);
+			value.y = glm::clamp(value.y, m_minY, 50.0f);
+		};
+
+		sanitizePosition(position);
 
 		const float targetEyeHeight = m_isCrouching ? m_crouchEyeHeight : m_eyeHeight;
 		const float heightBlend =
 			1.0f - glm::exp(-deltaTime / glm::max(m_crouchSmoothing, 0.001f));
 
 		m_currentEyeHeight = glm::mix(m_currentEyeHeight, targetEyeHeight, heightBlend);
+
+		// The body root follows the capsule. Crouching only lowers the camera
+		// child so the collider keeps its dimensions and stays on the ground.
+		if (viewTransform != &bodyTransform)
+		{
+			glm::vec3 cameraLocalPosition = viewTransform->GetPosition();
+			cameraLocalPosition.y = m_currentEyeHeight - m_eyeHeight;
+			viewTransform->SetPosition(cameraLocalPosition);
+		}
 
 		// IsKeyDown is the one-frame press edge in the current input buffer.
 		if (!m_isCrouching
@@ -132,27 +190,235 @@ namespace Sandbox
 			m_isGrounded = false;
 		}
 
-		if (m_isGrounded)
+		const Elevate::IPhysicsRigidbody* selfRigidbody =
+			gameObject->GetComponent<Elevate::Rigidbody>();
+
+		auto sweepCapsule = [&](
+			const glm::vec3& rootPosition,
+			const glm::vec3& direction,
+			float distance,
+			Elevate::PhysicsHit& hit,
+			const Elevate::IPhysicsRigidbody* ignoredBody = nullptr,
+			const Elevate::IPhysicsRigidbody* ignoredBody2 = nullptr,
+			float minNormalY = -2.0f)
 		{
-			m_verticalVelocity = 0.0f;
-			position.y = glm::mix(position.y, m_currentEyeHeight, heightBlend);
-			if (position.y < m_currentEyeHeight)
+			const bool didHit = Elevate::PhysicsSystem::Get().SweepCapsule(
+				rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f),
+				glm::quat(1.0f, 0.0f, 0.0f, 0.0f),
+				m_capsuleRadius,
+				m_capsuleHalfHeight,
+				direction,
+				distance,
+				hit,
+				selfRigidbody,
+				ignoredBody,
+				ignoredBody2,
+				minNormalY
+			);
+
+			if (didHit)
 			{
-				position.y = m_currentEyeHeight;
+				// A shape cast that starts touching a surface can report a
+				// negative fraction (penetration). Letting that value reach
+				// the integration step is what produced runaway positions.
+				hit.distance = std::isfinite(hit.distance)
+					? glm::clamp(hit.distance, 0.0f, distance)
+					: 0.0f;
+			}
+
+			return didHit;
+		};
+
+		const glm::vec3 horizontalDelta = m_horizontalVelocity * deltaTime;
+		const float horizontalDistance = glm::length(horizontalDelta);
+		const float maxSlopeCos = glm::cos(
+			glm::radians(glm::clamp(m_maxSlopeAngle, 0.0f, 89.0f))
+		);
+
+		// Bodies hit by the horizontal sweeps are excluded from the following
+		// ground/slide sweeps. Otherwise a wall beside the capsule can be
+		// reported as a non-walkable ground hit and make it flicker vertically.
+		const Elevate::IPhysicsRigidbody* blockedBody = nullptr;
+		const Elevate::IPhysicsRigidbody* blockedBody2 = nullptr;
+
+		if (horizontalDistance > 0.0001f)
+		{
+			const glm::vec3 direction = horizontalDelta / horizontalDistance;
+
+			// Lift the sweep above the floor. A capsule resting exactly on the
+			// ground otherwise produces a floor hit that can mask walls and
+			// cancel horizontal movement while grounded.
+			glm::vec3 sweepOrigin = position;
+			sweepOrigin.y += m_isGrounded
+				? m_skinWidth + m_groundSnapDistance
+				: m_skinWidth;
+
+			Elevate::PhysicsHit hit;
+			const bool hitWall = sweepCapsule(
+				sweepOrigin,
+				direction,
+				horizontalDistance,
+				hit
+			) && hit.normal.y < maxSlopeCos;
+
+			if (hitWall)
+			{
+				blockedBody = hit.rigidbody;
+
+				// Stop short of the surface by skinWidth. Applying another
+				// normal offset here made the capsule oscillate between the
+				// wall and the offset every frame.
+				const float allowedDistance = glm::max(0.0f, hit.distance - m_skinWidth);
+				position += direction * allowedDistance;
+
+				const float intoWall = glm::dot(m_horizontalVelocity, hit.normal);
+				if (intoWall < 0.0f)
+				{
+					m_horizontalVelocity -= hit.normal * intoWall;
+				}
+
+				// Retry the unused part of the frame along the wall tangent.
+				// Without this, holding W into a wall and adding A/D produces a
+				// zero-distance first hit every frame and no visible movement.
+				const float remainingDistance = glm::max(
+					0.0f,
+					horizontalDistance - allowedDistance
+				);
+				const glm::vec3 slideDelta = horizontalDelta
+					- hit.normal * glm::dot(horizontalDelta, hit.normal);
+				const float slideDistance = glm::length(slideDelta);
+
+				if (remainingDistance > 0.0001f && slideDistance > 0.0001f)
+				{
+					const glm::vec3 slideDirection = slideDelta / slideDistance;
+					const float maxSlideDistance = glm::min(slideDistance, remainingDistance);
+
+					Elevate::PhysicsHit slideHit;
+					glm::vec3 slideOrigin = position + hit.normal * m_skinWidth;
+
+					// Keep the slide query at the same lifted height as the
+					// wall sweep. Otherwise the capsule's bottom touches the
+					// floor, the floor becomes the closest hit, and the
+					// tangential movement is cancelled every frame.
+					slideOrigin.y = sweepOrigin.y;
+
+					const bool slideBlocked = sweepCapsule(
+						slideOrigin,
+						slideDirection,
+						maxSlideDistance,
+						slideHit,
+						blockedBody
+					) && slideHit.normal.y < maxSlopeCos;
+
+					if (slideBlocked)
+					{
+						blockedBody2 = slideHit.rigidbody;
+						position += slideDirection
+							* glm::max(0.0f, slideHit.distance - m_skinWidth);
+					}
+					else
+					{
+						position += slideDirection * maxSlideDistance;
+					}
+				}
+			}
+			else
+			{
+				// No wall, or the sweep only touched walkable floor/slope.
+				// Ground snapping handles that surface; it must not cancel
+				// horizontal movement while the capsule is resting on it.
+				position += horizontalDelta;
+			}
+		}
+
+		bool resolvedGround = false;
+
+		if (m_verticalVelocity <= 0.0f)
+		{
+			if (m_isGrounded)
+			{
+				// Keep a small downward probe active so slopes and step-downs
+				// are followed instead of leaving the capsule floating.
+				m_verticalVelocity = m_gravity * deltaTime;
+			}
+			else
+			{
+				m_verticalVelocity += m_gravity * deltaTime;
+			}
+
+			m_verticalVelocity = glm::max(m_verticalVelocity, -50.0f);
+
+			const float fallDistance = glm::max(0.0f, -m_verticalVelocity * deltaTime);
+			const float probeDistance = fallDistance + m_skinWidth
+				+ (m_isGrounded ? m_groundSnapDistance : 0.0f);
+
+			Elevate::PhysicsHit hit;
+			if (sweepCapsule(
+					position,
+					glm::vec3(0.0f, -1.0f, 0.0f),
+					probeDistance,
+					hit,
+					blockedBody,
+					blockedBody2,
+					maxSlopeCos
+				))
+			{
+				// The sweep already measured the exact free distance to the
+				// surface. Using that avoids relying on Jolt's contact point,
+				// which can be the deepest penetration point when the capsule
+				// starts touching the floor.
+				position.y -= hit.distance;
+				m_verticalVelocity = 0.0f;
+				m_isGrounded = true;
+				resolvedGround = true;
+			}
+
+			if (!resolvedGround)
+			{
+				position.y -= fallDistance;
+				m_isGrounded = false;
 			}
 		}
 		else
 		{
 			m_verticalVelocity += m_gravity * deltaTime;
-			position.y += m_verticalVelocity * deltaTime;
+			const float riseDistance = glm::max(0.0f, m_verticalVelocity * deltaTime);
 
-			if (position.y <= m_currentEyeHeight)
+			if (riseDistance > 0.0001f)
 			{
-				position.y = m_currentEyeHeight;
-				m_verticalVelocity = 0.0f;
-				m_isGrounded = true;
+				Elevate::PhysicsHit hit;
+				if (sweepCapsule(
+						position,
+						glm::vec3(0.0f, 1.0f, 0.0f),
+						riseDistance + m_skinWidth,
+						hit,
+						blockedBody,
+						blockedBody2
+					))
+				{
+					position.y += glm::max(0.0f, hit.distance - m_skinWidth);
+					m_verticalVelocity = 0.0f;
+				}
+				else
+				{
+					position.y += riseDistance;
+				}
 			}
+
+			m_isGrounded = false;
 		}
+
+		// Hard floor guarantee for the showcase scene. Even if a query returns
+		// a bad distance, the player can never sink through the ground or send
+		// an enormous transform to Jolt.
+		if (position.y < m_minY)
+		{
+			position.y = m_minY;
+			m_verticalVelocity = 0.0f;
+			m_isGrounded = true;
+		}
+
+		sanitizePosition(position);
 
 		bodyTransform.SetPosition(position);
 	}

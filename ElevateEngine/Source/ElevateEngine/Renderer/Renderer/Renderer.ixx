@@ -35,6 +35,8 @@ export namespace Elevate
 		glm::mat4 View;
 		glm::mat4 Projection;
 		glm::mat4 ViewProj;
+		glm::mat4 InverseView;
+		glm::mat4 InverseProjection;
 
 		std::array<glm::mat4, SHADOW_CASCADE_COUNT> LightSpaceMatrices;
 		std::array<float, SHADOW_CASCADE_COUNT> CascadeSplitDepths;
