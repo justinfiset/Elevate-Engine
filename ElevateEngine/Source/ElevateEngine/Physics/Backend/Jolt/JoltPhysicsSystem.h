@@ -110,7 +110,8 @@ namespace Elevate::Jolt
 			const IPhysicsRigidbody* ignoredBody = nullptr,
 			const IPhysicsRigidbody* ignoredBody2 = nullptr,
 			const IPhysicsRigidbody* ignoredBody3 = nullptr,
-			float minNormalY = -2.0f
+			float minNormalY = -2.0f,
+			float maxNormalY = 2.0f
 		) override;
 
 	private:

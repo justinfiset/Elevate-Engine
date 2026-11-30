@@ -37,6 +37,19 @@ namespace Sandbox
 		float m_gravity = -18.0f;
 		PROPERTY(m_gravity);
 
+		// Snappier arcade falls without changing the jump apex.
+		float m_fallGravityMultiplier = 1.35f;
+		PROPERTY(m_fallGravityMultiplier);
+
+		float m_coyoteTime = 0.12f;
+		PROPERTY(m_coyoteTime);
+
+		float m_jumpBufferTime = 0.12f;
+		PROPERTY(m_jumpBufferTime);
+
+		float m_jumpCutMultiplier = 0.5f;
+		PROPERTY(m_jumpCutMultiplier);
+
 		float m_eyeHeight = 1.7f;
 		PROPERTY(m_eyeHeight);
 
@@ -46,6 +59,16 @@ namespace Sandbox
 		// Larger = floatier start/stop. Smaller = snappier.
 		float m_moveSmoothing = 0.07f;
 		PROPERTY(m_moveSmoothing);
+
+		// Ground stops quickly; air keeps momentum and only steers gently.
+		float m_groundFrictionTime = 0.05f;
+		PROPERTY(m_groundFrictionTime);
+
+		float m_airMoveSmoothing = 0.22f;
+		PROPERTY(m_airMoveSmoothing);
+
+		float m_airFrictionTime = 1.5f;
+		PROPERTY(m_airFrictionTime);
 
 		float m_crouchSmoothing = 0.10f;
 		PROPERTY(m_crouchSmoothing);
@@ -75,6 +98,8 @@ namespace Sandbox
 		glm::vec3 m_horizontalVelocity = glm::vec3(0.0f);
 		float m_verticalVelocity = 0.0f;
 		float m_currentEyeHeight = 1.7f;
+		float m_coyoteTimer = 0.0f;
+		float m_jumpBufferTimer = 0.0f;
 
 		glm::vec3 m_spawnPosition = { 0.0f, 1.8f, 0.0f };
 

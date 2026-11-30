@@ -23,6 +23,8 @@ namespace Sandbox
 		m_isGrounded = true;
 		m_isCrouching = false;
 		m_currentEyeHeight = m_eyeHeight;
+		m_coyoteTimer = m_coyoteTime;
+		m_jumpBufferTimer = 0.0f;
 	}
 
 	void FirstPersonController::Start()
@@ -45,6 +47,9 @@ namespace Sandbox
 			{
 				m_spawnPosition = initialPosition;
 			}
+
+			m_coyoteTimer = m_coyoteTime;
+			m_jumpBufferTimer = 0.0f;
 		}
 	}
 
@@ -137,9 +142,25 @@ namespace Sandbox
 			speed *= m_sprintMultiplier;
 		}
 
+		const bool hasMoveInput = glm::dot(moveDirection, moveDirection) > 0.0001f;
 		const glm::vec3 targetVelocity = moveDirection * speed;
+
+		// Ground movement is responsive and stops quickly. Air movement keeps
+		// the velocity from the jump, with only gentle steering and almost no
+		// drag; applying ground friction in mid-air is what makes jumps feel
+		// like the character suddenly loses its momentum.
+		float smoothingTime = m_moveSmoothing;
+		if (!m_isGrounded)
+		{
+			smoothingTime = hasMoveInput ? m_airMoveSmoothing : m_airFrictionTime;
+		}
+		else if (!hasMoveInput)
+		{
+			smoothingTime = m_groundFrictionTime;
+		}
+
 		const float moveBlend =
-			1.0f - glm::exp(-deltaTime / glm::max(m_moveSmoothing, 0.001f));
+			1.0f - glm::exp(-deltaTime / glm::max(smoothingTime, 0.001f));
 
 		m_horizontalVelocity = glm::mix(m_horizontalVelocity, targetVelocity, moveBlend);
 
@@ -181,13 +202,35 @@ namespace Sandbox
 			viewTransform->SetPosition(cameraLocalPosition);
 		}
 
-		// IsKeyDown is the one-frame press edge in the current input buffer.
-		if (!m_isCrouching
-			&& Elevate::Input::IsKeyDown(Elevate::KeyCode::Space)
-			&& m_isGrounded)
+		// Forgive jumps just after leaving an edge and just before landing.
+		// Requiring m_isGrounded on the exact press frame is what makes a game
+		// feel like it is ignoring the jump button.
+		m_coyoteTimer = m_isGrounded
+			? m_coyoteTime
+			: glm::max(0.0f, m_coyoteTimer - deltaTime);
+
+		if (!m_isCrouching && Elevate::Input::IsKeyDown(Elevate::KeyCode::Space))
+		{
+			m_jumpBufferTimer = m_jumpBufferTime;
+		}
+		else
+		{
+			m_jumpBufferTimer = glm::max(0.0f, m_jumpBufferTimer - deltaTime);
+		}
+
+		if (!m_isCrouching && m_jumpBufferTimer > 0.0f && m_coyoteTimer > 0.0f)
 		{
 			m_verticalVelocity = m_jumpSpeed;
 			m_isGrounded = false;
+			m_coyoteTimer = 0.0f;
+			m_jumpBufferTimer = 0.0f;
+		}
+
+		// Variable jump height: a short tap cuts the ascent, a held Space keeps
+		// the full arc.
+		if (Elevate::Input::IsKeyUp(Elevate::KeyCode::Space) && m_verticalVelocity > 0.0f)
+		{
+			m_verticalVelocity *= m_jumpCutMultiplier;
 		}
 
 		const Elevate::IPhysicsRigidbody* selfRigidbody =
@@ -200,7 +243,8 @@ namespace Sandbox
 			Elevate::PhysicsHit& hit,
 			const Elevate::IPhysicsRigidbody* ignoredBody = nullptr,
 			const Elevate::IPhysicsRigidbody* ignoredBody2 = nullptr,
-			float minNormalY = -2.0f)
+			float minNormalY = -2.0f,
+			float maxNormalY = 2.0f)
 		{
 			const bool didHit = Elevate::PhysicsSystem::Get().SweepCapsule(
 				rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f),
@@ -213,7 +257,8 @@ namespace Sandbox
 				selfRigidbody,
 				ignoredBody,
 				ignoredBody2,
-				minNormalY
+				minNormalY,
+				maxNormalY
 			);
 
 			if (didHit)
@@ -343,7 +388,7 @@ namespace Sandbox
 			}
 			else
 			{
-				m_verticalVelocity += m_gravity * deltaTime;
+				m_verticalVelocity += m_gravity * m_fallGravityMultiplier * deltaTime;
 			}
 
 			m_verticalVelocity = glm::max(m_verticalVelocity, -50.0f);
@@ -393,9 +438,14 @@ namespace Sandbox
 						riseDistance + m_skinWidth,
 						hit,
 						blockedBody,
-						blockedBody2
+						blockedBody2,
+						-2.0f,
+						-maxSlopeCos
 					))
 				{
+					// Only a ceiling normal can stop the jump. Without the
+					// upper normal bound, a nearby wall contact is reported as
+					// a zero-distance hit and cancels the upward motion.
 					position.y += glm::max(0.0f, hit.distance - m_skinWidth);
 					m_verticalVelocity = 0.0f;
 				}

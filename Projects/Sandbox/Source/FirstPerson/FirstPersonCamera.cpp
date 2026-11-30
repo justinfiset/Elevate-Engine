@@ -22,6 +22,14 @@ namespace Sandbox
 	{
 		Elevate::Camera::Init();
 
+		// The showcase gym is only a few dozen units across. The default
+		// 1000-unit far plane spread four cascades over hundreds of metres and
+		// made every shadow blocky.
+		if (Elevate::CameraProjection* projection = GetProjection())
+		{
+			projection->SetFar(120.0f);
+		}
+
 		m_lastX = Elevate::Input::GetMouseX();
 		m_lastY = Elevate::Input::GetMouseY();
 	}

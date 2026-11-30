@@ -50,6 +50,7 @@ export namespace Elevate
 		virtual void SetDepthTestingState(bool enabled) const = 0;
 		virtual void SetBlendingState(BlendModeType mode) const = 0;
 		virtual void SetDepthFunction(DepthFunction depthFunc) const = 0;
+		virtual void SetPolygonOffset(bool enabled, float factor, float units) const = 0;
 
 		static GraphicAPI GetAPI() { return s_ActiveAPI; }
 

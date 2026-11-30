@@ -409,7 +409,8 @@ namespace Elevate::Jolt
 		const IPhysicsRigidbody* ignoredBody,
 		const IPhysicsRigidbody* ignoredBody2,
 		const IPhysicsRigidbody* ignoredBody3,
-		float minNormalY)
+		float minNormalY,
+		float maxNormalY)
 	{
 		if (radius <= 0.0f || halfHeight < 0.0f || distance <= 0.0f || glm::length(direction) <= 0.0001f)
 		{
@@ -503,11 +504,14 @@ namespace Elevate::Jolt
 		};
 
 		const JPH::ShapeCastResult* selectedHit = nullptr;
+		const bool hasMinNormalY = minNormalY > -1.0f;
+		const bool hasMaxNormalY = maxNormalY < 1.0f;
 
-		if (minNormalY > -1.0f)
+		if (hasMinNormalY || hasMaxNormalY)
 		{
-			// Ground probes need the first walkable hit, not the first hit:
-			// a wall beside the capsule can otherwise mask the floor.
+			// Ground and ceiling probes need the first hit in the requested
+			// direction, not the first hit overall. A wall beside the capsule
+			// can otherwise mask the floor or block a jump.
 			JPH::AllHitCollisionCollector<JPH::CastShapeCollector> collector;
 			runQuery(collector);
 			collector.Sort();
@@ -515,7 +519,14 @@ namespace Elevate::Jolt
 			for (const JPH::ShapeCastResult& candidate : collector.mHits)
 			{
 				const JPH::Vec3 normal = -candidate.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
-				if (normal.LengthSq() > 0.0001f && normal.GetY() >= minNormalY)
+				if (normal.LengthSq() <= 0.0001f)
+				{
+					continue;
+				}
+
+				const float normalY = normal.GetY();
+				if ((!hasMinNormalY || normalY >= minNormalY)
+					&& (!hasMaxNormalY || normalY <= maxNormalY))
 				{
 					selectedHit = &candidate;
 					break;

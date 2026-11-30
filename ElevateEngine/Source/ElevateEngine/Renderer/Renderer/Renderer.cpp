@@ -319,7 +319,8 @@ namespace Elevate
 		auto environment = GetSceneEnvironment(scene.get());
 
 		constexpr std::array<float, SHADOW_CASCADE_COUNT + 1> cascadeSplits = { 0.0f, 0.05f, 0.15f, 0.40f, 1.0f };
-		const float clipRange = camProjection->GetFar() - camProjection->GetNear();
+		const float nearPlane = glm::max(camProjection->GetNear(), 0.0001f);
+		const float farPlane = glm::max(camProjection->GetFar(), nearPlane + 0.0001f);
 
 		for (int i = 0; i < SHADOW_CASCADE_COUNT; i++)
 		{
@@ -331,7 +332,11 @@ namespace Elevate
 				s_data.LightSpaceMatrices[i] = s_data.ActiveLighting->GetDirectionalLightSpaceMatrix(corners);
 			}
 
-			s_data.CascadeSplitDepths[i] = camProjection->GetNear() + (currentFar * clipRange);
+			// CalculateFrustumCorners now builds corners at these linear view
+			// depths. Keeping the same split values here means the shader
+			// selects the cascade that was actually rendered into the shadow
+			// map, instead of dumping almost the whole scene into cascade 3.
+			s_data.CascadeSplitDepths[i] = nearPlane + (currentFar * (farPlane - nearPlane));
 		}
 
 		s_data.ActiveCubemap = environment ? environment->cubemap.get() : nullptr;
@@ -482,6 +487,18 @@ namespace Elevate
 			s_API->SetDepthFunction(newState.DepthFunc);
 		}
 
+		if (!s_isStateCacheValid
+			|| newState.PolygonOffset != s_currentState.PolygonOffset
+			|| newState.PolygonOffsetFactor != s_currentState.PolygonOffsetFactor
+			|| newState.PolygonOffsetUnits != s_currentState.PolygonOffsetUnits)
+		{
+			s_API->SetPolygonOffset(
+				newState.PolygonOffset,
+				newState.PolygonOffsetFactor,
+				newState.PolygonOffsetUnits
+			);
+		}
+
 		s_currentState = newState;
 		s_isStateCacheValid = true;
 	}
@@ -598,10 +615,17 @@ namespace Elevate
 				}
 
 				RenderState shadowState;
-				shadowState.CullMode = CullFace::Front;
+				// Render the front faces so the stored depth matches the
+				// visible surface. Back-face rendering is what makes shadows
+				// detach from thin objects. Polygon offset replaces the large
+				// shader bias that would otherwise be needed to avoid acne.
+				shadowState.CullMode = CullFace::Back;
 				shadowState.DepthTest = true;
 				shadowState.DepthWrite = true;
 				shadowState.BlendMode = BlendModeType::None;
+				shadowState.PolygonOffset = true;
+				shadowState.PolygonOffsetFactor = 1.0f;
+				shadowState.PolygonOffsetUnits = 1.0f;
 				PushRenderState(shadowState);
 			}
 

@@ -141,40 +141,38 @@ vec2 GetShadowMapSize(int layer)
     return vec2(textureSize(shadowMapArray[3], 0));
 }
 
-float CalcShadow(vec3 fragPos, vec3 localNormal)
+float CalcShadowCascade(int layer, vec3 fragPos, vec3 localNormal, vec3 lightDir)
 {
-    vec4 fragPosViewSpace = view * vec4(fragPos, 1.0);
-    float depthValue = abs(fragPosViewSpace.z);
-
-    int layer = NUM_CASCADES - 1;
-    for (int i = 0; i < NUM_CASCADES; ++i)
-    {
-        if (depthValue < cascadeSplitDepths[i])
-        {
-            layer = i;
-            break;
-        }
-    }
-
-    vec3 lightDir = normalize(-dirLight.direction);
     float cosTheta = max(dot(normalize(localNormal), lightDir), 0.0);
 
-    float normalOffsetScale = 0.05;
+    // Keep the normal offset tiny. The shadow pass uses front faces plus
+    // polygon offset, so large offsets are no longer needed to hide acne.
+    float normalOffsetScale = 0.005;
     vec3 biasedFragPos = fragPos + normalize(localNormal) * (normalOffsetScale * (1.0 - cosTheta));
 
     vec4 fragPosLightSpace = lightSpaceMatrices[layer] * vec4(biasedFragPos, 1.0);
     vec3 projCoords = fragPosLightSpace.xyz / fragPosLightSpace.w;
     projCoords = projCoords * 0.5 + 0.5;
 
+    vec2 texelSize = vec2(1.0) / GetShadowMapSize(layer);
+
+    // Only a small residual bias is needed now that the shadow pass uses
+    // front faces and polygon offset. Keeping this low prevents the shadow
+    // from separating from its caster. Derivatives are taken before the
+    // early-out to stay uniform.
+    vec2 dUVdx = dFdx(projCoords.xy);
+    vec2 dUVdy = dFdy(projCoords.xy);
+    float dU = max(length(dUVdx), 0.00001);
+    float dV = max(length(dUVdy), 0.00001);
+    float slope = max(abs(dFdx(projCoords.z)) / dU, abs(dFdy(projCoords.z)) / dV);
+    float depthBias = clamp(slope, 0.0, 0.0005) + 0.00001;
+
     if (projCoords.z > 1.0 || projCoords.x < 0.0 || projCoords.x > 1.0 || projCoords.y < 0.0 || projCoords.y > 1.0)
     {
         return 1.0; 
     }
 
-    float depthBias = 0.000001 / (cascadeSplitDepths[layer] * 0.5);
     float compareDepth = projCoords.z - depthBias;
-    
-    vec2 texelSize = vec2(1.0) / GetShadowMapSize(layer);
 
     float shadowVisibility = 0.0;
     float totalWeight = 0.0;
@@ -195,6 +193,48 @@ float CalcShadow(vec3 fragPos, vec3 localNormal)
     }
 
     return shadowVisibility / totalWeight;
+}
+
+float CalcShadow(vec3 fragPos, vec3 localNormal)
+{
+    vec4 fragPosViewSpace = view * vec4(fragPos, 1.0);
+    float depthValue = abs(fragPosViewSpace.z);
+
+    int layer = NUM_CASCADES - 1;
+    for (int i = 0; i < NUM_CASCADES; ++i)
+    {
+        if (depthValue < cascadeSplitDepths[i])
+        {
+            layer = i;
+            break;
+        }
+    }
+
+    vec3 lightDir = normalize(-dirLight.direction);
+    float visibility = CalcShadowCascade(layer, fragPos, localNormal, lightDir);
+
+    // Blend near the cascade boundary. A hard switch between differently
+    // sized shadow maps is visible as a snap when the camera moves.
+    if (layer < NUM_CASCADES - 1)
+    {
+        float previousSplit = 0.0;
+        if (layer > 0)
+        {
+            previousSplit = cascadeSplitDepths[layer - 1];
+        }
+
+        float nextSplit = cascadeSplitDepths[layer];
+        float blendStart = mix(previousSplit, nextSplit, 0.85);
+        float blend = smoothstep(blendStart, nextSplit, depthValue);
+
+        if (blend > 0.0)
+        {
+            float nextVisibility = CalcShadowCascade(layer + 1, fragPos, localNormal, lightDir);
+            visibility = mix(visibility, nextVisibility, blend);
+        }
+    }
+
+    return visibility;
 }
 
 void main()

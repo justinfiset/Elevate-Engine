@@ -97,15 +97,41 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners(float nearScal
 
 	const glm::mat4 inverseViewProj = glm::inverse(GenViewProjectionMatrix());
 
+	const float nearDepth = m_projection ? m_projection->GetNear() : 0.1f;
+	const float farDepth = m_projection ? m_projection->GetFar() : 1000.0f;
+	const float nearViewDepth = nearDepth + (farDepth - nearDepth) * nearScale;
+	const float farViewDepth = nearDepth + (farDepth - nearDepth) * farScale;
+
+	// The shadow cascade splits are linear view depths. Interpolating NDC
+	// corners directly does not match those splits for a perspective camera,
+	// so convert the target view depths back to their NDC Z first.
+	auto ndcZForViewDepth = [&](float viewDepth)
+	{
+		if (!m_projection)
+		{
+			return 0.0f;
+		}
+
+		const glm::mat4& projection = m_projection->GetProjectionMatrix();
+		const float z = -viewDepth;
+		const float clipZ = projection[2][2] * z + projection[3][2];
+		const float clipW = projection[2][3] * z + projection[3][3];
+
+		return glm::abs(clipW) > 0.000001f ? clipZ / clipW : 0.0f;
+	};
+
+	const float nearNdcZ = ndcZForViewDepth(nearViewDepth);
+	const float farNdcZ = ndcZForViewDepth(farViewDepth);
+
 	std::array<glm::vec3, 8> ndcCorners;
-	ndcCorners[0] = { -1.f, -1.f, -1.f };
-	ndcCorners[1] = { 1.f, -1.f, -1.f };
-	ndcCorners[2] = { 1.f,  1.f, -1.f };
-	ndcCorners[3] = { -1.f,  1.f, -1.f };
-	ndcCorners[4] = { -1.f, -1.f,  1.f };
-	ndcCorners[5] = { 1.f, -1.f,  1.f };
-	ndcCorners[6] = { 1.f,  1.f,  1.f };
-	ndcCorners[7] = { -1.f,  1.f,  1.f };
+	ndcCorners[0] = { -1.f, -1.f, nearNdcZ };
+	ndcCorners[1] = { 1.f, -1.f, nearNdcZ };
+	ndcCorners[2] = { 1.f,  1.f, nearNdcZ };
+	ndcCorners[3] = { -1.f,  1.f, nearNdcZ };
+	ndcCorners[4] = { -1.f, -1.f, farNdcZ };
+	ndcCorners[5] = { 1.f, -1.f, farNdcZ };
+	ndcCorners[6] = { 1.f,  1.f, farNdcZ };
+	ndcCorners[7] = { -1.f,  1.f, farNdcZ };
 
 	for (std::size_t i = 0; i < ndcCorners.size(); ++i)
 	{
@@ -113,17 +139,6 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners(float nearScal
 		worldCorner /= worldCorner.w;
 
 		corners[i] = glm::vec3(worldCorner);
-	}
-
-	for (std::size_t i = 0; i < 4; ++i)
-	{
-		const glm::vec3 nearCorner = corners[i];
-		const glm::vec3 farCorner = corners[i + 4];
-
-		const glm::vec3 direction = farCorner - nearCorner;
-
-		corners[i] = nearCorner + direction * nearScale;
-		corners[i + 4] = nearCorner + direction * farScale;
 	}
 
 	return corners;
