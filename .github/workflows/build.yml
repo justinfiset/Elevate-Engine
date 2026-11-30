@@ -490,7 +490,7 @@ jobs:
                   - [Editor demo](${editor_url})
                   - [Runtime demo](${runtime_url})
 
-                  This comment is updated automatically on each validated push.
+                  This comment is updated automatically on each validated push and removed when the PR closes.
                   EOF
 
                   gh api "repos/${REPOSITORY}/issues/${PR_NUMBER}/comments" --paginate > preview-comments.json

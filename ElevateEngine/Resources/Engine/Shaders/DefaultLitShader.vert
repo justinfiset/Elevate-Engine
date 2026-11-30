@@ -10,12 +10,18 @@ uniform mat4 viewProj;
 out vec2 textCord;
 out vec3 fragPos;
 out mat3 TBN;
+out vec3 gridPos;
+out vec3 gridNormal;
 
 void main()
 {
     vec4 worldPosition = model * vec4(a_Position, 1.0);
     fragPos = vec3(worldPosition);
-    
+
+    vec3 objectScale = vec3(length(model[0].xyz), length(model[1].xyz), length(model[2].xyz));
+    gridPos = a_Position * objectScale;
+    gridNormal = a_Normal;
+
     mat3 normalMatrix = mat3(transpose(inverse(model)));
     textCord = a_TexCord;
 

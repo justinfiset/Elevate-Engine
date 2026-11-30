@@ -183,7 +183,7 @@ namespace Elevate
 		T& comp = registry.Add<T>(registryId, m_entityId, std::forward<Args>(args)...);
 		comp.gameObject = this;
 
-		ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().GetTrait<ComponentTypeTrait>();
+		ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().template GetTrait<ComponentTypeTrait>();
 		if (trait && std::find(m_componentTraits.begin(), m_componentTraits.end(), trait) == m_componentTraits.end())
 		{
 			m_componentTraits.push_back(trait);
@@ -240,7 +240,7 @@ namespace Elevate
 		component->Destroy();
 		registry.Remove<T>(registryId, m_entityId);
 
-		if (ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().GetTrait<ComponentTypeTrait>())
+		if (ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().template GetTrait<ComponentTypeTrait>())
 		{
 			m_componentTraits.erase(
 				std::remove(m_componentTraits.begin(), m_componentTraits.end(), trait),

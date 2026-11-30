@@ -5,6 +5,8 @@ layout(location = 2) out vec4 o_Material; // r : Roughness, g : Metallic, b : AO
 in vec2 textCord;
 in vec3 fragPos;
 in mat3 TBN;
+in vec3 gridPos;
+in vec3 gridNormal;
 
 vec3 defaultColor       = vec3(1.0, 1.0, 1.0);
 float defaultRoughness  = 0.5;
@@ -54,25 +56,22 @@ vec3 GetNormal()
     }
 }
 
-// Procedural stand-in for Unreal's default checker/grid debug texture.
-// Uses world space so grid size stays constant across scaled objects, and
-// picks a projection from the geometric normal to avoid stretching on walls.
-vec3 GetDebugGridColor(vec3 worldPos, vec3 worldNormal)
+vec3 GetDebugGridColor(vec3 localPos, vec3 localNormal)
 {
-    vec3 absNormal = abs(normalize(worldNormal));
+    vec3 absNormal = abs(normalize(localNormal));
     vec2 uv;
 
     if (absNormal.y >= absNormal.x && absNormal.y >= absNormal.z)
     {
-        uv = worldPos.xz;
+        uv = localPos.xz;
     }
     else if (absNormal.x >= absNormal.z)
     {
-        uv = worldPos.zy;
+        uv = localPos.zy;
     }
     else
     {
-        uv = worldPos.xy;
+        uv = localPos.xy;
     }
 
     vec2 pixelWidth = max(fwidth(uv), vec2(0.0001));
@@ -98,7 +97,7 @@ void main()
     vec3 albedo = GetTextureColor(diffuseTex, textCord, defaultColor, has_diffuseTex);
     if (has_diffuseTex != 1)
     {
-        albedo = GetDebugGridColor(fragPos, TBN[2]);
+        albedo = GetDebugGridColor(gridPos, gridNormal);
     }
     // o_Normal
     vec3 unitNormal = GetNormal();

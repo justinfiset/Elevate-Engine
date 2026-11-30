@@ -54,7 +54,7 @@ glm::vec2 Elevate::GlfwInput::GetMousePositionImpl()
 
 void Elevate::GlfwInput::SetCursorModeImpl(Elevate::CursorMode mode)
 {
-	m_cursorMode = mode;
+	SetCursorModeState(mode);
 
 	auto window = static_cast<GLFWwindow*>(Application::Get().GetWindow().GetNativeWindow());
 

@@ -184,5 +184,5 @@ public:
 
 Elevate::Application* Elevate::CreateApplication()
 {
-	return new SandboxApp();
+	return std::make_unique<SandboxApp>().release();
 }

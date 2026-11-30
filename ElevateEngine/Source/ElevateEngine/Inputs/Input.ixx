@@ -84,9 +84,10 @@ export namespace Elevate
 		}
 
 	protected:
-		CursorMode m_cursorMode = CursorMode::Normal;
+		void SetCursorModeState(CursorMode mode) { m_cursorMode = mode; }
 
 	private:
+		CursorMode m_cursorMode = CursorMode::Normal;
 		Internal::InputBuffer inputBuffer;
 		static std::unique_ptr<Input> s_Instance;
 	};
