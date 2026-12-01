@@ -36,6 +36,7 @@ import Elevate.Input;
 // Editor
 import Elevate.Editor.Camera;
 import Elevate.Editor.Commands.GameobjectCommand;
+import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.ScenePreviewRenderer;
 import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
@@ -365,6 +366,8 @@ namespace Elevate::Editor
 
 	void EditorLayer::OnRender()
 	{
+		EditorRenderer::BeginFrame();
+
 		// Rendering the editor grid
 		glm::vec3 camPos = m_CameraObject->GetPosition();
 		// todo use materials instead

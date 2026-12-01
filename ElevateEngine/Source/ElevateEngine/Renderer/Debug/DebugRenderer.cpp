@@ -32,6 +32,10 @@ void Elevate::DebugRenderer::Render()
 	{
 		Get().InternalRender();
 	}
+	else
+	{
+		Get().ClearDebugLines();
+	}
 }
 
 void Elevate::DebugRenderer::AddDebugCone(const glm::vec3& origin, const glm::vec3& direction, float radius, float range, uint16_t segmentCount, const glm::vec4& color)
@@ -241,9 +245,16 @@ void Elevate::DebugRenderer::InternalInit()
 
 void Elevate::DebugRenderer::InternalRender()
 {
+	if (m_debugLineArray.empty())
+	{
+		return;
+	}
+
 	// Debug geometry is an editor overlay. Render it through scene meshes so
 	// collider outlines remain visible when the collider is inside or behind
 	// an opaque object.
+	UploadDebugLines();
+
 	RenderState state;
 	state.BlendMode = BlendModeType::None;
 	state.CullMode = CullFace::None;
@@ -292,7 +303,6 @@ void Elevate::DebugRenderer::ClearDebugLines()
 void Elevate::DebugRenderer::AddDebugLine(DebugLineData line)
 {
 	AppendDebugLine(line);
-	UploadDebugLines();
 }
 
 void Elevate::DebugRenderer::AppendDebugLine(const DebugLineData& line)

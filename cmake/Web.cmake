@@ -1,9 +1,13 @@
 function(ee_web_link_settings target projectDir isEditorCapable)
+  target_compile_options(${target} PRIVATE
+    "--use-port=contrib.glfw3"
+  )
+
   target_link_options(${target} PRIVATE
     "SHELL:-pthread -matomics -mbulk-memory"
     "SHELL:-s STACK_SIZE=5MB"
     "SHELL:-s PTHREAD_POOL_SIZE=8"
-    "SHELL:-s USE_GLFW=3"
+    "SHELL:--use-port=contrib.glfw3"
     "SHELL:-s FULL_ES3=1"
     "SHELL:-s ASSERTIONS=0"
     "SHELL:-s EMULATE_FUNCTION_POINTER_CASTS=1"

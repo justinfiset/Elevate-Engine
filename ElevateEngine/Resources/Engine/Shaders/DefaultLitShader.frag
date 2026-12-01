@@ -105,9 +105,9 @@ void SampleDebugGrid(vec3 localPos, vec3 localNormal,
     float majorLine = 1.0 - min(min(majorCell.x, majorCell.y), 1.0);
 
     float checker = mod(floor(uv.x) + floor(uv.y), 2.0);
-    vec3 color = mix(vec3(0.16, 0.17, 0.19), vec3(0.25, 0.26, 0.29), checker);
-    color = mix(color, vec3(0.45, 0.47, 0.50), minorLine * 0.65);
-    color = mix(color, vec3(0.88, 0.90, 0.95), majorLine * 0.80);
+    vec3 color = mix(vec3(0.20, 0.21, 0.24), vec3(0.30, 0.31, 0.35), checker);
+    color = mix(color, vec3(0.52, 0.54, 0.58), minorLine * 0.60);
+    color = mix(color, vec3(0.92, 0.94, 1.00), majorLine * 0.72);
 
     vec2 minorEdgeWidth = min(pixelWidth * 5.0, vec2(0.07));
     vec2 majorEdgeWidth = min(majorWidth * 5.0, vec2(0.05));
