@@ -416,6 +416,6 @@ namespace Elevate
 			return; // Nothing to draw
 		}
 
-		Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), m_material, gameObject->GetModelMatrix());
+		Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), m_material, gameObject->GenGlobalMatrix());
 	}
 }
