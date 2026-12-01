@@ -21,7 +21,10 @@ export namespace Elevate
 
 	public:
 		PlaneCollider() = default;
-		explicit PlaneCollider(const glm::vec3& size) : m_Shape(size * 0.5f) {}
+		// Plane dimensions span X/Z. PlaneShape stores half extents, matching
+		// BoxShape and the dimensions expected by Jolt's box-backed plane.
+		explicit PlaneCollider(const glm::vec3& size)
+			: m_Shape(glm::vec2(size.x, size.z) * 0.5f) {}
 
 		const PlaneShape& GetShape() const
 		{

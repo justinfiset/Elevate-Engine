@@ -223,7 +223,7 @@ namespace Sandbox
 
 			value.x = glm::clamp(value.x, -50.0f, 50.0f);
 			value.z = glm::clamp(value.z, -50.0f, 50.0f);
-			value.y = glm::clamp(value.y, m_minY, 50.0f);
+			value.y = glm::clamp(value.y, -50.0f, 50.0f);
 		};
 
 		sanitizePosition(position);
@@ -500,14 +500,21 @@ namespace Sandbox
 			m_isGrounded = false;
 		}
 
-		// Hard floor guarantee for the showcase scene. Even if a query returns
-		// a bad distance, the player can never sink through the ground or send
-		// an enormous transform to Jolt.
-		if (position.y < m_minY)
+		// Falling off the terrain is allowed; only recover once the player has
+		// dropped well below the level. This keeps a bad physics result bounded
+		// without acting like an invisible floor at the spawn height.
+		if (position.y < m_fallResetY)
 		{
-			position.y = m_minY;
+			position = m_spawnPosition;
+			m_horizontalVelocity = glm::vec3(0.0f);
 			m_verticalVelocity = 0.0f;
 			m_isGrounded = true;
+			m_isCrouching = false;
+			m_currentEyeHeight = m_eyeHeight;
+			m_headBobPhase = 0.0f;
+			m_currentHeadBob = 0.0f;
+			m_coyoteTimer = m_coyoteTime;
+			m_jumpBufferTimer = 0.0f;
 		}
 
 		sanitizePosition(position);

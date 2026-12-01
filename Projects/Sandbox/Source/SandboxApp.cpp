@@ -108,7 +108,11 @@ public:
 		plane->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Plane);
 		plane->SetScale({ 30.0f, 1.0f, 30.0f });
 		plane->SetPosition({ 0.0f, 0.1f, 0.0f });
-		addStaticBoxCollider(plane, glm::vec3(30.0f, 0.2f, 30.0f), glm::vec3(0.0f, -0.1f, 0.0f));
+		plane->AddComponent<Elevate::PlaneCollider>(glm::vec3(30.0f, 0.0f, 30.0f));
+		if (auto* rigidbody = plane->GetComponent<Elevate::Rigidbody>())
+		{
+			rigidbody->SetType(Elevate::RigidbodyType::Static);
+		}
 
 		auto player = Elevate::GameObject::Create("Player", m_scene);
 		auto* playerController = &player->AddComponent<Sandbox::FirstPersonController>();

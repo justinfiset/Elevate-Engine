@@ -86,6 +86,10 @@ namespace Sandbox
 		float m_minY = 1.8f;
 		PROPERTY(m_minY);
 
+		// Let the player fall below the level, then recover at the authored spawn.
+		float m_fallResetY = -20.0f;
+		PROPERTY(m_fallResetY);
+
 		float m_groundSnapDistance = 0.12f;
 		PROPERTY(m_groundSnapDistance);
 
