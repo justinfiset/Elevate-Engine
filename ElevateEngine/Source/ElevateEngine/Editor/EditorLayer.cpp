@@ -525,6 +525,7 @@ namespace Elevate::Editor
 			}
 			else
 			{
+				ScenePanel::RequestFocus();
 				Application::SetGameState(GameContextState::Runtime);
 			}
 		}

@@ -15,9 +15,11 @@ namespace Elevate::Editor
 	export class ScenePanel : public Widget
 	{
 	public:
+		static void RequestFocus();
 		void OnImGuiRender() override;
 
 	private:
+		static bool s_focusRequested;
 		std::string GetAspectRatioText(glm::ivec2 ar);
 
 	private:

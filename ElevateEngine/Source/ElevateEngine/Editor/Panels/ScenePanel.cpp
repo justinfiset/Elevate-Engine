@@ -29,8 +29,21 @@ import Elevate.Renderer.Framebuffers;
 import Elevate.Editor.Camera;
 import Elevate.Editor.Selection;
 
+bool Elevate::Editor::ScenePanel::s_focusRequested = false;
+
+void Elevate::Editor::ScenePanel::RequestFocus()
+{
+	s_focusRequested = true;
+}
+
 void Elevate::Editor::ScenePanel::OnImGuiRender()
 {
+	if (s_focusRequested)
+	{
+		ImGui::SetNextWindowFocus();
+		s_focusRequested = false;
+	}
+
 	ImGui::Begin("Scene View", nullptr, ImGuiWindowFlags_MenuBar);
 
 	if (ImGui::BeginMenuBar())
