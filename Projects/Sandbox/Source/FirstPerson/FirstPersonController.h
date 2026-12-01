@@ -100,6 +100,8 @@ namespace Sandbox
 		glm::vec3 m_horizontalVelocity = glm::vec3(0.0f);
 		float m_verticalVelocity = 0.0f;
 		float m_currentEyeHeight = 1.7f;
+		float m_headBobPhase = 0.0f;
+		float m_currentHeadBob = 0.0f;
 		float m_coyoteTimer = 0.0f;
 		float m_jumpBufferTimer = 0.0f;
 

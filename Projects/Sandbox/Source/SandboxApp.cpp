@@ -113,7 +113,8 @@ public:
 		auto player = Elevate::GameObject::Create("Player", m_scene);
 		auto* playerController = &player->AddComponent<Sandbox::FirstPersonController>();
 
-		player->AddComponent<Elevate::Model>(
+		auto playerVisual = Elevate::GameObject::Create("Player Visual", m_scene, player);
+		playerVisual->AddComponent<Elevate::Model>(
 			playerController->GetCapsuleRadius(),
 			playerController->GetCapsuleHalfHeight(),
 			playerController->GetCapsuleCenterY()

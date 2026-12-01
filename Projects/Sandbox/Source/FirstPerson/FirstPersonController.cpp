@@ -6,6 +6,7 @@
 // Core
 import Elevate.Core.Transform;
 import Elevate.Core.Scene;
+import Elevate.Renderer.Models.Model;
 // Foundations
 import Elevate.Foundations.Time;
 // Input
@@ -24,6 +25,8 @@ namespace Sandbox
 		m_wasGamepadJumpDown = false;
 		m_wasJumpHeld = false;
 		m_currentEyeHeight = m_eyeHeight;
+		m_headBobPhase = 0.0f;
+		m_currentHeadBob = 0.0f;
 		m_coyoteTimer = m_coyoteTime;
 		m_jumpBufferTimer = 0.0f;
 	}
@@ -63,6 +66,8 @@ namespace Sandbox
 			m_wasGamepadJumpDown = false;
 			m_wasJumpHeld = false;
 			m_currentEyeHeight = m_eyeHeight;
+			m_headBobPhase = 0.0f;
+			m_currentHeadBob = 0.0f;
 			m_coyoteTimer = m_coyoteTime;
 			m_jumpBufferTimer = 0.0f;
 		}
@@ -90,12 +95,21 @@ namespace Sandbox
 		// The camera lives on a child object so its pitch/yaw never rotate the
 		// capsule body. Movement direction still follows the camera.
 		Elevate::Transform* viewTransform = &bodyTransform;
+		Elevate::Transform* visualTransform = nullptr;
 		for (const auto& child : gameObject->GetChilds())
 		{
-			if (child && child->GetComponent<FirstPersonCamera>())
+			if (!child)
+			{
+				continue;
+			}
+
+			if (child->GetComponent<FirstPersonCamera>())
 			{
 				viewTransform = &child->GetTransform();
-				break;
+			}
+			else if (child->GetComponent<Elevate::Model>())
+			{
+				visualTransform = &child->GetTransform();
 			}
 		}
 
@@ -219,15 +233,6 @@ namespace Sandbox
 			1.0f - glm::exp(-deltaTime / glm::max(m_crouchSmoothing, 0.001f));
 
 		m_currentEyeHeight = glm::mix(m_currentEyeHeight, targetEyeHeight, heightBlend);
-
-		// The body root follows the capsule. Crouching only lowers the camera
-		// child so the collider keeps its dimensions and stays on the ground.
-		if (viewTransform != &bodyTransform)
-		{
-			glm::vec3 cameraLocalPosition = viewTransform->GetPosition();
-			cameraLocalPosition.y = m_currentEyeHeight - m_eyeHeight;
-			viewTransform->SetPosition(cameraLocalPosition);
-		}
 
 		// Forgive jumps just after leaving an edge and just before landing.
 		// Requiring m_isGrounded on the exact press frame is what makes a game
@@ -508,6 +513,52 @@ namespace Sandbox
 		sanitizePosition(position);
 
 		bodyTransform.SetPosition(position);
+
+		// Apply the same local offset to the camera and visible capsule. This
+		// keeps them aligned during bob and crouching while the root collider
+		// remains fixed for stable movement and jump resolution.
+		if (viewTransform != &bodyTransform)
+		{
+			const float horizontalSpeed = glm::length(glm::vec2(
+				m_horizontalVelocity.x,
+				m_horizontalVelocity.z
+			));
+			const float movementAmount = glm::clamp(horizontalSpeed / glm::max(speed, 0.001f), 0.0f, 1.0f);
+			const bool bobbing = m_isGrounded && movementAmount > 0.02f;
+			const float cyclesPerSecond = m_isCrouching
+				? 1.15f
+				: (sprinting ? 2.25f : 1.75f);
+			if (bobbing)
+			{
+				m_headBobPhase += deltaTime * cyclesPerSecond * 6.28318530718f;
+				if (m_headBobPhase > 6.28318530718f)
+				{
+					m_headBobPhase = std::fmod(m_headBobPhase, 6.28318530718f);
+				}
+			}
+
+			const float bobAmplitude = m_isCrouching
+				? 0.012f
+				: (sprinting ? 0.035f : 0.024f);
+			const float targetHeadBob = bobbing
+				? glm::cos(m_headBobPhase * 2.0f) * bobAmplitude * movementAmount
+				: 0.0f;
+			const float bobBlend = 1.0f - glm::exp(-deltaTime / (bobbing ? 0.075f : 0.12f));
+			m_currentHeadBob = glm::mix(m_currentHeadBob, targetHeadBob, bobBlend);
+
+			const float viewOffset = (m_currentEyeHeight - m_eyeHeight) + m_currentHeadBob;
+			glm::vec3 cameraLocalPosition = viewTransform->GetPosition();
+			cameraLocalPosition.y = viewOffset;
+			viewTransform->SetPosition(cameraLocalPosition);
+
+			if (visualTransform)
+			{
+				glm::vec3 visualLocalPosition = visualTransform->GetPosition();
+				visualLocalPosition.y = viewOffset;
+				visualTransform->SetPosition(visualLocalPosition);
+			}
+		}
+
 		m_wasGamepadJumpDown = gamepadJumpDown;
 		m_wasJumpHeld = jumpHeld;
 	}
