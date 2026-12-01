@@ -6,7 +6,7 @@
 
 ```bash
 cmake --preset web
-cmake --build Build/web --config Release
+cmake --build Build/web --config Release --parallel 2
 ```
 
 The preset uses the Emscripten toolchain directly. Do not wrap the configure step with `emcmake`, because it can override the generated build system.
