@@ -21,6 +21,7 @@ module Elevate.Core.Layers.ImGuiLayer;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Core.Application;
 import Elevate.Renderer.Shaders;
+import Elevate.Input;
 
 namespace
 {
@@ -151,7 +152,9 @@ void Elevate::ImGuiLayer::OnAttach()
 	ImGuiIO& io = ImGui::GetIO();
 	(void)io;
 	io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard; // Enable Keyboard Controls
-	io.ConfigFlags |= ImGuiConfigFlags_NavEnableGamepad;  // Enable Gamepad Controls
+	// Gamepad input is reserved for the active scene so gameplay buttons do not
+	// also drive editor navigation.
+	io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
 	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;	  // Enable Docking
 	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;	  // Enable Multi-Viewport / Platform Windows
 
@@ -210,11 +213,15 @@ void Elevate::ImGuiLayer::OnImGuiRenderBegin()
 	ImGui_ImplGlfw_NewFrame();
 
 	ImGui::NewFrame();
+	Input::SetTextInputActive(ImGui::GetIO().WantTextInput);
 	ImGuizmo::BeginFrame();
 }
 
 void Elevate::ImGuiLayer::OnImGuiRenderEnd()
 {
+	const bool mouseOverInteractiveUi = ImGui::IsAnyItemHovered() || ImGui::IsAnyItemActive();
+	Input::SetMouseCapturedByUI(ImGui::GetIO().WantCaptureMouse && mouseOverInteractiveUi);
+
 #ifndef EE_DIST
 	if (ImGui::IsKeyPressed(FPSOverlayToggleKey, false) ||
 		ImGui::IsKeyPressed(FPSOverlayAlternateToggleKey, false))

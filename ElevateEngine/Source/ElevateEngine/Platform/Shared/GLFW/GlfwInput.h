@@ -13,6 +13,7 @@ namespace Elevate {
 		//Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() override;
 		virtual void SetCursorModeImpl(CursorMode mode) override;
+		virtual GamepadSnapshot GetGamepadImpl(int joystickIndex) override;
 	};
 }
 

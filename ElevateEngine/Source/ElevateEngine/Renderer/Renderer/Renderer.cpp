@@ -121,9 +121,7 @@ namespace Elevate
 		InitShadowRenderer();
 		InitLightingRenderer(width, height);
 		InitSSAORenderer(width, height);
-#ifndef EE_PLATFORM_WEB
 		InitBloomRenderer(width, height);
-#endif
 
 		CoreLogger::Info("Initialized the renderer.");
 	}

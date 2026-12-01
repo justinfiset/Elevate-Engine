@@ -94,6 +94,8 @@ namespace Sandbox
 
 		bool m_isGrounded = true;
 		bool m_isCrouching = false;
+		bool m_wasGamepadJumpDown = false;
+		bool m_wasJumpHeld = false;
 
 		glm::vec3 m_horizontalVelocity = glm::vec3(0.0f);
 		float m_verticalVelocity = 0.0f;

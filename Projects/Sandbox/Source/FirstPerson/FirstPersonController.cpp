@@ -4,7 +4,6 @@
 #include <cmath>
 
 // Core
-import Elevate.Core.Application;
 import Elevate.Core.Transform;
 import Elevate.Core.Scene;
 // Foundations
@@ -22,6 +21,8 @@ namespace Sandbox
 		m_verticalVelocity = 0.0f;
 		m_isGrounded = true;
 		m_isCrouching = false;
+		m_wasGamepadJumpDown = false;
+		m_wasJumpHeld = false;
 		m_currentEyeHeight = m_eyeHeight;
 		m_coyoteTimer = m_coyoteTime;
 		m_jumpBufferTimer = 0.0f;
@@ -59,6 +60,8 @@ namespace Sandbox
 			m_verticalVelocity = 0.0f;
 			m_isGrounded = true;
 			m_isCrouching = false;
+			m_wasGamepadJumpDown = false;
+			m_wasJumpHeld = false;
 			m_currentEyeHeight = m_eyeHeight;
 			m_coyoteTimer = m_coyoteTime;
 			m_jumpBufferTimer = 0.0f;
@@ -72,15 +75,7 @@ namespace Sandbox
 			return;
 		}
 
-		if (Elevate::Application::GetGameState() != Elevate::GameContextState::Runtime)
-		{
-			return;
-		}
-
-		if (Elevate::Input::GetCursorMode() != Elevate::CursorMode::Locked)
-		{
-			return;
-		}
+		const bool keyboardInputEnabled = !Elevate::Input::IsTextInputActive();
 
 		// The engine clamps to 0.25s; keep the character controller even
 		// tighter so a hitch cannot turn into a huge fall impulse.
@@ -104,13 +99,30 @@ namespace Sandbox
 			}
 		}
 
+		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 		float forwardAxis = 0.0f;
-		if (Elevate::Input::IsKeyPressed(Elevate::KeyCode::W)) forwardAxis += 1.0f;
-		if (Elevate::Input::IsKeyPressed(Elevate::KeyCode::S)) forwardAxis -= 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::W)) forwardAxis += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::S)) forwardAxis -= 1.0f;
+		if (gamepad.connected)
+		{
+			const float stickY = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::LeftY)];
+			if (std::abs(stickY) > 0.15f)
+			{
+				forwardAxis -= stickY;
+			}
+		}
 
 		float rightAxis = 0.0f;
-		if (Elevate::Input::IsKeyPressed(Elevate::KeyCode::D)) rightAxis += 1.0f;
-		if (Elevate::Input::IsKeyPressed(Elevate::KeyCode::A)) rightAxis -= 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::D)) rightAxis += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::A)) rightAxis -= 1.0f;
+		if (gamepad.connected)
+		{
+			const float stickX = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::LeftX)];
+			if (std::abs(stickX) > 0.15f)
+			{
+				rightAxis += stickX;
+			}
+		}
 
 		glm::vec3 moveDirection(0.0f);
 		if (forwardAxis != 0.0f || rightAxis != 0.0f)
@@ -135,14 +147,17 @@ namespace Sandbox
 		}
 
 		m_isCrouching =
-			Elevate::Input::IsKeyPressed(Elevate::KeyCode::C)
-			|| Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftControl)
-			|| Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightControl);
+			(keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::C))
+			|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftControl))
+			|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightControl))
+			|| (gamepad.connected && gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::B)]);
 
 		const bool sprinting =
 			!m_isCrouching
-			&& (Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftShift)
-				|| Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightShift));
+			&& ((keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftShift))
+				|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightShift))
+				|| (gamepad.connected
+					&& gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::LeftThumb)]));
 
 		float speed = m_moveSpeed;
 		if (m_isCrouching)
@@ -221,7 +236,17 @@ namespace Sandbox
 			? m_coyoteTime
 			: glm::max(0.0f, m_coyoteTimer - deltaTime);
 
-		if (!m_isCrouching && Elevate::Input::IsKeyDown(Elevate::KeyCode::Space))
+		const bool gamepadJumpDown = gamepad.connected
+			&& gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::A)];
+		const bool gamepadJumpPressed = gamepadJumpDown && !m_wasGamepadJumpDown;
+		const bool keyboardJumpHeld = keyboardInputEnabled
+			&& (Elevate::Input::IsKeyDown(Elevate::KeyCode::Space)
+				|| Elevate::Input::IsKeyPressed(Elevate::KeyCode::Space));
+		const bool jumpHeld = keyboardJumpHeld || gamepadJumpDown;
+		const bool jumpDown = (keyboardInputEnabled && Elevate::Input::IsKeyDown(Elevate::KeyCode::Space))
+			|| gamepadJumpPressed;
+		const bool jumpReleased = m_wasJumpHeld && !jumpHeld;
+		if (!m_isCrouching && jumpDown)
 		{
 			m_jumpBufferTimer = m_jumpBufferTime;
 		}
@@ -240,7 +265,7 @@ namespace Sandbox
 
 		// Variable jump height: a short tap cuts the ascent, a held Space keeps
 		// the full arc.
-		if (Elevate::Input::IsKeyUp(Elevate::KeyCode::Space) && m_verticalVelocity > 0.0f)
+		if (jumpReleased && m_verticalVelocity > 0.0f)
 		{
 			m_verticalVelocity *= m_jumpCutMultiplier;
 		}
@@ -483,5 +508,7 @@ namespace Sandbox
 		sanitizePosition(position);
 
 		bodyTransform.SetPosition(position);
+		m_wasGamepadJumpDown = gamepadJumpDown;
+		m_wasJumpHeld = jumpHeld;
 	}
 }

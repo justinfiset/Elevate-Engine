@@ -81,9 +81,23 @@ namespace Elevate
 
 	void Scene::UpdateScene()
 	{
-		if (m_type == SceneType::RuntimeScene && GetGameState() != Runtime)
+		const GameContextState gameState = GetGameState();
+		switch (m_type)
 		{
-			return;
+		case SceneType::EditorScene:
+			if (gameState != GameContextState::EditorMode)
+			{
+				return;
+			}
+			break;
+		case SceneType::RuntimeScene:
+			if (gameState != GameContextState::Runtime)
+			{
+				return;
+			}
+			break;
+		case SceneType::DebugScene:
+			break;
 		}
 
 		for (const auto& obj : m_rootObjects)

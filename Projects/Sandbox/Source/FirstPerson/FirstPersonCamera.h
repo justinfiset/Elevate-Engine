@@ -31,6 +31,10 @@ namespace Sandbox
 		float m_sensitivity = 0.2f;
 		PROPERTY(m_sensitivity);
 
+		// Degrees per second at full right-stick deflection.
+		float m_gamepadLookSensitivity = 240.0f;
+		PROPERTY(m_gamepadLookSensitivity);
+
 		END_COMPONENT();
 	};
 }

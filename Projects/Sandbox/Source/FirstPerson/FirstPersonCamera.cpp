@@ -1,3 +1,5 @@
+#include <cmath>
+#include <cstddef>
 #include <glm/glm.hpp>
 #include <glm/ext/quaternion_trigonometric.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -13,6 +15,7 @@ import Elevate.Core.Events.KeyEvent;
 import Elevate.Core.Events.MouseEvent;
 import Elevate.Core.Transform;
 import Elevate.Core.Scene;
+import Elevate.Foundations.Time;
 // Input
 import Elevate.Input;
 
@@ -36,6 +39,21 @@ namespace Sandbox
 
 	void FirstPersonCamera::Update()
 	{
+		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
+		if (gamepad.connected)
+		{
+			float lookX = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::RightX)];
+			float lookY = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::RightY)];
+			constexpr float deadZone = 0.15f;
+			if (std::abs(lookX) < deadZone) lookX = 0.0f;
+			if (std::abs(lookY) < deadZone) lookY = 0.0f;
+
+			const float lookScale = m_gamepadLookSensitivity * Elevate::Time::GetDeltaTime();
+			m_yaw -= lookX * lookScale;
+			m_pitch -= lookY * lookScale;
+			m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
+		}
+
 		Elevate::Transform& transform = gameObject->GetTransform();
 
 		glm::quat yawRotation =
@@ -87,6 +105,7 @@ namespace Sandbox
 		{
 			if (mouseButtonEvent->GetMouseButton() == Elevate::MouseButton::Left
 				&& Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime
+				&& !Elevate::Input::IsMouseCapturedByUI()
 				&& !m_mouseLookEnabled)
 			{
 				m_mouseLookEnabled = true;

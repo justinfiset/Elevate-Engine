@@ -3,6 +3,7 @@ module;
 #include <glm/glm.hpp>
 #include <ctype.h>
 #include <cstdint>
+#include <array>
 #include <memory>
 
 export module Elevate.Input;
@@ -26,6 +27,13 @@ export namespace Elevate
 		Locked
 	};
 
+	struct GamepadSnapshot
+	{
+		bool connected = false;
+		std::array<bool, static_cast<std::size_t>(GamepadButton::Last) + 1> buttons{};
+		std::array<float, static_cast<std::size_t>(GamepadAxis::Last) + 1> axes{};
+	};
+
 	class Input
 	{
 	public:
@@ -46,6 +54,12 @@ export namespace Elevate
 		inline static bool IsMouseButtonPressed(MouseButton button) { return s_Instance->inputBuffer.IsMouseButtonPressed(button); }
 		inline static bool IsMouseButtonUp(MouseButton button) { return s_Instance->inputBuffer.IsMouseButtonUp(button); }
 
+		// Standard-mapped gamepad snapshot. Joystick index 0 is the first pad.
+		inline static GamepadSnapshot GetGamepad(int joystickIndex = 0)
+		{
+			return s_Instance->GetGamepadImpl(joystickIndex);
+		}
+
 		inline static glm::vec2 GetMousePosition() { return s_Instance->GetMousePositionImpl(); }
 		inline static float GetMouseX() { return GetMousePosition().x; }
 		inline static float GetMouseY() { return GetMousePosition().y; }
@@ -55,9 +69,15 @@ export namespace Elevate
 		inline static void SetCursorMode(CursorMode mode) { s_Instance->SetCursorModeImpl(mode); }
 		inline static CursorMode GetCursorMode() { return s_Instance->m_cursorMode; }
 
+		inline static void SetMouseCapturedByUI(bool captured) { s_Instance->m_mouseCapturedByUI = captured; }
+		inline static bool IsMouseCapturedByUI() { return s_Instance->m_mouseCapturedByUI; }
+		inline static void SetTextInputActive(bool active) { s_Instance->m_textInputActive = active; }
+		inline static bool IsTextInputActive() { return s_Instance->m_textInputActive; }
+
 		// Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() = 0;
 		virtual void SetCursorModeImpl(CursorMode mode) = 0;
+		virtual GamepadSnapshot GetGamepadImpl(int joystickIndex) = 0;
 
 		// Has to be called before polling events to reset all the intermediates states of the keys (down or up)
 		inline static void ManageMidStates() { s_Instance->inputBuffer.ManageMidSates(); }
@@ -88,6 +108,8 @@ export namespace Elevate
 
 	private:
 		CursorMode m_cursorMode = CursorMode::Normal;
+		bool m_mouseCapturedByUI = false;
+		bool m_textInputActive = false;
 		Internal::InputBuffer inputBuffer;
 		static std::unique_ptr<Input> s_Instance;
 	};
