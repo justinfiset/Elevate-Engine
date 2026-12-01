@@ -100,7 +100,7 @@ public:
 		Elevate::DirectionalLight& dirLight = m_dirLightObj->AddComponent<Elevate::DirectionalLight>(
 			glm::vec3(1.0f, 1.0f, 1.0f)
 		);
-		dirLight.SetIntensity(0.5f);
+		dirLight.SetIntensity(1.0f);
 		m_dirLightObj->SetPosition({ 7.0f, 4.0f, 6.0f });
 		m_dirLightObj->SetRotation({ 0.0f, 45.0f, 45.0f });
 

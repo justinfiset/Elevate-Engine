@@ -2,6 +2,8 @@ precision highp float;
 precision highp int;
 precision highp sampler2DShadow;
 
+#define EE_PI 3.14159265359
+
 in vec2 v_TexCoord;
 out vec4 FragColor;
 
@@ -64,64 +66,55 @@ vec3 ReconstructWorldPos(vec2 uv, float depth) {
     return worldSpacePos.xyz;
 }
 
-vec3 CalcDirLight(DirLight light, vec3 albedo, float roughness, vec3 normal, vec3 viewDir, float ao, float shadowFactor)
+float DistributionGGX(float NdotH, float roughness)
 {
-    vec3 lightDir = normalize(-light.direction);
-    float diff = max(dot(normal, lightDir), 0.0);
-    
-    float shininess = max((2.0 / (roughness * roughness + 0.0001)) - 2.0, 1.0);
-    vec3 halfDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfDir), 0.0), shininess);
-
-    vec3 ambient  = light.color * albedo * ao;
-    vec3 diffuse  = light.color * diff * albedo;
-    vec3 specular = light.color * spec * (1.0 - roughness);
-
-    return (ambient + (diffuse + specular) * shadowFactor) * light.intensity;
+    float a = roughness * roughness;
+    float a2 = a * a;
+    float denom = NdotH * NdotH * (a2 - 1.0) + 1.0;
+    return a2 / max(EE_PI * denom * denom, 0.0001);
 }
 
-vec3 CalcPointLight(PointLight light, vec3 albedo, float roughness, vec3 normal, vec3 fragPos, vec3 viewDir, float ao)
+float GeometrySchlickGGX(float NdotX, float roughness)
 {
-    vec3 lightVec = light.position - fragPos;
-    float distance = length(lightVec);
-    vec3 lightDir = normalize(lightVec);
-
-    float diff = max(dot(normal, lightDir), 0.0);
-    float shininess = max((2.0 / (roughness * roughness + 0.0001)) - 2.0, 1.0);
-    vec3 halfDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfDir), 0.0), shininess);
-
-    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
-
-    vec3 ambient  = light.color * light.intensity * albedo * ao;
-    vec3 diffuse  = light.color * light.intensity * diff * albedo;
-    vec3 specular = light.color * light.intensity * spec * (1.0 - roughness);
-
-    return (ambient + diffuse + specular) * attenuation;
+    float r = roughness + 1.0;
+    float k = (r * r) / 8.0;
+    return NdotX / max(NdotX * (1.0 - k) + k, 0.0001);
 }
 
-vec3 CalcSpotLight(SpotLight light, vec3 albedo, float roughness, vec3 normal, vec3 fragPos, vec3 viewDir, float ao)
+float GeometrySmith(float NdotV, float NdotL, float roughness)
 {
-    vec3 lightVec = light.position - fragPos;
-    float distance = length(lightVec);
-    vec3 lightDir = normalize(lightVec);
+    return GeometrySchlickGGX(NdotV, roughness) * GeometrySchlickGGX(NdotL, roughness);
+}
 
-    float diff = max(dot(normal, lightDir), 0.0);
-    float shininess = max((2.0 / (roughness * roughness + 0.0001)) - 2.0, 1.0);
+vec3 FresnelSchlick(float cosTheta, vec3 F0)
+{
+    return F0 + (vec3(1.0) - F0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+}
+
+vec3 ComputeAmbient(vec3 albedo, vec3 F0, float metallic, float ao, vec3 ambientColor)
+{
+    vec3 kD = (vec3(1.0) - F0) * (1.0 - metallic);
+    return (kD * albedo + F0 * 0.04) * ao * ambientColor;
+}
+
+vec3 ComputeDirectLight(vec3 radiance, vec3 lightDir, vec3 albedo, float roughness, float metallic, vec3 normal, vec3 viewDir)
+{
     vec3 halfDir = normalize(lightDir + viewDir);
-    float spec = pow(max(dot(normal, halfDir), 0.0), shininess);
+    float NdotL = max(dot(normal, lightDir), 0.0);
+    float NdotV = max(dot(normal, viewDir), 0.0001);
+    float NdotH = max(dot(normal, halfDir), 0.0);
+    float HdotV = max(dot(halfDir, viewDir), 0.0);
 
-    float attenuation = 1.0 / (light.constant + light.linear * distance + light.quadratic * (distance * distance));
+    vec3 F0 = mix(vec3(0.04), albedo, metallic);
+    vec3 F = FresnelSchlick(HdotV, F0);
+    vec3 kD = (vec3(1.0) - F) * (1.0 - metallic);
 
-    float theta = dot(lightDir, normalize(-light.direction));
-    float epsilon = light.innerCutoff - light.outerCutoff;
-    float spotIntensity = clamp((theta - light.outerCutoff) / epsilon, 0.0, 1.0);
+    float D = DistributionGGX(NdotH, roughness);
+    float G = GeometrySmith(NdotV, NdotL, roughness);
+    vec3 specular = (D * G * F) / max(4.0 * NdotV * NdotL, 0.0001);
+    vec3 diffuse = kD * albedo / EE_PI;
 
-    vec3 ambient  = light.color * light.intensity * albedo * ao;
-    vec3 diffuse  = light.color * light.intensity * diff * albedo;
-    vec3 specular = light.color * light.intensity * spec * (1.0 - roughness);
-
-    return (ambient + diffuse + specular) * attenuation * spotIntensity;
+    return (diffuse + specular) * radiance * NdotL;
 }
 
 // Contournement WebGL pour les tableaux de samplers dynamiques via un switch statique
@@ -259,18 +252,40 @@ void main()
     vec3 viewDir = normalize(camPos - fragPos);
 
     vec3 clampedAlbedo = min(rawAlbedo, vec3(1.0));
+    vec3 F0 = mix(vec3(0.04), clampedAlbedo, metallic);
 
     float shadowFactor = CalcShadow(fragPos, normal);
-    vec3 result = CalcDirLight(dirLight, clampedAlbedo, roughness, normal, viewDir, totalAO, shadowFactor);
+
+    vec3 ambientColor = dirLight.color * (0.04 * EE_PI);
+    vec3 result = ComputeAmbient(clampedAlbedo, F0, metallic, totalAO, ambientColor);
+
+    vec3 dirRadiance = dirLight.color * dirLight.intensity * EE_PI * shadowFactor;
+    result += ComputeDirectLight(dirRadiance, normalize(-dirLight.direction), clampedAlbedo, roughness, metallic, normal, viewDir);
 
     for (int i = 0; i < u_NumPointLights && i < NR_POINT_LIGHTS; i++)
     {
-        result += CalcPointLight(pointLights[i], clampedAlbedo, roughness, normal, fragPos, viewDir, totalAO);    
+        vec3 lightVec = pointLights[i].position - fragPos;
+        float distance = length(lightVec);
+        vec3 lightDir = lightVec / max(distance, 0.0001);
+        float attenuation = 1.0 / (pointLights[i].constant + pointLights[i].linear * distance + pointLights[i].quadratic * distance * distance);
+        vec3 radiance = pointLights[i].color * pointLights[i].intensity * EE_PI * attenuation;
+
+        result += ComputeDirectLight(radiance, lightDir, clampedAlbedo, roughness, metallic, normal, viewDir);
     }
 
     for (int i = 0; i < u_NumSpotLights && i < NR_SPOT_LIGHTS; i++)
     {
-        result += CalcSpotLight(spotLights[i], clampedAlbedo, roughness, normal, fragPos, viewDir, totalAO);    
+        vec3 lightVec = spotLights[i].position - fragPos;
+        float distance = length(lightVec);
+        vec3 lightDir = lightVec / max(distance, 0.0001);
+        float attenuation = 1.0 / (spotLights[i].constant + spotLights[i].linear * distance + spotLights[i].quadratic * distance * distance);
+
+        float theta = dot(lightDir, normalize(-spotLights[i].direction));
+        float coneDelta = max(spotLights[i].innerCutoff - spotLights[i].outerCutoff, 0.0001);
+        float spotFactor = clamp((theta - spotLights[i].outerCutoff) / coneDelta, 0.0, 1.0);
+
+        vec3 radiance = spotLights[i].color * spotLights[i].intensity * EE_PI * attenuation * spotFactor;
+        result += ComputeDirectLight(radiance, lightDir, clampedAlbedo, roughness, metallic, normal, viewDir);
     }
 
     if (max(rawAlbedo.r, max(rawAlbedo.g, rawAlbedo.b)) > 1.0)

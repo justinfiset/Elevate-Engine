@@ -116,7 +116,7 @@ void SampleDebugGrid(vec3 localPos, vec3 localNormal,
     vec2 majorBevel = sign(majorSigned)
         * (1.0 - smoothstep(vec2(0.0), majorEdgeWidth, abs(majorSigned)));
 
-    gridTilt = minorBevel * 0.18 + majorBevel * 0.32;
+    gridTilt = -(minorBevel * 0.18 + majorBevel * 0.32);
     lineMask = max(minorLine, majorLine);
     gridColor = color;
     gridRoughness = mix(0.68, 0.34, lineMask);

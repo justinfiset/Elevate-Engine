@@ -162,7 +162,7 @@
             "components": [
                 {
                     "type": "Directional Light",
-                    "properties": "{\"m_guid\":\"24838cd6-9ed5-4ccd-8752-f9941987e28b\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":0.5,\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0,\"FarPlane\":100.0}}"
+                    "properties": "{\"m_guid\":\"24838cd6-9ed5-4ccd-8752-f9941987e28b\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":1.0,\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0,\"FarPlane\":100.0}}"
                 }
             ]
         },
