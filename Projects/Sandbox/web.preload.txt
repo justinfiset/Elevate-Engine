@@ -7,3 +7,10 @@ Models/normal.png
 Models/specular.jpg
 Models/ao.jpg
 Shaders/ColorTest.frag
+Cubemap/teide_reflections.sky
+Skybox/mountain-skyboxes/Teide/posx.jpg
+Skybox/mountain-skyboxes/Teide/negx.jpg
+Skybox/mountain-skyboxes/Teide/posy.jpg
+Skybox/mountain-skyboxes/Teide/negy.jpg
+Skybox/mountain-skyboxes/Teide/posz.jpg
+Skybox/mountain-skyboxes/Teide/negz.jpg

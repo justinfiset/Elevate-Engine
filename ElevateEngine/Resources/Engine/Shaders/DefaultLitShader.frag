@@ -9,7 +9,8 @@ in vec3 gridPos;
 in vec3 gridNormal;
 
 vec3 defaultColor       = vec3(1.0, 1.0, 1.0);
-float defaultRoughness  = 0.5;
+// Keep materials without a roughness map slightly matte by default.
+float defaultRoughness  = 0.65;
 float defaultMetallic   = 0.0;
 float defaultAO         = 1.0;
 

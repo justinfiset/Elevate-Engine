@@ -85,14 +85,23 @@ namespace Elevate
 
 	void OpenGLVertexBuffer::Resize(uint32_t newSize)
 	{
-		if (m_rendererID != 0 && data)
+		if (m_rendererID == 0)
 		{
-			GLCheck(NamedBufferData(m_rendererID, GL_ARRAY_BUFFER, newSize, data, GL_DYNAMIC_DRAW));
-			SetSize(newSize);
+			CoreLogger::Error("ERROR : (OpenGLVertexBuffer::Resize) Buffer is not initialized yet.");
+			return;
 		}
-		else
+
+		if (newSize > 0 && !data)
 		{
-			CoreLogger::Error("ERROR : (OpenGLVertexBuffer::Resize) You must initialize the VertexBuffer before resizing it.");
+			CoreLogger::Error("ERROR : (OpenGLVertexBuffer::Resize) Cannot grow a VertexBuffer without source data.");
+			return;
+		}
+
+		GLCheck(NamedBufferData(m_rendererID, GL_ARRAY_BUFFER, newSize, newSize > 0 ? data : nullptr, GL_DYNAMIC_DRAW));
+		SetSize(newSize);
+		if (newSize == 0)
+		{
+			data = nullptr;
 		}
 	}
 

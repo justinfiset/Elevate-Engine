@@ -125,7 +125,11 @@ namespace Elevate
 			: TextureFilter::Nearest;
 		TextureWrap depthWrap = TextureWrap::ClampToEdge;
 #else
-		TextureFilter filter = TextureFilter::Linear;
+		// Depth discontinuities must stay discrete for screen-space ray tests.
+		// Linear filtering blends foreground and background depths into false hits.
+		TextureFilter filter = depthUsage == TextureType::ShadowMap
+			? TextureFilter::Linear
+			: TextureFilter::Nearest;
 		TextureWrap depthWrap = TextureWrap::ClampToBorder;
 #endif
 

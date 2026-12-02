@@ -12,6 +12,8 @@ uniform sampler2D g_Normal;
 uniform sampler2D g_Material;
 uniform sampler2D g_Depth;
 uniform sampler2D g_SSAO;
+uniform samplerCube environmentMap;
+uniform int hasEnvironmentMap;
 
 uniform vec3 camPos;
 uniform mat4 inverseProjection;
@@ -235,7 +237,20 @@ void main()
     float depth = texture(g_Depth, v_TexCoord).r;
     if (depth >= 1.0)
     {
-        discard;
+        // Sample the environment directly for background pixels. The cube
+        // skybox draw does not reliably cover the full viewport on all camera
+        // projections, so use the view ray instead of the G-buffer clear color.
+        if (hasEnvironmentMap == 1)
+        {
+            vec4 viewRay = inverseProjection * vec4(v_TexCoord * 2.0 - 1.0, 1.0, 1.0);
+            vec3 worldRay = normalize(mat3(inverseView) * normalize(viewRay.xyz));
+            FragColor = vec4(textureLod(environmentMap, worldRay, 0.0).rgb, 1.0);
+        }
+        else
+        {
+            FragColor = vec4(texture(g_Color, v_TexCoord).rgb, 1.0);
+        }
+        return;
     }
 
     vec3 rawAlbedo   = texture(g_Color, v_TexCoord).rgb;
@@ -258,6 +273,18 @@ void main()
 
     vec3 ambientColor = dirLight.color * (0.04 * EE_PI);
     vec3 result = ComputeAmbient(clampedAlbedo, F0, metallic, totalAO, ambientColor);
+
+    if (hasEnvironmentMap == 1)
+    {
+        vec3 reflectionDirection = reflect(-viewDir, normal);
+        float maxEnvironmentLod = log2(max(float(textureSize(environmentMap, 0).x), 1.0));
+        vec3 environmentRadiance = textureLod(
+            environmentMap,
+            reflectionDirection,
+            roughness * maxEnvironmentLod
+        ).rgb;
+        result += environmentRadiance * FresnelSchlick(max(dot(normal, viewDir), 0.0), F0) * totalAO;
+    }
 
     vec3 dirRadiance = dirLight.color * dirLight.intensity * EE_PI * shadowFactor;
     result += ComputeDirectLight(dirRadiance, normalize(-dirLight.direction), clampedAlbedo, roughness, metallic, normal, viewDir);

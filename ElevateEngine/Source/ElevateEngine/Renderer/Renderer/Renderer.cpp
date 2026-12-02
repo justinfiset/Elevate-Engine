@@ -33,6 +33,7 @@ constexpr uint16_t AO_KERNER_SAMPLE_COUNT = 8;
 constexpr uint16_t AO_KERNER_SAMPLE_COUNT = 64;
 #endif
 constexpr uint32_t DEFAULT_SHADOW_RESOLUTION = 2048;
+constexpr uint8_t ENVIRONMENT_MAP_SLOT = SHADOW_MAP_SLOT - 1;
 
 namespace Elevate
 {
@@ -55,6 +56,9 @@ namespace Elevate
 	// Lighting
 	std::shared_ptr<Shader> Renderer::s_lightPassShader;
 	std::unique_ptr<Framebuffer> Renderer::s_lightPassFramebuffer;
+	std::shared_ptr<Shader> Renderer::s_ssrShader;
+	std::unique_ptr<Framebuffer> Renderer::s_ssrFramebuffer;
+	bool Renderer::s_ssrEnabled = false;
 
 	// SSAO
 	std::vector<glm::vec3> Renderer::s_ssaoKernel;
@@ -121,6 +125,7 @@ namespace Elevate
 		InitShadowRenderer();
 		InitLightingRenderer(width, height);
 		InitSSAORenderer(width, height);
+		InitSSRRenderer(width, height);
 		InitBloomRenderer(width, height);
 
 		CoreLogger::Info("Initialized the renderer.");
@@ -215,6 +220,27 @@ namespace Elevate
 #endif
 		s_ssaoFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA }));		// todo R8 (red)
 		s_ssaoBlurFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA })); // todo R8 (red)
+	}
+
+	void Renderer::InitSSRRenderer(uint32_t width, uint32_t height)
+	{
+#ifdef EE_PLATFORM_WEB
+		constexpr uint32_t SSR_MAX_STEPS = 32;
+#else
+		constexpr uint32_t SSR_MAX_STEPS = 96;
+#endif
+
+		s_ssrShader = ShaderManager::LoadShader(
+			"ssr",
+			"engine://Shaders/Lighting.vert",
+			"engine://Shaders/SSR.frag",
+			"",
+			"#define SSR_MAX_STEPS " + std::to_string(SSR_MAX_STEPS) + "\n"
+		);
+
+		const uint32_t ssrWidth = width > 1 ? width / 2 : 1;
+		const uint32_t ssrHeight = height > 1 ? height / 2 : 1;
+		s_ssrFramebuffer.reset(Framebuffer::Create(ssrWidth, ssrHeight, { TextureFormat::RGBA16F }));
 	}
 
 	void Renderer::InitBloomRenderer(uint32_t width, uint32_t height)
@@ -346,6 +372,10 @@ namespace Elevate
 		RenderGeometry();
 		RenderSSAO();
 		RenderLighting();
+		if (s_ssrEnabled)
+		{
+			RenderSSR();
+		}
 		RenderBloom();
 		RenderComposition();
 
@@ -711,6 +741,17 @@ namespace Elevate
 			s_data.ActiveLighting->UploadToShader(s_lightPassShader);
 		}
 
+		s_lightPassShader->SetUniform1i("environmentMap", ENVIRONMENT_MAP_SLOT);
+		if (s_data.ActiveCubemap && s_data.ActiveCubemap->GetTextureID() != 0)
+		{
+			RendererBackend::BindCubemapTexture(s_data.ActiveCubemap->GetTextureID(), ENVIRONMENT_MAP_SLOT);
+			s_lightPassShader->SetUniform1i("hasEnvironmentMap", 1);
+		}
+		else
+		{
+			s_lightPassShader->SetUniform1i("hasEnvironmentMap", 0);
+		}
+
 		// Shadows
 		if (s_directionalShadowMaps[0])
 		{
@@ -810,7 +851,9 @@ namespace Elevate
 
 		BindShader(s_bloomDownsampleShader);
 
-		std::shared_ptr<Texture> currentSource = s_lightPassFramebuffer->GetColorTexture();
+		std::shared_ptr<Texture> currentSource = s_ssrEnabled && s_ssrFramebuffer
+			? s_ssrFramebuffer->GetColorTexture()
+			: s_lightPassFramebuffer->GetColorTexture();
 
 		// Downsample trought the bloom mip chain
 		for (size_t i = 0; i < s_bloomMipChain.size(); i++)
@@ -853,6 +896,49 @@ namespace Elevate
 		}
 	}
 
+	void Renderer::RenderSSR()
+	{
+		if (!s_ssrFramebuffer || !s_ssrShader || !s_lightPassFramebuffer || !s_geometryFramebuffer)
+		{
+			return;
+		}
+
+		RenderState state;
+		state.BlendMode = BlendModeType::None;
+		state.CullMode = CullFace::None;
+		state.DepthTest = false;
+		state.DepthWrite = false;
+		PushRenderState(state);
+
+		s_ssrFramebuffer->ClearAndUse();
+		BindShader(s_ssrShader);
+
+		BindTexture(s_lightPassFramebuffer->GetColorTexture(), 0);
+		s_ssrShader->SetUniform1i("sceneTexture", 0);
+		BindTexture(s_geometryFramebuffer->GetDepthTexture(), 1);
+		s_ssrShader->SetUniform1i("gDepth", 1);
+		BindTexture(s_geometryFramebuffer->GetColorTexture(2), 3);
+		s_ssrShader->SetUniform1i("gMaterial", 3);
+		BindTexture(s_geometryFramebuffer->GetColorTexture(0), 4);
+		s_ssrShader->SetUniform1i("gAlbedo", 4);
+
+		s_ssrShader->SetUniformMatrix4fv("projection", s_data.Projection);
+		s_ssrShader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
+		s_ssrShader->SetUniformMatrix4fv("view", s_data.View);
+		s_ssrShader->SetUniform2f(
+			"sceneTexelSize",
+			glm::vec2(
+				1.0f / static_cast<float>(s_geometryFramebuffer->GetWidth()),
+				1.0f / static_cast<float>(s_geometryFramebuffer->GetHeight())
+			)
+		);
+		s_ssrShader->SetUniform1f("maxRayDistance", 20.0f);
+		s_ssrShader->SetUniform1f("rayThickness", 0.05f);
+
+		DrawArray(s_fullscreenQuad.GetVertexArray());
+		s_ssrFramebuffer->Unbind();
+	}
+
 	void Renderer::RenderComposition()
 	{
 		RenderState state;
@@ -868,7 +954,10 @@ namespace Elevate
 		BindShader(s_compositionShader);
 
 		// Color
-		BindTexture(s_lightPassFramebuffer->GetColorTexture(), 0);
+		BindTexture(
+			s_ssrEnabled && s_ssrFramebuffer ? s_ssrFramebuffer->GetColorTexture() : s_lightPassFramebuffer->GetColorTexture(),
+			0
+		);
 		s_compositionShader->SetUniform1i("sceneTexture", 0);
 
 		// Bloom
