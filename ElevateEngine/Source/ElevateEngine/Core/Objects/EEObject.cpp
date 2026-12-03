@@ -1,5 +1,8 @@
 module;
 
+#include <vector>
+#include <iterator>
+
 module Elevate.Core.Objects.Object;
 
 namespace Elevate

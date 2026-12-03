@@ -12,11 +12,11 @@ import Elevate.Core.Scene;
 // Renderer
 import Elevate.Renderer.Texture;
 // Editor
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 
 export namespace Elevate::Editor
 {
-	class HierarchyPanel : public Widget
+	class HierarchyPanel : public EditorPanel
 	{
 	public:
 		HierarchyPanel();

@@ -41,6 +41,8 @@ Elevate::Editor::ConsolePanel::~ConsolePanel()
 
 void Elevate::Editor::ConsolePanel::OnImGuiRender()
 {
+	EditorPanel::OnImGuiRender();
+
 	ImGui::Begin("Console");
 
 	ImGui::BeginGroup();

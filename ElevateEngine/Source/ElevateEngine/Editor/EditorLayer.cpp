@@ -42,6 +42,7 @@ import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
 import Elevate.Editor.Resources;
 // Panels
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Panels.AnalyserPanel;
 import Elevate.Editor.Panels.ScenePanel;
 import Elevate.Editor.Panels.HierarchyPanel;
@@ -58,15 +59,15 @@ namespace Elevate::Editor
 	{
 		s_Instance = this;
 
-		AssetOpenSystem::RegisterHandler("eescene", [](const std::string& path) {
-			EditorLayer::Get().RequestOpenScene(path);
-			return true;
-		});
+		AssetOpenSystem::RegisterHandler("eescene", [](const std::string& path)
+			{
+				EditorLayer::Get().RequestOpenScene(path);
+				return true; });
 
-		CameraManager::SetEditorCameraProvider([]() -> Camera* { return EditorLayer::Get().GetCamera(); });
-		ScenePreviewRenderer::SetSceneManagerProvider([]() -> std::shared_ptr<SceneManager> {
-			return Application::Get().GetServices().Resolve<SceneManager>();
-		});
+		CameraManager::SetEditorCameraProvider([]() -> Camera*
+			{ return EditorLayer::Get().GetCamera(); });
+		ScenePreviewRenderer::SetSceneManagerProvider([]() -> std::shared_ptr<SceneManager>
+			{ return Application::Get().GetServices().Resolve<SceneManager>(); });
 		m_playTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Play);
 		m_pauseTexture = Texture::CreateFromFile(Resources::Icons::Light::Pause);
 		m_stopTexture = Texture::CreateFromFile(Resources::Icons::Light::Stop);
@@ -75,24 +76,23 @@ namespace Elevate::Editor
 		ShaderManager::LoadShader(
 			"editor/billboard",
 			"editor://Shaders/Billboard.vert",
-			"editor://Shaders/Billboard.frag"
-		);
+			"editor://Shaders/Billboard.frag");
 
 		InitUI();
 	}
 
 	void EditorLayer::InitUI()
 	{
-		CreateWidget<ConsolePanel>();
-		CreateWidget<HierarchyPanel>();
-		CreateWidget<ScenePanel>();
-		CreateWidget<AnalyserPanel>();
-		CreateWidget<AssetBrowserPanel>();
-		CreateWidget<StatisticsPanel>();
-		CreateWidget<ProfilerPanel>();
+		CreatePanel<ConsolePanel>();
+		CreatePanel<HierarchyPanel>();
+		m_scenePanel = &CreatePanel<ScenePanel>();
+		CreatePanel<AnalyserPanel>();
+		CreatePanel<AssetBrowserPanel>();
+		CreatePanel<StatisticsPanel>();
+		CreatePanel<ProfilerPanel>();
 
 #ifdef EE_USES_WWISE
-		CreateWidget<WwiseBrowserPanel>();
+		CreatePanel<WwiseBrowserPanel>();
 #endif // #ifdef EE_USES_WWISE
 	}
 
@@ -153,8 +153,7 @@ namespace Elevate::Editor
 			"Save scene",
 			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
 			{ "*.eescene" },
-			"Elevate Scene (*.eescene)"
-		);
+			"Elevate Scene (*.eescene)");
 	}
 
 	void EditorLayer::RequestOpenScene()
@@ -166,8 +165,7 @@ namespace Elevate::Editor
 			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
 			{ "*.eescene" },
 			"Elevate Scene (*.eescene)",
-			false
-		);
+			false);
 	}
 
 	void EditorLayer::RequestOpenScene(const std::string& path)
@@ -331,8 +329,7 @@ namespace Elevate::Editor
 		// Setup the grid shader ///////////////////////////
 		m_GridShader = Shader::CreateFromFiles(
 			"editor://Shaders/grid.vert",
-			"editor://Shaders/grid.frag"
-		);
+			"editor://Shaders/grid.frag");
 
 		MaterialPtr gridMaterial = MaterialRegistry::LoadMaterial(m_GridShader);
 		gridMaterial->Set<glm::vec4>("lineColor", { 0.9, 0.9, 0.9, 0.5 });
@@ -401,26 +398,44 @@ namespace Elevate::Editor
 			{
 				// TODO IMPL. FEATURES
 				// TODO handle projects
-				if (ImGui::MenuItem("New project")) { /* Action pour cr�er une nouvelle sc�ne */ }
-				if (ImGui::MenuItem("Open project")) { /* Action pour ouvrir un fichier */ }
-				if (ImGui::MenuItem("Save scene")) { RequestSaveScene(); }
-				if (ImGui::MenuItem("Open scene")) { RequestOpenScene(); }
-				if (ImGui::MenuItem("Exit")) { exit(0); }
+				if (ImGui::MenuItem("New project"))
+				{ /* Action pour cr�er une nouvelle sc�ne */
+				}
+				if (ImGui::MenuItem("Open project"))
+				{ /* Action pour ouvrir un fichier */
+				}
+				if (ImGui::MenuItem("Save scene"))
+				{
+					RequestSaveScene();
+				}
+				if (ImGui::MenuItem("Open scene"))
+				{
+					RequestOpenScene();
+				}
+				if (ImGui::MenuItem("Exit"))
+				{
+					exit(0);
+				}
 				ImGui::EndMenu();
 			}
 
 			if (ImGui::BeginMenu("Edit"))
 			{
 				// TODO impl. action stack
-				if (ImGui::MenuItem("Undo")) { /* Action pour annuler */ }
-				if (ImGui::MenuItem("Redo")) { /* Action pour refaire */ }
+				if (ImGui::MenuItem("Undo"))
+				{ /* Action pour annuler */
+				}
+				if (ImGui::MenuItem("Redo"))
+				{ /* Action pour refaire */
+				}
 				ImGui::EndMenu();
 			}
 
 			if (ImGui::BeginMenu("Objects"))
 			{
 				// TODO: CONVERT TO COMMANDS
-				if (ImGui::MenuItem("Cube")) {
+				if (ImGui::MenuItem("Cube"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -428,7 +443,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Cube);
 					}
 				}
-				if (ImGui::MenuItem("Plane")) {
+				if (ImGui::MenuItem("Plane"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -436,7 +452,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Plane);
 					}
 				}
-				if (ImGui::MenuItem("Quad")) {
+				if (ImGui::MenuItem("Quad"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -444,7 +461,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Quad);
 					}
 				}
-				if (ImGui::MenuItem("UV Sphere")) {
+				if (ImGui::MenuItem("UV Sphere"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -452,7 +470,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::UVSphere);
 					}
 				}
-				if (ImGui::MenuItem("Capsule")) {
+				if (ImGui::MenuItem("Capsule"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -525,7 +544,7 @@ namespace Elevate::Editor
 			}
 			else
 			{
-				ScenePanel::RequestFocus();
+				m_scenePanel->RequestFocus();
 				Application::SetGameState(GameContextState::Runtime);
 			}
 		}
@@ -617,10 +636,12 @@ namespace Elevate::Editor
 
 	void EditorLayer::SelectObject(const EEObjectPtr<EEObject>& newSelection)
 	{
-		if (newSelection) {
+		if (newSelection)
+		{
 			m_SelectedObject = newSelection.ToWeak();
 		}
-		else {
+		else
+		{
 			m_SelectedObject.reset();
 		}
 	}

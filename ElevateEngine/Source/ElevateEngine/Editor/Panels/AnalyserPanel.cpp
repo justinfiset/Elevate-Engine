@@ -57,6 +57,8 @@ Elevate::Editor::AnalyserPanel::AnalyserPanel()
 
 void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 {
+	EditorPanel::OnImGuiRender();
+
 	ImGui::Begin("Analyse");
 
 	std::shared_ptr<EEObject> selected = EditorLayer::Get().GetSelectedObject().lock();

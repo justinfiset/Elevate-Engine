@@ -156,6 +156,8 @@ namespace Elevate::Editor
 
 	void AssetBrowserPanel::OnImGuiRender()
 	{
+		EditorPanel::OnImGuiRender();
+
 		if (m_assetCreationList.empty())
 		{
 			BuildAssetNodeCache();

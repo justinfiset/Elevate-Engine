@@ -19,6 +19,8 @@ namespace Elevate::Editor
 {
 	void WwiseBrowserPanel::OnImGuiRender()
 	{
+		EditorPanel::OnImGuiRender();
+
 		// todo : prevent from being fetched each frame and only update when there is a refresh.
 		WwiseSoundEngine* wwiseEngine = WwiseSoundEngine::Get();
 		if (!wwiseEngine) // Protection in case the SoundEngine is misssconfigured

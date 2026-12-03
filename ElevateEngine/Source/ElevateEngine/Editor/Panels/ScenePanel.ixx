@@ -8,18 +8,16 @@ export module Elevate.Editor.Panels.ScenePanel;
 
 #ifdef EE_EDITOR_BUILD
 
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 
 namespace Elevate::Editor
 {
-	export class ScenePanel : public Widget
+	export class ScenePanel : public EditorPanel
 	{
 	public:
-		static void RequestFocus();
 		void OnImGuiRender() override;
 
 	private:
-		static bool s_focusRequested;
 		std::string GetAspectRatioText(glm::ivec2 ar);
 
 	private:

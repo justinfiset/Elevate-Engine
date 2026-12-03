@@ -18,13 +18,13 @@ export module Elevate.Editor.Panels.Audio.WwiseBrowser;
 import Elevate.Audio.Wwise.SoundEngine;
 import Elevate.Audio.Wwise.WAAPI.Client;
 // Editor
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Message;
 
 export namespace Elevate::Editor
 {
 #ifdef EE_USES_WWISE
-	class WwiseBrowserPanel : public Widget
+	class WwiseBrowserPanel : public EditorPanel
 	{
 	private:
 		char m_searchBuffer[128];

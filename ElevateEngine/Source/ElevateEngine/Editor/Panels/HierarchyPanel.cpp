@@ -132,6 +132,8 @@ namespace Elevate::Editor
 
 	void HierarchyPanel::OnImGuiRender()
 	{
+		EditorPanel::OnImGuiRender();
+
 		ImGui::Begin("Hierarchy");
 
 		// todo retreive with dependency injection in the future

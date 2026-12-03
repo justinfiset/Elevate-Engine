@@ -1,5 +1,6 @@
 module;
 
+#include <typeinfo>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -22,7 +23,7 @@ import Elevate.Renderer.Texture;
 import Elevate.Renderer.Shaders;
 // Editor
 import Elevate.Editor.Commands.Command;
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Camera;
 
 #ifdef EE_USES_WWISE
@@ -39,7 +40,7 @@ export namespace Elevate::Editor
 		void InitUI();
 
 		virtual void OnAttach() override;
-		//virtual void OnDetach() {}
+		// virtual void OnDetach() {}
 		virtual void OnUpdate() override;
 		virtual void OnRender() override;
 		virtual void OnImGuiRender() override;
@@ -52,12 +53,13 @@ export namespace Elevate::Editor
 
 		inline static EditorLayer& Get() { return *s_Instance; }
 
-		template <typename T>
-		inline static void CreateWidget()
+		template <typename T> requires std::derived_from<T, EditorPanel>
+		static T& CreatePanel()
 		{
-			bool isValid = std::is_base_of_v<Widget, T>;
-			Assert::That(isValid, "An attemp to add a non widget element to the widget stack was detected.");
-			Get().m_widgets.push_back(std::make_unique<T>());
+			auto panel = std::make_unique<T>();
+			T& ref = *panel;
+			Get().m_widgets.push_back(std::move(panel));
+			return ref;
 		}
 
 	private:
@@ -73,7 +75,9 @@ export namespace Elevate::Editor
 	private:
 		std::shared_ptr<SceneManager> m_sceneManager;
 
-		std::vector<std::unique_ptr<Widget>> m_widgets;
+		std::vector<std::unique_ptr<EditorPanel>> m_widgets;
+		EditorPanel* m_scenePanel;
+
 		std::shared_ptr<Texture> m_playTexture;
 		std::shared_ptr<Texture> m_pauseTexture;
 		std::shared_ptr<Texture> m_stopTexture;
