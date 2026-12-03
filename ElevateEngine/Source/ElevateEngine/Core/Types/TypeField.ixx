@@ -140,4 +140,10 @@ export namespace Elevate
 	// to import TypeRegistry, which already imports TypeField.
 	std::unordered_map<const char*, std::type_index>& GetTypeIndexes();
 	std::map<std::type_index, std::vector<TypeField>>& GetReflectedTypes();
+
+	// Custom fields can be generated before the struct they point at has
+	// finished registering its own reflected fields. Resolve them lazily
+	// when a layout is built instead of snapshotting an empty child list
+	// during static initialization.
+	std::vector<TypeField> GetFieldsForTypeKey(const char* typeKey);
 }

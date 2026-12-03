@@ -26,6 +26,7 @@ export namespace Elevate
 		void Init() override;
 		void Update() override;
 		void OnNotify(Event& event) override;
+		void SyncFromTransform();
 
 	private:
 		float m_yaw = -90.0f;

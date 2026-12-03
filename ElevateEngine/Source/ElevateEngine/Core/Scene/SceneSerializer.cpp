@@ -10,6 +10,7 @@ module;
 #include <unordered_set>
 #include <utility>
 #include <vector>
+#include <optional>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -64,6 +65,7 @@ namespace Elevate
 		{
 			std::string Name;
 			std::vector<ObjectRecord> Objects;
+			std::optional<EditorViewRecord> EditorView;
 		};
 
 		void AddStringMember(rapidjson::Value& object, const char* name, const std::string& value, Allocator& allocator)
@@ -275,8 +277,8 @@ namespace Elevate
 						objectPtr->SetObject(found->second);
 				}
 				else if (field.type == EngineDataType::Array &&
-						 field.elementType == EngineDataType::ObjectPtr &&
-						 field.GetArraySize && field.GetElementAddress)
+					field.elementType == EngineDataType::ObjectPtr &&
+					field.GetArraySize && field.GetElementAddress)
 				{
 					const size_t count = field.GetArraySize(data);
 					for (size_t i = 0; i < count; ++i)
@@ -406,7 +408,7 @@ namespace Elevate
 		}
 	}
 
-	bool SceneSerializer::SaveToFile(const std::string& path, const Scene& scene)
+	bool SceneSerializer::SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view)
 	{
 		rapidjson::Document document;
 		document.SetObject();
@@ -452,7 +454,9 @@ namespace Elevate
 				AddStringMember(componentValue, "type", componentRecord.Type, allocator);
 				AddStringMember(componentValue, "properties", ByteUtils::ToString(buffer), allocator);
 				if (!componentRecord.Persistence.empty())
+				{
 					AddStringMember(componentValue, "persistence", componentRecord.Persistence, allocator);
+				}
 				components.PushBack(componentValue, allocator);
 			}
 
@@ -461,6 +465,16 @@ namespace Elevate
 		}
 
 		document.AddMember("objects", objects, allocator);
+
+		if (view)
+		{
+			rapidjson::Value viewValue(rapidjson::kObjectType);
+			rapidjson::Value position = ToJson(view->Position, allocator);
+			rapidjson::Value rotation = ToJson(view->Rotation, allocator);
+			viewValue.AddMember("position", position, allocator);
+			viewValue.AddMember("rotation", rotation, allocator);
+			document.AddMember("editorView", viewValue, allocator);
+		}
 
 		rapidjson::StringBuffer output;
 		rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(output);
@@ -482,10 +496,11 @@ namespace Elevate
 		}
 
 		CoreLogger::Info("SceneSerializer: saved {} objects to '{}'.", records.size(), path);
+
 		return true;
 	}
 
-	bool SceneSerializer::LoadFromFile(const std::string& path, Scene& scene)
+	bool SceneSerializer::LoadFromFile(const std::string& path, Scene& scene, std::optional<EditorViewRecord>* outView)
 	{
 		std::ifstream file(path, std::ios::binary);
 		if (!file.is_open())
@@ -504,13 +519,22 @@ namespace Elevate
 			return false;
 		}
 
+		if (outView)
+		{
+			outView->reset();
+		}
+
 		SceneRecord record;
 		if (!ParseScene(document, record))
+		{
 			return false;
+		}
 
 		const std::shared_ptr<Scene> scenePtr = std::static_pointer_cast<Scene>(scene.shared_from_this());
 		if (!record.Name.empty())
+		{
 			scene.SetName(record.Name);
+		}
 
 		ClearScene(scene);
 
@@ -523,28 +547,31 @@ namespace Elevate
 			const std::shared_ptr<GameObject> object = GameObject::Create(objectRecord.Name, scenePtr, nullptr);
 			object->SetGuid(objectRecord.ObjectGuid);
 			object->SetPosition(objectRecord.Position);
-			object->SetRotationQuaternion(objectRecord.Rotation);
+			object->SetRotationQuat(objectRecord.Rotation);
 			object->SetScale(objectRecord.Scale);
 
 			createdObjects.push_back(object);
 			objects.emplace(objectRecord.ObjectGuid, object);
 		}
 
-		// GameObject::Create() added each object to the scene root before the
-		// saved GUID was applied, leaving those EEObjectPtrs with stale GUIDs.
-		// Rebuild the root list now so RemoveFromRoot()/Destroy() can find them.
 		const std::vector<EEObjectPtr<GameObject>> staleRoots = scene.GetRootObjects();
 		for (const auto& root : staleRoots)
+		{
 			scene.RemoveFromRoot(root);
+		}
 
 		for (const auto& object : createdObjects)
+		{
 			scene.AddRootObject(object);
+		}
 
 		for (size_t i = 0; i < record.Objects.size(); ++i)
 		{
 			const ObjectRecord& objectRecord = record.Objects[i];
 			if (objectRecord.ParentGuid.empty())
+			{
 				continue;
+			}
 
 			const Guid parentGuid = Guid::FromString(objectRecord.ParentGuid);
 			const auto parent = objects.find(parentGuid);
@@ -606,6 +633,17 @@ namespace Elevate
 			for (Component* component : object->GetComponents())
 			{
 				component->Reinitialize();
+			}
+		}
+
+		const auto view = document.FindMember("editorView");
+		if (view != document.MemberEnd() && view->value.IsObject())
+		{
+			EditorViewRecord v;
+			if (ReadMemberVec3(view->value, "position", v.Position) &&
+				ReadMemberQuat(view->value, "rotation", v.Rotation))
+			{
+				*outView = v;
 			}
 		}
 

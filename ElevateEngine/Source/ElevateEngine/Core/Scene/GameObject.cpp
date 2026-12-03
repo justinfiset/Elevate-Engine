@@ -55,7 +55,7 @@ namespace Elevate
 		rotationQuat = glm::normalize(rotationQuat);
 
 		SetPosition(position);
-		m_Transform.SetRotationQuaternion(rotationQuat);
+		m_Transform.SetRotationQuat(rotationQuat);
 		SetScale(scale);
 	}
 

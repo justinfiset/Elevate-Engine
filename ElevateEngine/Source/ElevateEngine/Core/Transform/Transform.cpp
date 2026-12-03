@@ -29,7 +29,7 @@ namespace Elevate
 		m_isDirty = true;
 	}
 
-	void Transform::SetRotationQuaternion(const glm::quat& rot)
+	void Transform::SetRotationQuat(const glm::quat& rot)
 	{
 		rotation = glm::normalize(rot);
 		m_isDirty = true;

@@ -201,23 +201,9 @@ export namespace Elevate
 			return Elevate::GetTypeIndexes();
 		}
 
-		// Custom fields can be generated before the struct they point at has
-		// finished registering its own reflected fields. Resolve them lazily
-		// when a layout is built instead of snapshotting an empty child list
-		// during static initialization.
 		static std::vector<TypeField> GetFieldsForTypeKey(const char* typeKey)
 		{
-			if (!typeKey)
-				return {};
-
-			const auto& indexes = GetTypeIndexes();
-			const auto indexIt = indexes.find(typeKey);
-			if (indexIt == indexes.end())
-				return {};
-
-			const auto& reflected = GetReflectedTypes();
-			const auto fieldsIt = reflected.find(indexIt->second);
-			return fieldsIt == reflected.end() ? std::vector<TypeField>{} : fieldsIt->second;
+			return Elevate::GetFieldsForTypeKey(typeKey);
 		}
 
 		static Entry& GetEntry(std::type_index id)

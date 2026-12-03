@@ -21,7 +21,7 @@ export namespace Elevate
 
 		void SetPosition(const glm::vec3& pos);
 		void SetRotation(const glm::vec3& rot);
-		void SetRotationQuaternion(const glm::quat& rot);
+		void SetRotationQuat(const glm::quat& rot);
 		void SetScale(const glm::vec3& scale);
 
 		glm::vec3& GetPosition() { return position; }

@@ -31,9 +31,9 @@ export namespace Elevate
 			m_Transform.SetRotation(rotation);
 			OnSetRotation();
 		}
-		inline void SetRotationQuaternion(const glm::quat& rotation)
+		inline void SetRotationQuat(const glm::quat& rotation)
 		{
-			m_Transform.SetRotationQuaternion(rotation);
+			m_Transform.SetRotationQuat(rotation);
 			OnSetRotation();
 		}
 		inline void SetScale(glm::vec3 scale)
@@ -44,6 +44,7 @@ export namespace Elevate
 
 		inline glm::vec3& GetPosition() { return m_Transform.GetPosition(); }
 		inline glm::vec3 GetRotation() { return m_Transform.GetRotation(); }
+		inline const glm::quat& GetRotationQuat() { return m_Transform.GetRotationQuat(); }
 		inline glm::vec3& GetScale() { return m_Transform.GetScale(); }
 
 		inline const glm::mat4& GetModelMatrix() const { return m_Transform.GetModelMatrix(); }

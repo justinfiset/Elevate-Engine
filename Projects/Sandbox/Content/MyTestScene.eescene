@@ -225,7 +225,7 @@
             "components": [
                 {
                     "type": "First Person Controller",
-                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0}"
+                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_fallResetY\":-20.0,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0}"
                 },
                 {
                     "type": "Capsule Collider",
@@ -292,5 +292,18 @@
                 }
             ]
         }
-    ]
+    ],
+    "editorView": {
+        "position": [
+            3.1050755977630615,
+            1.805557370185852,
+            -3.6287941932678223
+        ],
+        "rotation": [
+            -0.0868503674864769,
+            0.8386901021003723,
+            0.14034858345985413,
+            0.5189973711967468
+        ]
+    }
 }

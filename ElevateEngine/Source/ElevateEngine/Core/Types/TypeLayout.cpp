@@ -12,7 +12,7 @@ module Elevate.Core.Types.TypeLayout;
 import Elevate.Foundations.Data;
 import Elevate.Foundations.CoreLogger;
 
-import Elevate.Core.Types.TypeRegistry;
+import Elevate.Core.Types.TypeField;
 import Elevate.Core.Types.ValueCodec;
 
 import Elevate.Serialization.PropertyField;
@@ -25,7 +25,7 @@ namespace Elevate
 		{
 			if (field.type == EngineDataType::Custom && field.children.empty() && field.targetTypeKey)
 			{
-				field.children = TypeRegistry::GetFieldsForTypeKey(field.targetTypeKey);
+				field.children = GetFieldsForTypeKey(field.targetTypeKey);
 			}
 		}
 	}

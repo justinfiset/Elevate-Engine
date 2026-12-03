@@ -71,7 +71,7 @@ namespace Elevate
 
 	void Rigidbody::SetRotation(const glm::quat& rotation)
 	{
-		gameObject->GetTransform().SetRotationQuaternion(rotation);
+		gameObject->GetTransform().SetRotationQuat(rotation);
 	}
 
 	const std::vector<const IPhysicsCollider*>& Rigidbody::GetPhysicsColliders() const

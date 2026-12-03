@@ -35,24 +35,39 @@ namespace Elevate
 		constexpr KeyCode SprintKey = KeyCode::LeftShift;
 #endif
 
+		if (Input::IsKeyPressed(KeyCode::LeftControl))
+		{
+			return;
+		}
+
 		if (Input::IsKeyPressed(SprintKey))
+		{
 			baseCamSpeed = 2.5f;
+		}
 
 		float cameraSpeed = baseCamSpeed * Time::GetDeltaTime();
 
 		glm::vec3 offset(0.0f);
 
 		if (Input::IsKeyPressed(KeyCode::W))
+		{
 			offset += cameraSpeed * transform.GetForward();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::S))
+		{
 			offset -= cameraSpeed * transform.GetForward();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::D))
+		{
 			offset += cameraSpeed * transform.GetRight();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::A))
+		{
 			offset -= cameraSpeed * transform.GetRight();
+		}
 
 		gameObject->SetPosition(gameObject->GetPosition() + offset);
 
@@ -87,7 +102,7 @@ namespace Elevate
 				glm::vec3(1.0f, 0.0f, 0.0f)
 			);
 
-		gameObject->GetTransform().SetRotationQuaternion(
+		gameObject->GetTransform().SetRotationQuat(
 			yawRotation * pitchRotation
 		);
 	}
@@ -109,12 +124,22 @@ namespace Elevate
 		}
 	}
 
+	void EditorCamera::SyncFromTransform()
+	{
+		const glm::quat q = glm::normalize(gameObject->GetTransform().GetRotationQuat());
+		const glm::vec3 v = q * glm::vec3(0.0f, 0.0f, 1.0f);
+
+		m_yaw = glm::degrees(std::atan2(v.x, v.z));
+		m_pitch = glm::degrees(-std::asin(glm::clamp(v.y, -1.0f, 1.0f)));
+		m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
+	}
+
 	void EditorCamera::Init()
 	{
 		m_yaw = -90.0f;
 		m_pitch = 0.0f;
 
-		gameObject->GetTransform().SetRotationQuaternion(
+		gameObject->GetTransform().SetRotationQuat(
 			glm::angleAxis(
 				glm::radians(m_yaw),
 				glm::vec3(0.0f, 1.0f, 0.0f)

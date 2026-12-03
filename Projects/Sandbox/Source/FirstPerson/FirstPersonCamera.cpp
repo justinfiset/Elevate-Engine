@@ -68,7 +68,7 @@ namespace Sandbox
 				glm::vec3(1.0f, 0.0f, 0.0f)
 			);
 
-		transform.SetRotationQuaternion(yawRotation * pitchRotation);
+		transform.SetRotationQuat(yawRotation * pitchRotation);
 	}
 
 	void FirstPersonCamera::Destroy()

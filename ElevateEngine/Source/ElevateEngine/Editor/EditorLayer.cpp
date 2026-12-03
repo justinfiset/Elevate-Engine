@@ -5,6 +5,7 @@ module;
 #include <memory>
 #include <format>
 #include <string>
+#include <optional>
 
 #include "imgui.h"
 #include <glm/glm.hpp>
@@ -188,7 +189,11 @@ namespace Elevate::Editor
 			return false;
 		}
 
-		if (!SceneSerializer::SaveToFile(path, *scene))
+		EditorViewRecord view;
+		view.Position = m_CameraObject->GetPosition();
+		view.Rotation = m_CameraObject->GetRotationQuat();
+
+		if (!SceneSerializer::SaveToFile(path, *scene, &view))
 		{
 			return false;
 		}
@@ -207,9 +212,17 @@ namespace Elevate::Editor
 			return false;
 		}
 
-		if (!SceneSerializer::LoadFromFile(path, *scene))
+		std::optional<EditorViewRecord> view;
+		if (!SceneSerializer::LoadFromFile(path, *scene, &view))
 		{
 			return false;
+		}
+
+		if (view)
+		{
+			m_CameraObject->SetPosition(view->Position);
+			m_CameraObject->SetRotationQuat(view->Rotation);
+			GetCamera()->SyncFromTransform();
 		}
 
 		m_currentScenePath = path;
