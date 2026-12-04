@@ -31,9 +31,13 @@ namespace Sandbox
 		float m_sensitivity = 0.2f;
 		PROPERTY(m_sensitivity);
 
-		// Degrees per second at full right-stick deflection.
+		// Degrees per second at full right-stick deflection
 		float m_gamepadLookSensitivity = 240.0f;
 		PROPERTY(m_gamepadLookSensitivity);
+
+		// Radial dead zone for the look stick
+		float m_gamepadLookDeadZone = 0.15f;
+		PROPERTY(m_gamepadLookDeadZone);
 
 		END_COMPONENT();
 	};

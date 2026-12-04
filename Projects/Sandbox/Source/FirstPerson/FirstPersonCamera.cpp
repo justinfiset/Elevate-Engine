@@ -42,15 +42,15 @@ namespace Sandbox
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 		if (gamepad.connected)
 		{
-			float lookX = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::RightX)];
-			float lookY = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::RightY)];
-			constexpr float deadZone = 0.15f;
-			if (std::abs(lookX) < deadZone) lookX = 0.0f;
-			if (std::abs(lookY) < deadZone) lookY = 0.0f;
+			const glm::vec2 look = gamepad.GetStick(
+				Elevate::GamepadAxis::RightX,
+				Elevate::GamepadAxis::RightY,
+				m_gamepadLookDeadZone
+			);
 
 			const float lookScale = m_gamepadLookSensitivity * Elevate::Time::GetDeltaTime();
-			m_yaw -= lookX * lookScale;
-			m_pitch -= lookY * lookScale;
+			m_yaw -= look.x * lookScale;
+			m_pitch -= look.y * lookScale;
 			m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
 		}
 

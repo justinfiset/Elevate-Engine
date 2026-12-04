@@ -114,32 +114,28 @@ namespace Sandbox
 		}
 
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
-		float forwardAxis = 0.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::W)) forwardAxis += 1.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::S)) forwardAxis -= 1.0f;
+
+		glm::vec2 moveInput(0.0f);
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::W)) moveInput.y += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::S)) moveInput.y -= 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::D)) moveInput.x += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::A)) moveInput.x -= 1.0f;
 		if (gamepad.connected)
 		{
-			const float stickY = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::LeftY)];
-			if (std::abs(stickY) > 0.15f)
-			{
-				forwardAxis -= stickY;
-			}
+			const glm::vec2 stick = gamepad.GetStick(
+				Elevate::GamepadAxis::LeftX,
+				Elevate::GamepadAxis::LeftY,
+				m_analogDeadZone
+			);
+			// Stick Y is negative when pushed forward
+			moveInput.x += stick.x;
+			moveInput.y -= stick.y;
 		}
 
-		float rightAxis = 0.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::D)) rightAxis += 1.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::A)) rightAxis -= 1.0f;
-		if (gamepad.connected)
-		{
-			const float stickX = gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::LeftX)];
-			if (std::abs(stickX) > 0.15f)
-			{
-				rightAxis += stickX;
-			}
-		}
+		const float inputMagnitude = glm::min(glm::length(moveInput), 1.0f);
 
 		glm::vec3 moveDirection(0.0f);
-		if (forwardAxis != 0.0f || rightAxis != 0.0f)
+		if (inputMagnitude > 0.0001f)
 		{
 			glm::vec3 forward = viewTransform->GetForward();
 			forward.y = 0.0f;
@@ -155,9 +151,13 @@ namespace Sandbox
 				right = glm::normalize(right);
 			}
 
-			// Normalize before applying speed, otherwise diagonal input is
-			// sqrt(2) faster than straight input.
-			moveDirection = glm::normalize(forward * forwardAxis + right * rightAxis);
+			glm::vec3 direction = forward * moveInput.y + right * moveInput.x;
+			if (glm::length(direction) > 0.0001f)
+			{
+				direction = glm::normalize(direction);
+			}
+
+			moveDirection = direction * inputMagnitude;
 		}
 
 		m_isCrouching =
@@ -210,21 +210,21 @@ namespace Sandbox
 		// Keep the character inside the showcase gym instead of teleporting
 		// to the origin when a query returns an unexpected value.
 		auto sanitizePosition = [&](glm::vec3& value)
-		{
-			const bool finite = std::isfinite(value.x)
-				&& std::isfinite(value.y)
-				&& std::isfinite(value.z);
-
-			if (!finite)
 			{
-				value = m_spawnPosition;
-				return;
-			}
+				const bool finite = std::isfinite(value.x)
+					&& std::isfinite(value.y)
+					&& std::isfinite(value.z);
 
-			value.x = glm::clamp(value.x, -50.0f, 50.0f);
-			value.z = glm::clamp(value.z, -50.0f, 50.0f);
-			value.y = glm::clamp(value.y, -50.0f, 50.0f);
-		};
+				if (!finite)
+				{
+					value = m_spawnPosition;
+					return;
+				}
+
+				value.x = glm::clamp(value.x, -50.0f, 50.0f);
+				value.z = glm::clamp(value.z, -50.0f, 50.0f);
+				value.y = glm::clamp(value.y, -50.0f, 50.0f);
+			};
 
 		sanitizePosition(position);
 
@@ -287,34 +287,31 @@ namespace Sandbox
 			const Elevate::IPhysicsRigidbody* ignoredBody2 = nullptr,
 			float minNormalY = -2.0f,
 			float maxNormalY = 2.0f)
-		{
-			const bool didHit = Elevate::PhysicsSystem::Get().SweepCapsule(
-				rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f),
-				glm::quat(1.0f, 0.0f, 0.0f, 0.0f),
-				m_capsuleRadius,
-				m_capsuleHalfHeight,
-				direction,
-				distance,
-				hit,
-				selfRigidbody,
-				ignoredBody,
-				ignoredBody2,
-				minNormalY,
-				maxNormalY
-			);
-
-			if (didHit)
 			{
-				// A shape cast that starts touching a surface can report a
-				// negative fraction (penetration). Letting that value reach
-				// the integration step is what produced runaway positions.
-				hit.distance = std::isfinite(hit.distance)
-					? glm::clamp(hit.distance, 0.0f, distance)
-					: 0.0f;
-			}
+				const bool didHit = Elevate::PhysicsSystem::Get().SweepCapsule(
+					rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f),
+					glm::quat(1.0f, 0.0f, 0.0f, 0.0f),
+					m_capsuleRadius,
+					m_capsuleHalfHeight,
+					direction,
+					distance,
+					hit,
+					selfRigidbody,
+					ignoredBody,
+					ignoredBody2,
+					minNormalY,
+					maxNormalY
+				);
 
-			return didHit;
-		};
+				if (didHit)
+				{
+					hit.distance = std::isfinite(hit.distance)
+						? glm::clamp(hit.distance, 0.0f, distance)
+						: 0.0f;
+				}
+
+				return didHit;
+			};
 
 		const glm::vec3 horizontalDelta = m_horizontalVelocity * deltaTime;
 		const float horizontalDistance = glm::length(horizontalDelta);
@@ -441,14 +438,14 @@ namespace Sandbox
 
 			Elevate::PhysicsHit hit;
 			if (sweepCapsule(
-					position,
-					glm::vec3(0.0f, -1.0f, 0.0f),
-					probeDistance,
-					hit,
-					blockedBody,
-					blockedBody2,
-					maxSlopeCos
-				))
+				position,
+				glm::vec3(0.0f, -1.0f, 0.0f),
+				probeDistance,
+				hit,
+				blockedBody,
+				blockedBody2,
+				maxSlopeCos
+			))
 			{
 				// The sweep already measured the exact free distance to the
 				// surface. Using that avoids relying on Jolt's contact point,
@@ -475,15 +472,15 @@ namespace Sandbox
 			{
 				Elevate::PhysicsHit hit;
 				if (sweepCapsule(
-						position,
-						glm::vec3(0.0f, 1.0f, 0.0f),
-						riseDistance + m_skinWidth,
-						hit,
-						blockedBody,
-						blockedBody2,
-						-2.0f,
-						-maxSlopeCos
-					))
+					position,
+					glm::vec3(0.0f, 1.0f, 0.0f),
+					riseDistance + m_skinWidth,
+					hit,
+					blockedBody,
+					blockedBody2,
+					-2.0f,
+					-maxSlopeCos
+				))
 				{
 					// Only a ceiling normal can stop the jump. Without the
 					// upper normal bound, a nearby wall contact is reported as

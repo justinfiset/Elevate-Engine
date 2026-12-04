@@ -60,6 +60,10 @@ namespace Sandbox
 		float m_moveSmoothing = 0.07f;
 		PROPERTY(m_moveSmoothing);
 
+		// Radial dead zone for the movement stick.
+		float m_analogDeadZone = 0.15f;
+		PROPERTY(m_analogDeadZone);
+
 		// Ground stops quickly; air keeps momentum and only steers gently.
 		float m_groundFrictionTime = 0.05f;
 		PROPERTY(m_groundFrictionTime);

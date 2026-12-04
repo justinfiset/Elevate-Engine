@@ -2,6 +2,7 @@ module;
 
 #include <glm/glm.hpp>
 #include <ctype.h>
+#include <cmath>
 #include <cstdint>
 #include <array>
 #include <memory>
@@ -32,6 +33,24 @@ export namespace Elevate
 		bool connected = false;
 		std::array<bool, static_cast<std::size_t>(GamepadButton::Last) + 1> buttons{};
 		std::array<float, static_cast<std::size_t>(GamepadAxis::Last) + 1> axes{};
+
+		glm::vec2 GetStick(GamepadAxis xAxis, GamepadAxis yAxis, float deadZone = 0.15f) const
+		{
+			const glm::vec2 raw(
+				axes[static_cast<std::size_t>(xAxis)],
+				axes[static_cast<std::size_t>(yAxis)]
+			);
+
+			const float length = glm::length(raw);
+			if (!std::isfinite(length) || length <= deadZone)
+			{
+				return glm::vec2(0.0f);
+			}
+
+			const float usableRange = glm::max(1.0f - deadZone, 0.0001f);
+			const float magnitude = glm::min((length - deadZone) / usableRange, 1.0f);
+			return (raw / length) * magnitude;
+		}
 	};
 
 	class Input
