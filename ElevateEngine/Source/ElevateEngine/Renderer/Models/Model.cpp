@@ -219,6 +219,11 @@ namespace Elevate
 			TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "Model Loading"),
 			[this, resolvedPath, weakScheduler, alive = m_alive]() mutable
 			{
+				if (!*alive)
+				{
+					return;
+				}
+
 				MeshData data;
 				if (!ParseModel(resolvedPath, data))
 				{
@@ -226,6 +231,12 @@ namespace Elevate
 				}
 
 				auto scheduler = weakScheduler.lock();
+
+				if (!scheduler)
+				{
+					return;
+				}
+
 				scheduler->Submit(
 					TaskDescriptor(TaskAffinity::MainThread, TaskPriority::Normal, "Model Publish"),
 					[this, alive, directory = resolvedPath.parent_path().string(), data = std::move(data)]() mutable
@@ -394,7 +405,11 @@ namespace Elevate
 
 			if (!skip)
 			{
-				data.Textures.emplace_back(Texture::CreateFromFile(path, texType));
+				auto tex = Texture::CreateFromFile(path, texType);
+				if (tex)
+				{
+					data.Textures.emplace_back(std::move(tex));
+				}
 			}
 		}
 	}

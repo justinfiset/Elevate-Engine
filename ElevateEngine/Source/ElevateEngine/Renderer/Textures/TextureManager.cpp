@@ -187,6 +187,11 @@ namespace Elevate {
 
 		auto texture = Texture::CreateFromData(nullptr, meta);
 
+		if (!s_scheduler)
+		{
+			return nullptr;
+		}
+
 		s_scheduler->Submit(
 			TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "LoadTexture" + path),
 			[meta = std::move(meta)]() mutable

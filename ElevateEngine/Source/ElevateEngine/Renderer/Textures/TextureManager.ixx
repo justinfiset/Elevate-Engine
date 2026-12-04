@@ -29,6 +29,11 @@ export namespace Elevate
 	public:
 		static void SetScheduler(SharedService<ITaskScheduler> scheduler) { s_scheduler = scheduler; }
 
+		static void Shutdown()
+		{
+			s_scheduler.reset();
+		}
+
 		static std::shared_ptr<Texture> RegisterTexture(std::shared_ptr<Texture> texture);
 
 		static std::shared_ptr<Texture> GetTexture(const std::string& path);
