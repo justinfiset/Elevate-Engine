@@ -12,15 +12,12 @@ module;
 #if defined(EMSCRIPTEN_USE_PORT_CONTRIB_GLFW3) && __has_include(<GLFW/emscripten_glfw3.h>)
 #include <GLFW/emscripten_glfw3.h>
 #else
-// Newer Emscripten versions only collect --use-port in cmdline options and apply
-// it in emcc.py, which emscan-deps.py does not do. CMake therefore scans this
-// file without the contrib.glfw3 include directory or its define. Declare the
-// single C entry point we use so scanning succeeds; the real header is used
-// whenever the port is available.
+
 extern "C" int emscripten_glfw_make_canvas_resizable(GLFWwindow* window,
 	const char* canvasResizeSelector,
 	const char* handleSelector);
-#endif
+#endif // #ifdef EE_PLATFORM_WEB
+
 #endif
 
 #include <ElevateEngine/Platform/OpenGL/Context/OpenGLContext.h>
