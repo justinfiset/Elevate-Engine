@@ -158,7 +158,7 @@ namespace Elevate
 		RendererBackend::Register();
 		m_modules->Configure(*m_Provider);
 
-		Renderer::Init(m_Window->GetWidth(), m_Window->GetHeight());
+		Renderer::Init(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
 		SoundEngine::Init(); // todo move to audio module DI config
 
 		CreateLayers();
@@ -218,7 +218,7 @@ namespace Elevate
 
 			// If not in the editor, dump the content of the main color buffer to the main buffer
 #ifndef EE_EDITOR_BUILD
-			Renderer::Present(m_Window->GetWidth(), m_Window->GetHeight());
+			Renderer::Present(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
 #endif
 
 			// imgui

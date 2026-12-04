@@ -46,6 +46,7 @@ function(ee_web_compile_settings target)
   # All objects linked into a pthreaded Wasm binary must agree on atomics,
   # bulk-memory and SIMD target features, including vendored static libraries.
   target_compile_options(${target} PRIVATE
+    --use-port=contrib.glfw3
     -pthread -matomics -mbulk-memory -msimd128 -msse4.1
     $<$<OR:$<CONFIG:Editor_Debug>,$<CONFIG:Debug>>:-O2>
   )
