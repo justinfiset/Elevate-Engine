@@ -35,6 +35,8 @@ export namespace Elevate
 		glm::mat4 View;
 		glm::mat4 Projection;
 		glm::mat4 ViewProj;
+		glm::mat4 InverseView;
+		glm::mat4 InverseProjection;
 
 		std::array<glm::mat4, SHADOW_CASCADE_COUNT> LightSpaceMatrices;
 		std::array<float, SHADOW_CASCADE_COUNT> CascadeSplitDepths;
@@ -49,17 +51,32 @@ export namespace Elevate
 	public:
 		using APIFactory = std::unique_ptr<RendererAPI> (*)();
 
-		static void SetAPIFactory(APIFactory factory) { s_apiFactory = factory; }
+		static void SetAPIFactory(APIFactory factory)
+		{
+			s_apiFactory = factory;
+		}
 		static std::unique_ptr<RendererAPI> CreateAPI();
 
-		inline static RendererAPI::GraphicAPI GetAPI() { return RendererAPI::GetAPI(); }
+		inline static RendererAPI::GraphicAPI GetAPI()
+		{
+			return RendererAPI::GetAPI();
+		}
 
 		static void Init(uint32_t width, uint32_t height);
+		static void SetScreenSpaceReflectionsEnabled(bool enabled)
+		{
+			s_ssrEnabled = enabled;
+		}
+		static bool AreScreenSpaceReflectionsEnabled()
+		{
+			return s_ssrEnabled;
+		}
 
 	private:
 		static void InitShadowRenderer();
 		static void InitLightingRenderer(uint32_t width, uint32_t height);
 		static void InitSSAORenderer(uint32_t width, uint32_t height);
+		static void InitSSRRenderer(uint32_t width, uint32_t height);
 		static void InitBloomRenderer(uint32_t width, uint32_t height);
 		static void InitBloomFramebuffers(uint32_t width, uint32_t height);
 
@@ -122,6 +139,7 @@ export namespace Elevate
 		static void RenderGeometry();
 		static void RenderLighting();
 		static void RenderSSAO();
+		static void RenderSSR();
 		static void RenderBloom();
 		static void RenderComposition();
 #ifdef EE_EDITOR_BUILD
@@ -156,6 +174,9 @@ export namespace Elevate
 		// Liighting
 		static std::unique_ptr<Framebuffer> s_lightPassFramebuffer;
 		static std::shared_ptr<Shader> s_lightPassShader;
+		static std::unique_ptr<Framebuffer> s_ssrFramebuffer;
+		static std::shared_ptr<Shader> s_ssrShader;
+		static bool s_ssrEnabled;
 
 		// SSAO
 		static std::vector<glm::vec3> s_ssaoKernel;

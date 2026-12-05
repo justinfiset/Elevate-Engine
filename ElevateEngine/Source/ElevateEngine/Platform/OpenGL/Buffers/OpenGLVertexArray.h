@@ -21,6 +21,7 @@ namespace Elevate
 		virtual void SetIndexBuffer(const std::shared_ptr<IndexBuffer>& indexBuffer) override;
 
 		void LinkAttribute(uint32_t layout, uint32_t size, uint32_t type, bool normalized, uint32_t stride, const void* offset) const;
+
 	private:
 		unsigned int m_RendererID;
 	};

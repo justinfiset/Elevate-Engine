@@ -137,6 +137,12 @@ function(ee_wwise_configure_engine target)
   file(GLOB_RECURSE wwiseSampleHeaders CONFIGURE_DEPENDS
     "${ee_wwise_dest}/*.h"
   )
+
+  # The platform sample provides the real profiler hooks and the Common sample
+  # provides a stub with the same symbols. Compiling both gives LNK4006.
+  list(FILTER wwiseSampleSources EXCLUDE REGEX "AkPlatformProfilerHookStubs[.]c(pp)?$")
+  list(FILTER wwiseSampleHeaders EXCLUDE REGEX "AkPlatformProfilerHookStubs[.]h$")
+
   target_sources(${target} PRIVATE ${wwiseSampleSources} ${wwiseSampleHeaders})
   ee_source_group_tree("${ee_wwise_dest}" "Dependencies/Wwise/SoundEngine"
     ${wwiseSampleSources} ${wwiseSampleHeaders})

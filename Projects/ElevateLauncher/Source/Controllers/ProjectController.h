@@ -38,8 +38,8 @@ namespace EL
 	class ProjectController
 	{
 	private:
-		static constexpr std::string_view DocumentationURL	= "https://justinfiset.github.io/Elevate-Engine/";
-		static constexpr std::string_view IssueReportURL	= "https://github.com/justinfiset/Elevate-Engine/issues";
+		static constexpr std::string_view DocumentationURL = "https://justinfiset.github.io/Elevate-Engine/";
+		static constexpr std::string_view IssueReportURL = "https://github.com/justinfiset/Elevate-Engine/issues";
 		static constexpr std::string_view RateEngineURL = "https://github.com/justinfiset/Elevate-Engine/discussions/128";
 
 		ProjectManager& m_manager;
@@ -50,9 +50,11 @@ namespace EL
 
 		std::future<bool> m_creationFuture;
 		bool m_isCreating = false;
+
 	public:
-		ProjectController(ProjectManager& manager)
-			: m_manager(manager) { }
+		ProjectController(ProjectManager& manager) : m_manager(manager)
+		{
+		}
 
 		// Loading
 		bool IsLoading();
@@ -66,7 +68,9 @@ namespace EL
 		std::vector<ProjectTemplate> GetProjectTemplates();
 
 		// Project Managment
-		void OpenSelectedProject() {} // todo impl
+		void OpenSelectedProject()
+		{
+		} // todo impl
 		bool CreateNewProject(const ProjectCreationProps& props);
 		const std::vector<Project>& GetProjectList();
 		void RemoveProjectFromList(uint32_t projectId);

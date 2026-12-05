@@ -2,6 +2,7 @@ layout(location = 0) out vec4 o_Occlusion;
 
 uniform sampler2D gDepth;
 uniform sampler2D gNormal;
+uniform sampler2D gMaterial;
 
 uniform sampler2D noiseTexture;
 uniform vec2 noiseScale;
@@ -31,6 +32,18 @@ vec3 ReconstructViewPosition(vec2 uv, float depth)
     return viewPos.xyz / viewPos.w;
 }
 
+vec3 UnpackFlatNormal(float packedValue)
+{
+    float ex = mod(packedValue, 32.0);
+    float ey = floor(packedValue / 32.0);
+    vec2 n = vec2(ex, ey) / 31.0 * 2.0 - 1.0;
+    vec3 result = vec3(n.x, n.y, 1.0 - abs(n.x) - abs(n.y));
+    float t = clamp(-result.z, 0.0, 1.0);
+    result.x += t * (result.x >= 0.0 ? -1.0 : 1.0);
+    result.y += t * (result.y >= 0.0 ? -1.0 : 1.0);
+    return normalize(result);
+}
+
 void main()
 {
     float depth = texture(gDepth, v_TexCoord).r;
@@ -42,8 +55,8 @@ void main()
 
     vec3 fragPos = ReconstructViewPosition(v_TexCoord, depth);
 
-    vec3 worldNormal = texture(gNormal, v_TexCoord).xyz * 2.0 - 1.0;
-    vec3 normal = normalize(mat3(view) * worldNormal); 
+    vec3 worldNormal = UnpackFlatNormal(texture(gMaterial, v_TexCoord).a);
+    vec3 normal = normalize(mat3(view) * worldNormal);
 
     vec3 randomVec = texture(noiseTexture, v_TexCoord * noiseScale).xyz;
     randomVec = normalize(randomVec * 2.0 - 1.0);

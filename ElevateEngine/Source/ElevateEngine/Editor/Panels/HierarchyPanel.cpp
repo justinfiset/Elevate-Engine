@@ -22,9 +22,10 @@ import Elevate.Editor.Widgets.ContextMenu;
 
 namespace Elevate::Editor
 {
-	void HierarchyPanel::DrawTreeHierarchy(const EEObjectPtr<GameObject>& object)
+	void HierarchyPanel::DrawTreeHierarchy(EEObjectPtr<GameObject> object)
 	{
-		ImGuiTreeNodeFlags nodeFlags = ImGuiTreeNodeFlags_FramePadding | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow;
+		ImGuiTreeNodeFlags nodeFlags =
+			ImGuiTreeNodeFlags_FramePadding | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow;
 
 		if (object->HasChild())
 		{
@@ -82,7 +83,14 @@ namespace Elevate::Editor
 
 			if (Widgets::ContextMenu::BeginOnItem("HierarchyPanelContextMenu"))
 			{
-				if (ImGui::MenuItem("Delete")) { object->Destroy(); }
+				if (ImGui::MenuItem("Delete"))
+				{
+					if (EditorLayer::Get().GetSelectedObject().lock().get() == object.get())
+					{
+						EditorLayer::Get().SelectObject(nullptr);
+					}
+					object->Destroy();
+				}
 				if (ImGui::MenuItem("Rename"))
 				{
 					m_renaming = true;
@@ -125,6 +133,8 @@ namespace Elevate::Editor
 
 	void HierarchyPanel::OnImGuiRender()
 	{
+		EditorPanel::OnImGuiRender();
+
 		ImGui::Begin("Hierarchy");
 
 		// todo retreive with dependency injection in the future

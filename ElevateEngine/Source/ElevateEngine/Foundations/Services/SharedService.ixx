@@ -10,6 +10,6 @@ import :ServiceInstance;
 
 export namespace Elevate
 {
-    template <typename T>
-    using SharedService = std::shared_ptr<T>;
+	template <typename T>
+	using SharedService = std::shared_ptr<T>;
 }

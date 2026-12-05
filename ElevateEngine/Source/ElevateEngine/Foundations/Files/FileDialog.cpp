@@ -53,7 +53,8 @@ namespace Elevate
 		m_result = result;
 	}
 
-	std::string FileDialog::RequestOpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription, bool allowMultiple)
+	std::string FileDialog::RequestOpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+		const std::string& filterDescription, bool allowMultiple)
 	{
 		if (ValidateImpl())
 		{
@@ -62,7 +63,8 @@ namespace Elevate
 		return "";
 	}
 
-	std::string FileDialog::RequestSaveFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
+	std::string FileDialog::RequestSaveFile(
+		const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
 	{
 		if (ValidateImpl())
 		{

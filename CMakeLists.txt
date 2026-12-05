@@ -23,6 +23,18 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<OR:$<CONFIG:Debug>,$<CONFIG:Editor_Debug>>:Debug>")
 set(CMAKE_CONFIGURATION_TYPES "Editor_Debug;Editor_Release;Debug;Release;Dist" CACHE STRING "Elevate configurations" FORCE)
 
+# CMake's default debug-information mapping only covers the built-in Debug and
+# RelWithDebInfo configurations. Without an explicit entry the custom Editor_Debug
+# configuration never receives /Zi, so its PDB has no line information and source
+# breakpoints cannot bind.
+set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo,Editor_Debug>:ProgramDatabase>")
+
+# With /Zi every parallel cl.exe writes the same PDB; /FS serializes those
+# writes so multi-file targets (Wwise, assimp, the engine) cannot fail with C1041.
+if(MSVC)
+  add_compile_options("$<$<CONFIG:Editor_Debug>:/FS>")
+endif()
+
 set(CMAKE_C_FLAGS_EDITOR_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_EDITOR_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
 set(CMAKE_EXE_LINKER_FLAGS_EDITOR_DEBUG "${CMAKE_EXE_LINKER_FLAGS_DEBUG}")
@@ -46,11 +58,14 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(ElevateConfig)
+include(Format)
 include(ResourceGen)
 include(Dependencies)
 include(ProjectHelpers)
 include(Wwise)
 include(WebLaunch)
+
+ee_add_format_targets()
 
 # Module sources must exist when CMake generates the build graph.
 ee_generate_resources(

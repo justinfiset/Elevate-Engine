@@ -6,19 +6,23 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
+#include "FirstPerson/FirstPersonCamera.h"
+#include "FirstPerson/FirstPersonController.h"
+
 #include <ElevateEngine.h>
 
 class DebugLayer : public Elevate::SceneLayer
 {
 public:
 	Elevate::EEObjectPtr<Elevate::Shader> m_shader;
+
 private:
 	std::shared_ptr<Elevate::GameObject> m_DemoObject;
 	std::shared_ptr<Elevate::GameObject> m_demoCube;
 	std::shared_ptr<Elevate::GameObject> m_PointLightObject;
+
 public:
-	explicit DebugLayer(std::shared_ptr<Elevate::SceneManager> sceneManager)
-		: SceneLayer(sceneManager, sceneManager->CreateScene("Demo Scene"))
+	explicit DebugLayer(std::shared_ptr<Elevate::SceneManager> sceneManager) : SceneLayer(sceneManager, sceneManager->CreateScene("Demo Scene"))
 	{
 	}
 
@@ -28,9 +32,9 @@ public:
 
 		Elevate::MaterialPtr material = Elevate::MaterialRegistry::LoadMaterial(m_shader);
 
-		auto lighting = m_scene->EmplaceContext<Elevate::SceneLighting>();
-		auto env = m_scene->EmplaceContext<Elevate::SceneEnvironment>();
-		env.SetCubemap("engine://Cubemap/default.sky");
+		auto& lighting = m_scene->EmplaceContext<Elevate::SceneLighting>();
+		auto& env = m_scene->EmplaceContext<Elevate::SceneEnvironment>();
+		env.SetCubemap("content://Cubemap/teide_reflections.sky");
 		// TODO impl dans un API a part entiere
 		//tinyfd_messageBox(
 		//    "Erreur",
@@ -40,48 +44,86 @@ public:
 		//    1
 		//);
 
-		Elevate::EEObjectPtr<Elevate::Shader> colorShader = Elevate::Shader::CreateFromFiles(
-			"engine://Shaders/DefaultLitShader.vert",
-			"content://Shaders/ColorTest.frag"
-		);
+		Elevate::EEObjectPtr<Elevate::Shader> colorShader =
+			Elevate::Shader::CreateFromFiles("engine://Shaders/DefaultLitShader.vert", "content://Shaders/ColorTest.frag");
 		Elevate::MaterialPtr orangeEmissiveMat = Elevate::MaterialRegistry::LoadMaterial(colorShader);
 		orangeEmissiveMat->Set("u_Color", glm::vec3(5.0f, 1.0f, 0.1f));
 
+		auto addStaticBoxCollider = [](const std::shared_ptr<Elevate::GameObject>& object, const glm::vec3& size, const glm::vec3& center)
+		{
+			auto& collider = object->AddComponent<Elevate::BoxCollider>(size);
+			collider.SetCenter(center);
+
+			if (auto* rigidbody = object->GetComponent<Elevate::Rigidbody>())
+			{
+				rigidbody->SetType(Elevate::RigidbodyType::Static);
+			}
+		};
+
 		auto emissiveCube = Elevate::GameObject::Create("Emissive Cube", m_scene);
 		emissiveCube->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Cube, orangeEmissiveMat);
-		emissiveCube->SetPosition({ 3.0f, 1.0f, -4.0f });
-		emissiveCube->SetScale({ 0.8f, 0.8f, 0.8f });
+		emissiveCube->SetPosition({3.0f, 1.0f, -4.0f});
+		emissiveCube->SetScale({0.8f, 0.8f, 0.8f});
+		addStaticBoxCollider(emissiveCube, glm::vec3(0.8f), glm::vec3(0.0f));
 
 		// Backpack
 		m_DemoObject = Elevate::GameObject::Create("Backpack", m_scene);
 		Elevate::Model& demoModel = m_DemoObject->AddComponent<Elevate::Model>("Content/Models/backpack.obj", material);
-		m_DemoObject->SetPosition({ 0.0f, 0.0f, -4.0f });
+		m_DemoObject->SetScale({0.45f, 0.45f, 0.45f});
+		m_DemoObject->SetPosition({0.0f, 0.9f, -4.0f});
+		addStaticBoxCollider(m_DemoObject, glm::vec3(1.68f, 2.08f, 1.56f), glm::vec3(0.0f, 0.26f, -0.42f));
 
 		m_demoCube = Elevate::GameObject::Create("Cube", m_scene);
 		Elevate::Model& demoModel1 = m_demoCube->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Cube);
-		Elevate::Camera& cam = m_demoCube->AddComponent<Elevate::Camera>();
-		m_demoCube->SetPosition({ 0.0f, 0.0f, 0.0f });
-		m_demoCube->SetRotation({ 0.0, -90.0f, 0.0f });
+		// Keep the cube out of the player's capsule at spawn. The camera looks
+		// along +X, so this puts the cube a couple of metres straight ahead.
+		m_demoCube->SetPosition({2.0f, 0.6f, 0.0f});
+		m_demoCube->SetRotation({0.0, -90.0f, 0.0f});
+		addStaticBoxCollider(m_demoCube, glm::vec3(1.0f), glm::vec3(0.0f));
 
 		// point light
 		m_PointLightObject = Elevate::GameObject::Create("Point Light", m_scene);
 		m_PointLightObject->SetParent(m_DemoObject);
-		m_PointLightObject->SetPosition({ -2.0f, 0.0f, 2.0f });
+		m_PointLightObject->SetPosition({-2.0f, 0.0f, 2.0f});
 		Elevate::PointLight& pointLight = m_PointLightObject->AddComponent<Elevate::PointLight>(glm::vec3(1.0f, 1.0f, 1.0f));
 		pointLight.SetIntensity(0.1f);
 
 		auto m_dirLightObj = Elevate::GameObject::Create("Directional Light", m_scene);
-		Elevate::DirectionalLight& dirLight = m_dirLightObj->AddComponent<Elevate::DirectionalLight>(
-			glm::vec3(1.0f, 1.0f, 1.0f)
-		);
-		dirLight.SetIntensity(0.5f);
-		m_dirLightObj->SetPosition({ 7.0f, 4.0f, 6.0f });
-		m_dirLightObj->SetRotation({ 0.0f, 45.0f, 45.0f });
+		Elevate::DirectionalLight& dirLight = m_dirLightObj->AddComponent<Elevate::DirectionalLight>(glm::vec3(1.0f, 1.0f, 1.0f));
+		dirLight.SetIntensity(1.0f);
+		m_dirLightObj->SetPosition({7.0f, 4.0f, 6.0f});
+		m_dirLightObj->SetRotation({0.0f, 45.0f, 45.0f});
 
 		auto plane = Elevate::GameObject::Create("Terrain", m_scene);
 		plane->AddComponent<Elevate::Model>(Elevate::PrimitiveType::Plane);
-		plane->SetScale({ 30.0f, 1.0f, 30.0f });
-		plane->SetPosition({ 0.0f, 0.1f, 0.0f });
+		plane->SetScale({30.0f, 1.0f, 30.0f});
+		plane->SetPosition({0.0f, 0.1f, 0.0f});
+		plane->AddComponent<Elevate::PlaneCollider>(glm::vec3(30.0f, 0.0f, 30.0f));
+		if (auto* rigidbody = plane->GetComponent<Elevate::Rigidbody>())
+		{
+			rigidbody->SetType(Elevate::RigidbodyType::Static);
+		}
+
+		auto player = Elevate::GameObject::Create("Player", m_scene);
+		auto* playerController = &player->AddComponent<Sandbox::FirstPersonController>();
+
+		auto playerVisual = Elevate::GameObject::Create("Player Visual", m_scene, player);
+		playerVisual->AddComponent<Elevate::Model>(
+			playerController->GetCapsuleRadius(), playerController->GetCapsuleHalfHeight(), playerController->GetCapsuleCenterY());
+		// Floor top is y=0.1 and the capsule is 1.7 tall, so the root must be
+		// at 1.8 for the feet to rest on the floor instead of starting inside it.
+		player->SetPosition({0.0f, 1.8f, 0.0f});
+
+		auto* playerCollider = &player->AddComponent<Elevate::CapsuleCollider>(playerController->GetCapsuleRadius(), playerController->GetCapsuleHalfHeight());
+		playerCollider->SetCenter({0.0f, playerController->GetCapsuleCenterY(), 0.0f});
+
+		if (auto* rigidbody = player->GetComponent<Elevate::Rigidbody>())
+		{
+			rigidbody->SetType(Elevate::RigidbodyType::Kinematic);
+		}
+
+		auto playerCamera = Elevate::GameObject::Create("Player Camera", m_scene, player);
+		playerCamera->AddComponent<Sandbox::FirstPersonCamera>();
 
 		SceneLayer::OnAttach();
 	}
@@ -104,23 +146,24 @@ public:
 			}
 			break;
 		}
-		default: break;
+		default:
+			break;
 		}
 
 		SceneLayer::OnEvent(event);
 	}
 };
 
-class Sandbox : public Elevate::Application
+class SandboxApp : public Elevate::Application
 {
 public:
-	Sandbox()
+	SandboxApp()
 	{
 #ifdef EE_USES_WWISE
 		Elevate::SoundEngine::SetImplementation(new Elevate::WwiseSoundEngine());
 #endif
 	}
-	~Sandbox() = default;
+	~SandboxApp() = default;
 
 	void OnCreateLayers() override
 	{
@@ -131,5 +174,5 @@ public:
 
 Elevate::Application* Elevate::CreateApplication()
 {
-	return new Sandbox();
+	return std::make_unique<SandboxApp>().release();
 }

@@ -26,7 +26,7 @@ namespace Elevate
 	protected:
 		std::unique_ptr<WwiseFileDataSource> m_fileDataSource;
 		// this is to complement the file datasource, fetching informations from the .json generated in parralel with banks.
-		std::unique_ptr<WwiseProjectDBDataSource> m_projectDataSource; 
+		std::unique_ptr<WwiseProjectDBDataSource> m_projectDataSource;
 	};
 }
 

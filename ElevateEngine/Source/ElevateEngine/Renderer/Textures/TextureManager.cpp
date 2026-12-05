@@ -30,10 +30,11 @@ import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Services;
 import Elevate.Foundations.Tasks;
 
-namespace Elevate {
+namespace Elevate
+{
 	TextureManager::TextureManager()
 	{
-		m_defaultTexture = Texture::CreateFromColor({ 1.0, 1.0, 1.0, 1.0 }, "default");
+		m_defaultTexture = Texture::CreateFromColor({1.0, 1.0, 1.0, 1.0}, "default");
 
 		CoreLogger::Info("Texture Manager Initialized.");
 	}
@@ -48,13 +49,7 @@ namespace Elevate {
 		int height = 0;
 		int channels = 0;
 
-		unsigned char* data = stbi_load(
-			meta.Path.c_str(),
-			&width,
-			&height,
-			&channels,
-			0
-		);
+		unsigned char* data = stbi_load(meta.Path.c_str(), &width, &height, &channels, 0);
 
 #ifdef EE_PLATFORM_WEB
 		// Large source textures make glGenerateMipmap the dominant upload cost on Web.
@@ -62,8 +57,7 @@ namespace Elevate {
 		constexpr int maxTextureDimension = 1024;
 		if (data && (width > maxTextureDimension || height > maxTextureDimension))
 		{
-			const float scale = static_cast<float>(maxTextureDimension) /
-				static_cast<float>(std::max(width, height));
+			const float scale = static_cast<float>(maxTextureDimension) / static_cast<float>(std::max(width, height));
 			const int resizedWidth = std::max(1, static_cast<int>(static_cast<float>(width) * scale));
 			const int resizedHeight = std::max(1, static_cast<int>(static_cast<float>(height) * scale));
 
@@ -77,10 +71,7 @@ namespace Elevate {
 				layout = STBIR_RGB;
 			}
 
-			unsigned char* resized = stbir_resize_uint8_linear(
-				data, width, height, 0,
-				nullptr, resizedWidth, resizedHeight, 0,
-				layout);
+			unsigned char* resized = stbir_resize_uint8_linear(data, width, height, 0, nullptr, resizedWidth, resizedHeight, 0, layout);
 
 			if (resized)
 			{
@@ -101,17 +92,19 @@ namespace Elevate {
 
 		switch (channels)
 		{
-		case 1: format = TextureFormat::GRAYSCALE; break;
-		case 3: format = TextureFormat::RGB; break;
-		case 4: format = TextureFormat::RGBA; break;
+		case 1:
+			format = TextureFormat::GRAYSCALE;
+			break;
+		case 3:
+			format = TextureFormat::RGB;
+			break;
+		case 4:
+			format = TextureFormat::RGBA;
+			break;
 		}
 
 		TextureLoadResult result;
-		result.meta = TextureMetadataBuilder(meta)
-			.size(width, height)
-			.Format(format)
-			.State(data ? TextureState::Loaded : TextureState::Failed)
-			.Build();
+		result.meta = TextureMetadataBuilder(meta).size(width, height).Format(format).State(data ? TextureState::Loaded : TextureState::Failed).Build();
 
 		result.data = data;
 		TextureManager& manager = instance();
@@ -149,11 +142,7 @@ namespace Elevate {
 
 	std::shared_ptr<Texture> TextureManager::LoadTextureAsync(const std::string& path, TextureType usage)
 	{
-		TextureMetadata meta = TextureMetadataBuilder()
-			.Name(std::filesystem::path(path).filename().string())
-			.Usage(usage)
-			.Source(TextureSource::File)
-			.Build();
+		TextureMetadata meta = TextureMetadataBuilder().Name(std::filesystem::path(path).filename().string()).Usage(usage).Source(TextureSource::File).Build();
 
 		return LoadTextureAsyncInternal(path, std::move(meta));
 	}
@@ -187,12 +176,13 @@ namespace Elevate {
 
 		auto texture = Texture::CreateFromData(nullptr, meta);
 
-		s_scheduler->Submit(
-			TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "LoadTexture" + path),
-			[meta = std::move(meta)]() mutable
-			{
-				instance().LoadTextureTask(std::move(meta));
-			});
+		if (!s_scheduler)
+		{
+			return nullptr;
+		}
+
+		s_scheduler->Submit(TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "LoadTexture" + path),
+			[meta = std::move(meta)]() mutable { instance().LoadTextureTask(std::move(meta)); });
 
 		return texture;
 	}
@@ -225,19 +215,11 @@ namespace Elevate {
 			{
 				if (result.meta.State == TextureState::Loaded)
 				{
-					CoreLogger::Info(
-						"Loaded texture : {}, {}x{}",
-						result.meta.Path,
-						result.meta.Width,
-						result.meta.Height
-					);
+					CoreLogger::Info("Loaded texture : {}, {}x{}", result.meta.Path, result.meta.Width, result.meta.Height);
 				}
 				else
 				{
-					CoreLogger::Error(
-						"Failed to load texture : {}",
-						result.meta.Path
-					);
+					CoreLogger::Error("Failed to load texture : {}", result.meta.Path);
 				}
 
 				texture->SetData(result.data, result.meta);

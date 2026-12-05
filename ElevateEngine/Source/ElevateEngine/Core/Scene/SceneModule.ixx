@@ -21,10 +21,13 @@ import Elevate.Editor.Resources;
 import Elevate.Editor.Types.EditorTypeTrait;
 #endif
 import Elevate.Foundations.Assert;
+import Elevate.Foundations.Bytes;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Enums;
+import Elevate.Foundations.Guid;
 import Elevate.Foundations.Services;
 import Elevate.Renderer.Texture;
+import Elevate.Serialization.JsonSerializer;
 import Elevate.Serialization.PropertyField;
 
 export import :Fwd;
@@ -37,4 +40,5 @@ export import :GameObject;
 
 export import :Scene;
 export import :SceneManager;
+export import :SceneSerializer;
 export import :SceneType;

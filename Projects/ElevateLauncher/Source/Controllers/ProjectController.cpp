@@ -45,7 +45,8 @@ namespace EL
 	std::vector<ProjectTemplate> ProjectController::GetProjectTemplates()
 	{
 		auto templates = m_manager.GetProjectTemplates();
-		if (templates.empty()) {
+		if (templates.empty())
+		{
 			PushNotification("No project template found.", Notification::MsgType::Warning);
 		}
 		return templates;
@@ -74,9 +75,7 @@ namespace EL
 		}
 
 		m_isCreating = true;
-		m_creationFuture = std::async(std::launch::async, [this, props]() {
-			return m_manager.CreateNewProject(props);
-			});
+		m_creationFuture = std::async(std::launch::async, [this, props]() { return m_manager.CreateNewProject(props); });
 
 		return true;
 	}
@@ -108,7 +107,8 @@ namespace EL
 
 	void ProjectController::PushNotification(const std::string& msg, Notification::MsgType type)
 	{
-		if (msg.empty()) return;
+		if (msg.empty())
+			return;
 		Notification notification;
 		notification.Id = m_nextNotificationId++;
 		notification.Message = msg;

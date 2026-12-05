@@ -9,7 +9,8 @@ namespace Elevate
 {
 	WwiseMergedDataSource::WwiseMergedDataSource(std::string& wwiseProjectPath, std::string& rootOutputPath, std::string& platform)
 	{
-		m_fileDataSource.reset(new WwiseFileDataSource(wwiseProjectPath));;
+		m_fileDataSource.reset(new WwiseFileDataSource(wwiseProjectPath));
+		;
 		m_projectDataSource.reset(new WwiseProjectDBDataSource(rootOutputPath, platform));
 	}
 

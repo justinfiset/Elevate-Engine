@@ -1,8 +1,11 @@
 module;
 
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #include <format>
+#include <string>
+#include <optional>
 
 #include "imgui.h"
 #include <glm/glm.hpp>
@@ -17,6 +20,10 @@ import Elevate.Core.Scene;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Core.Events.KeyEvent;
+import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Guid;
+import Elevate.Foundations.Paths;
+import Elevate.Foundations.Files.FileDialog;
 // Renderer
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Meshes.Mesh;
@@ -32,10 +39,13 @@ import Elevate.Input;
 // Editor
 import Elevate.Editor.Camera;
 import Elevate.Editor.Commands.GameobjectCommand;
+import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.ScenePreviewRenderer;
+import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
 import Elevate.Editor.Resources;
 // Panels
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Panels.AnalyserPanel;
 import Elevate.Editor.Panels.ScenePanel;
 import Elevate.Editor.Panels.HierarchyPanel;
@@ -51,43 +61,319 @@ namespace Elevate::Editor
 	EditorLayer::EditorLayer()
 	{
 		s_Instance = this;
+
+		AssetOpenSystem::RegisterHandler("eescene",
+			[](const std::string& path)
+			{
+				EditorLayer::Get().RequestOpenScene(path);
+				return true;
+			});
+
 		CameraManager::SetEditorCameraProvider([]() -> Camera* { return EditorLayer::Get().GetCamera(); });
-		ScenePreviewRenderer::SetSceneManagerProvider([]() -> std::shared_ptr<SceneManager> {
-			return Application::Get().GetServices().Resolve<SceneManager>();
-		});
+		ScenePreviewRenderer::SetSceneManagerProvider(
+			[]() -> std::shared_ptr<SceneManager> { return Application::Get().GetServices().Resolve<SceneManager>(); });
 		m_playTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Play);
 		m_pauseTexture = Texture::CreateFromFile(Resources::Icons::Light::Pause);
 		m_stopTexture = Texture::CreateFromFile(Resources::Icons::Light::Stop);
 		m_coloredStopTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Stop);
 
-		ShaderManager::LoadShader(
-			"editor/billboard",
-			"editor://Shaders/Billboard.vert",
-			"editor://Shaders/Billboard.frag"
-		);
+		ShaderManager::LoadShader("editor/billboard", "editor://Shaders/Billboard.vert", "editor://Shaders/Billboard.frag");
 
 		InitUI();
 	}
 
 	void EditorLayer::InitUI()
 	{
-		CreateWidget<ConsolePanel>();
-		CreateWidget<HierarchyPanel>();
-		CreateWidget<ScenePanel>();
-		CreateWidget<AnalyserPanel>();
-		CreateWidget<AssetBrowserPanel>();
-		CreateWidget<StatisticsPanel>();
-		CreateWidget<ProfilerPanel>();
+		CreatePanel<ConsolePanel>();
+		CreatePanel<HierarchyPanel>();
+		m_scenePanel = &CreatePanel<ScenePanel>();
+		CreatePanel<AnalyserPanel>();
+		m_assetBrowserPanel = &CreatePanel<AssetBrowserPanel>();
+		CreatePanel<StatisticsPanel>();
+		CreatePanel<ProfilerPanel>();
 
 #ifdef EE_USES_WWISE
-		CreateWidget<WwiseBrowserPanel>();
+		CreatePanel<WwiseBrowserPanel>();
 #endif // #ifdef EE_USES_WWISE
+	}
+
+	namespace
+	{
+		std::string EnsureSceneExtension(std::string path)
+		{
+			const std::string extension = ".eescene";
+			if (path.size() >= extension.size() && path.compare(path.size() - extension.size(), extension.size(), extension) == 0)
+			{
+				return path;
+			}
+
+			return path + extension;
+		}
+
+		void PushAccentButtonColors(const ImVec4& color)
+		{
+			ImGui::PushStyleColor(ImGuiCol_Button, color);
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
+		}
+
+		void PopAccentButtonColors()
+		{
+			ImGui::PopStyleColor(3);
+		}
+
+		float SplitModalButtonWidth(size_t buttonCount)
+		{
+			const float spacing = ImGui::GetStyle().ItemSpacing.x;
+			const float available = ImGui::GetContentRegionAvail().x;
+			const float width = (available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
+			return width > 1.0f ? width : 1.0f;
+		}
+	}
+
+	void EditorLayer::RequestSaveSettings()
+	{
+		auto store = Application::Get().GetServices().Resolve<Settings::SettingStore>();
+		auto* userSettings = store->GetUserSettings();
+
+		if (m_assetBrowserPanel)
+		{
+			auto* browser = static_cast<AssetBrowserPanel*>(m_assetBrowserPanel);
+			userSettings->ContentBrowser.LastOpenedFolder = browser->GetCurrentPath().string();
+		}
+
+		if (m_sceneManager && !m_currentScenePath.empty())
+		{
+			if (const std::shared_ptr<Scene> currentScene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+			{
+				userSettings->Scene.LastOpenedScene = currentScene->GetGuid();
+			}
+		}
+
+		store->SaveSettings();
+	}
+
+	void EditorLayer::RestoreUserSettings()
+	{
+		auto store = Application::Get().GetServices().Resolve<Settings::SettingStore>();
+		const auto* userSettings = store->GetUserSettings();
+
+		if (m_assetBrowserPanel)
+		{
+			auto* browser = static_cast<AssetBrowserPanel*>(m_assetBrowserPanel);
+			browser->SetCurrentPath(userSettings->ContentBrowser.LastOpenedFolder);
+		}
+
+		const Guid lastSceneGuid = userSettings->Scene.LastOpenedScene;
+		if (!lastSceneGuid.IsValid())
+		{
+			return;
+		}
+
+		const std::string scenePath = SceneSerializer::FindSceneFileByGuid(lastSceneGuid, Paths::Content().string());
+		if (scenePath.empty())
+		{
+			CoreLogger::Warn("Editor: could not find the last opened scene '{}'.", lastSceneGuid.ToString());
+			return;
+		}
+
+		if (LoadSceneFromFile(scenePath))
+		{
+			AssetBrowserPanel::RequestRefresh();
+			CoreLogger::Info("Editor: reopened the last scene '{}'.", scenePath);
+		}
+	}
+
+	void EditorLayer::RequestSaveScene(bool openAfterSave)
+	{
+		if (!openAfterSave)
+		{
+			m_sceneToOpenAfterSave.clear();
+		}
+
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot save a scene: no runtime scene is active.");
+			return;
+		}
+
+		m_pendingSceneSave = true;
+		FileDialog::RequestSaveFile("Save scene", m_currentScenePath.empty() ? "content://" : m_currentScenePath, {"*.eescene"}, "Elevate Scene (*.eescene)");
+	}
+
+	void EditorLayer::RequestOpenScene()
+	{
+		m_pendingSceneSave = false;
+		m_sceneToOpenAfterSave.clear();
+		FileDialog::RequestOpenFile(
+			"Open scene", m_currentScenePath.empty() ? "content://" : m_currentScenePath, {"*.eescene"}, "Elevate Scene (*.eescene)", false);
+	}
+
+	void EditorLayer::RequestOpenScene(const std::string& path)
+	{
+		if (path.empty())
+		{
+			return;
+		}
+
+		m_pendingSceneOpenPath = EnsureSceneExtension(path);
+		m_openScenePrompt = true;
+	}
+
+	bool EditorLayer::SaveSceneToFile(const std::string& path)
+	{
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot save a scene: no runtime scene is active.");
+			return false;
+		}
+
+		EditorViewRecord view;
+		view.Position = m_CameraObject->GetPosition();
+		view.Rotation = m_CameraObject->GetRotationQuat();
+
+		if (!SceneSerializer::SaveToFile(path, *scene, &view))
+		{
+			return false;
+		}
+
+		m_currentScenePath = path;
+		AssetBrowserPanel::RequestRefresh();
+		RequestSaveSettings();
+		return true;
+	}
+
+	bool EditorLayer::LoadSceneFromFile(const std::string& path)
+	{
+		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			CoreLogger::Error("Cannot load a scene: no runtime scene is active.");
+			return false;
+		}
+
+		std::optional<EditorViewRecord> view;
+		if (!SceneSerializer::LoadFromFile(path, *scene, &view))
+		{
+			return false;
+		}
+
+		if (view)
+		{
+			m_CameraObject->SetPosition(view->Position);
+			m_CameraObject->SetRotationQuat(view->Rotation);
+			GetCamera()->SyncFromTransform();
+		}
+
+		m_currentScenePath = path;
+		RequestSaveSettings();
+		return true;
+	}
+
+	void EditorLayer::PollSceneFileDialog()
+	{
+		std::string selectedPath;
+		if (!FileDialog::DisplayAndGetResult(selectedPath) || selectedPath.empty())
+			return;
+
+		const bool isSave = m_pendingSceneSave;
+		m_pendingSceneSave = false;
+
+		const std::string path = EnsureSceneExtension(std::move(selectedPath));
+		const bool success = isSave ? SaveSceneToFile(path) : LoadSceneFromFile(path);
+
+		if (success && isSave && !m_sceneToOpenAfterSave.empty())
+		{
+			const std::string nextPath = m_sceneToOpenAfterSave;
+			m_sceneToOpenAfterSave.clear();
+			LoadSceneFromFile(nextPath);
+		}
+	}
+
+	void EditorLayer::DrawSceneOpenConfirmation()
+	{
+		if (m_openScenePrompt)
+		{
+			ImGui::OpenPopup("Save before opening scene?");
+			m_openScenePrompt = false;
+		}
+
+		ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+		if (!ImGui::BeginPopupModal("Save before opening scene?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+		{
+			return;
+		}
+
+		const std::string sceneName = std::filesystem::path(m_pendingSceneOpenPath).filename().string();
+		ImGui::Text("Save the current scene before opening '%s'?", sceneName.c_str());
+		if (m_currentScenePath.empty())
+		{
+			ImGui::TextDisabled("The current scene has not been saved yet.");
+		}
+		else
+		{
+			ImGui::TextDisabled("Current: %s", m_currentScenePath.c_str());
+		}
+		ImGui::Separator();
+
+		const float buttonWidth = SplitModalButtonWidth(3);
+
+		PushAccentButtonColors(ImVec4(0.16f, 0.55f, 0.28f, 1.0f));
+		const bool saveAndOpen = ImGui::Button("Save & Open", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter);
+		PopAccentButtonColors();
+
+		if (saveAndOpen)
+		{
+			const std::string nextPath = m_pendingSceneOpenPath;
+			m_pendingSceneOpenPath.clear();
+
+			if (m_currentScenePath.empty())
+			{
+				m_sceneToOpenAfterSave = nextPath;
+				RequestSaveScene(true);
+			}
+			else if (SaveSceneToFile(m_currentScenePath))
+			{
+				LoadSceneFromFile(nextPath);
+			}
+
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::SameLine();
+		PushAccentButtonColors(ImVec4(0.72f, 0.38f, 0.10f, 1.0f));
+		const bool openWithoutSaving = ImGui::Button("Open without saving", ImVec2(buttonWidth, 0));
+		PopAccentButtonColors();
+
+		if (openWithoutSaving)
+		{
+			const std::string nextPath = m_pendingSceneOpenPath;
+			m_pendingSceneOpenPath.clear();
+			LoadSceneFromFile(nextPath);
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::SameLine();
+		PushAccentButtonColors(ImVec4(0.22f, 0.24f, 0.27f, 1.0f));
+		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape);
+		PopAccentButtonColors();
+
+		if (cancel)
+		{
+			m_pendingSceneOpenPath.clear();
+			ImGui::CloseCurrentPopup();
+		}
+
+		ImGui::EndPopup();
 	}
 
 	void EditorLayer::OnAttach()
 	{
 		SetDarkTheme();
 
+		Application::Get().GetServices().Resolve<Settings::SettingStore>()->LoadSettings();
 		m_sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
 		m_EditorScene = m_sceneManager->CreateScene("Editor", SceneType::EditorScene);
 
@@ -96,14 +382,11 @@ namespace Elevate::Editor
 		m_CameraObject->AddComponent<EditorCamera>(60.0f);
 
 		// Setup the grid shader ///////////////////////////
-		m_GridShader = Shader::CreateFromFiles(
-			"editor://Shaders/grid.vert",
-			"editor://Shaders/grid.frag"
-		);
+		m_GridShader = Shader::CreateFromFiles("editor://Shaders/grid.vert", "editor://Shaders/grid.frag");
 
 		MaterialPtr gridMaterial = MaterialRegistry::LoadMaterial(m_GridShader);
-		gridMaterial->Set<glm::vec4>("lineColor", { 0.9, 0.9, 0.9, 0.5 });
-		gridMaterial->Set<glm::vec4>("backgroundColor", { 0.6, 0.6, 0.6, 0.025 });
+		gridMaterial->Set<glm::vec4>("lineColor", {0.9, 0.9, 0.9, 0.5});
+		gridMaterial->Set<glm::vec4>("backgroundColor", {0.6, 0.6, 0.6, 0.025});
 		//////////////////////////////////////////////
 
 		// Grid
@@ -118,7 +401,14 @@ namespace Elevate::Editor
 		gridMaterial->SetRenderState(gridState);
 		gridMaterial->SetBucket(RenderBucketType::Editor);
 		gridModel.SetMaterial(gridMaterial);
-		m_GridObject->SetScale({ 50, 50, 50 });
+		m_GridObject->SetScale({50, 50, 50});
+
+		RestoreUserSettings();
+	}
+
+	void EditorLayer::Cleanup()
+	{
+		RequestSaveSettings();
 	}
 
 	void EditorLayer::OnUpdate()
@@ -133,12 +423,14 @@ namespace Elevate::Editor
 
 	void EditorLayer::OnRender()
 	{
+		EditorRenderer::BeginFrame();
+
 		// Rendering the editor grid
 		glm::vec3 camPos = m_CameraObject->GetPosition();
 		// todo use materials instead
 		Renderer::BindShader(m_GridShader);
 		m_GridShader->SetProjectionViewMatrix(GetCamera()->GenViewProjectionMatrix());
-		m_GridObject->SetPosition({ camPos.x, 0, camPos.z });
+		m_GridObject->SetPosition({camPos.x, 0, camPos.z});
 
 		m_EditorScene->RenderScene();
 
@@ -156,6 +448,9 @@ namespace Elevate::Editor
 	{
 		ImGuiIO& io = ImGui::GetIO();
 
+		PollSceneFileDialog();
+		DrawSceneOpenConfirmation();
+
 		// MENU
 		if (ImGui::BeginMainMenuBar())
 		{
@@ -163,25 +458,49 @@ namespace Elevate::Editor
 			{
 				// TODO IMPL. FEATURES
 				// TODO handle projects
-				if (ImGui::MenuItem("New project")) { /* Action pour cr�er une nouvelle sc�ne */ }
-				if (ImGui::MenuItem("Open project")) { /* Action pour ouvrir un fichier */ }
-				if (ImGui::MenuItem("Save")) { /* Action pour sauvegarder */ }
-				if (ImGui::MenuItem("Exit")) { exit(0); }
+				if (ImGui::MenuItem("New project"))
+				{
+					RequestSaveSettings();
+					// todo implement
+				}
+				if (ImGui::MenuItem("Open project"))
+				{
+					RequestSaveSettings();
+					// todo implement
+				}
+				if (ImGui::MenuItem("Save scene"))
+				{
+					RequestSaveScene();
+				}
+				if (ImGui::MenuItem("Open scene"))
+				{
+					RequestOpenScene();
+				}
+				if (ImGui::MenuItem("Exit"))
+				{
+					RequestSaveSettings();
+					exit(0);
+				}
 				ImGui::EndMenu();
 			}
 
 			if (ImGui::BeginMenu("Edit"))
 			{
 				// TODO impl. action stack
-				if (ImGui::MenuItem("Undo")) { /* Action pour annuler */ }
-				if (ImGui::MenuItem("Redo")) { /* Action pour refaire */ }
+				if (ImGui::MenuItem("Undo"))
+				{ /* Action pour annuler */
+				}
+				if (ImGui::MenuItem("Redo"))
+				{ /* Action pour refaire */
+				}
 				ImGui::EndMenu();
 			}
 
-			if (ImGui::BeginMenu("Objects"))
+			if (ImGui::BeginMenu("Create"))
 			{
 				// TODO: CONVERT TO COMMANDS
-				if (ImGui::MenuItem("Cube")) {
+				if (ImGui::MenuItem("Cube"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -189,7 +508,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Cube);
 					}
 				}
-				if (ImGui::MenuItem("Plane")) {
+				if (ImGui::MenuItem("Plane"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -197,7 +517,8 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Plane);
 					}
 				}
-				if (ImGui::MenuItem("Quad")) {
+				if (ImGui::MenuItem("Quad"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
@@ -205,12 +526,22 @@ namespace Elevate::Editor
 						obj->AddComponent<Elevate::Model>(PrimitiveType::Quad);
 					}
 				}
-				if (ImGui::MenuItem("UV Sphere")) {
+				if (ImGui::MenuItem("UV Sphere"))
+				{
 					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 					if (scene)
 					{
 						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("UV Sphere", scene);
 						obj->AddComponent<Elevate::Model>(PrimitiveType::UVSphere);
+					}
+				}
+				if (ImGui::MenuItem("Capsule"))
+				{
+					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+					if (scene)
+					{
+						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Capsule", scene);
+						obj->AddComponent<Elevate::Model>(PrimitiveType::Capsule);
 					}
 				}
 				// TODO ADD OTHER MODELS
@@ -245,9 +576,8 @@ namespace Elevate::Editor
 		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, viewport->Size.y - ImGui::GetFrameHeight() - toolbarHeight));
 		ImGui::SetNextWindowViewport(viewport->ID);
 
-		ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-			ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus |
-			ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
+		ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+										ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
 
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0)); // Prevent a weird black stripe arround the dockspace
 		ImGui::Begin("DockSpaceWindow", nullptr, window_flags);
@@ -260,8 +590,8 @@ namespace Elevate::Editor
 
 		ImGui::SetNextWindowPos(viewport->Pos + ImVec2(0, ImGui::GetFrameHeight()));
 		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, toolbarHeight));
-		ImGuiWindowFlags toolbarFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoDocking;
+		ImGuiWindowFlags toolbarFlags =
+			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoDocking;
 
 		ImGui::Begin("Toolbar", nullptr, toolbarFlags);
 
@@ -278,6 +608,7 @@ namespace Elevate::Editor
 			}
 			else
 			{
+				m_scenePanel->RequestFocus();
 				Application::SetGameState(GameContextState::Runtime);
 			}
 		}
@@ -317,7 +648,9 @@ namespace Elevate::Editor
 				}
 			}
 
-			if (Input::IsKeyPressed(KeyCode::LeftControl))
+			const bool controlHeld = Input::IsKeyPressed(KeyCode::LeftControl) || Input::IsKeyPressed(KeyCode::RightControl);
+
+			if (controlHeld)
 			{
 				if (ke.GetKeyCode() == KeyCode::Z)
 				{
@@ -327,7 +660,31 @@ namespace Elevate::Editor
 				{
 					Redo();
 				}
+				else if (ke.GetKeyCode() == KeyCode::S)
+				{
+					if (Application::GetGameState() == GameContextState::EditorMode)
+					{
+						if (m_currentScenePath.empty())
+						{
+							RequestSaveScene();
+						}
+						else
+						{
+							SaveSceneToFile(m_currentScenePath);
+						}
+					}
+
+					event.Handled = true;
+				}
 			}
+			break;
+		}
+		case EventType::WindowClose:
+		{
+			// Persist the editor state while every panel is still alive. This
+			// runs before Application::Exit(), so a later abrupt teardown cannot
+			// lose the last browsed folder or scene.
+			RequestSaveSettings();
 			break;
 		}
 		default:
@@ -347,10 +704,12 @@ namespace Elevate::Editor
 
 	void EditorLayer::SelectObject(const EEObjectPtr<EEObject>& newSelection)
 	{
-		if (newSelection) {
+		if (newSelection)
+		{
 			m_SelectedObject = newSelection.ToWeak();
 		}
-		else {
+		else
+		{
 			m_SelectedObject.reset();
 		}
 	}

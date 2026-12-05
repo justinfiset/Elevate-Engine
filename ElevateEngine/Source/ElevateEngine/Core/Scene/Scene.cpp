@@ -25,7 +25,24 @@ namespace Elevate
 {
 	std::uint32_t Scene::s_nextRegistryId = 1;
 
-	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene) {}
+	std::string Component::GetPersistenceData() const
+	{
+		return {};
+	}
+
+	void Component::SetPersistenceData(const std::string&)
+	{
+	}
+
+	void Component::Reinitialize()
+	{
+		Destroy();
+		Init();
+	}
+
+	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene)
+	{
+	}
 
 	Scene::Scene(SceneManager* sceneManager, std::string name, SceneType type) : m_name(name), m_type(type)
 	{
@@ -66,9 +83,23 @@ namespace Elevate
 
 	void Scene::UpdateScene()
 	{
-		if (m_type == SceneType::RuntimeScene && GetGameState() != Runtime)
+		const GameContextState gameState = GetGameState();
+		switch (m_type)
 		{
-			return;
+		case SceneType::EditorScene:
+			if (gameState != GameContextState::EditorMode)
+			{
+				return;
+			}
+			break;
+		case SceneType::RuntimeScene:
+			if (gameState != GameContextState::Runtime)
+			{
+				return;
+			}
+			break;
+		case SceneType::DebugScene:
+			break;
 		}
 
 		for (const auto& obj : m_rootObjects)

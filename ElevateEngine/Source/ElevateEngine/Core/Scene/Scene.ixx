@@ -28,8 +28,7 @@ export namespace Elevate
 		Scene(SceneManager* sceneManager, std::string name, SceneType type = SceneType::RuntimeScene);
 		virtual ~Scene();
 
-		virtual void Init()
-		{
+		virtual void Init() {
 			// To implement in custom scene declaration if needed
 		};
 
@@ -39,28 +38,38 @@ export namespace Elevate
 		virtual void RenderScene();
 		virtual void Notify(Event& event); // Dispatch an event to gameobjects
 		std::string GetName() const override;
+		void SetName(const std::string& name) override
+		{
+			m_name = name;
+		}
 
 		void AddObject(const EEObjectPtr<GameObject>& newObject, const std::weak_ptr<GameObject>& parent);
-		const std::vector<EEObjectPtr<GameObject>>& GetRootObjects() const { return m_rootObjects; }
+		const std::vector<EEObjectPtr<GameObject>>& GetRootObjects() const
+		{
+			return m_rootObjects;
+		}
 
-		inline SceneType GetType() { return m_type; }
+		inline SceneType GetType() const
+		{
+			return m_type;
+		}
 
 		uint32_t GetRegistryId();
 		ComponentRegistry& GetComponentRegistry();
 
-		template<typename T, typename... Args>
+		template <typename T, typename... Args>
 		T& EmplaceContext(Args&&... args)
 		{
 			return GetComponentRegistry().EmplaceContext<T>(m_registryId, std::forward<Args>(args)...);
 		}
 
-		template<typename T>
+		template <typename T>
 		T* TryGetContext()
 		{
 			return GetComponentRegistry().TryGetContext<T>(m_registryId);
 		}
 
-		template<typename T>
+		template <typename T>
 		bool HasContext()
 		{
 			return GetComponentRegistry().HasContext<T>(m_registryId);

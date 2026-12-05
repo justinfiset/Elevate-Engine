@@ -21,15 +21,27 @@ export namespace Elevate
 
 		void SetPosition(const glm::vec3& pos);
 		void SetRotation(const glm::vec3& rot);
-		void SetRotationQuaternion(const glm::quat& rot);
+		void SetRotationQuat(const glm::quat& rot);
 		void SetScale(const glm::vec3& scale);
 
-		glm::vec3& GetPosition() { return position; }
-		const glm::vec3& GetPosition() const { return position; }
+		glm::vec3& GetPosition()
+		{
+			return position;
+		}
+		const glm::vec3& GetPosition() const
+		{
+			return position;
+		}
 		glm::vec3 GetRotation() const;
 		const glm::quat& GetRotationQuat() const;
-		glm::vec3& GetScale() { return scale; }
-		const glm::vec3& GetScale() const { return scale; }
+		glm::vec3& GetScale()
+		{
+			return scale;
+		}
+		const glm::vec3& GetScale() const
+		{
+			return scale;
+		}
 
 		glm::vec3 GetRight() const;
 		glm::vec3 GetLeft() const;
@@ -44,20 +56,16 @@ export namespace Elevate
 
 		TypeLayout GetLayout() const override
 		{
-			return TypeLayout(
-				this,
-				"Transform",
-				{ {"Positon", EngineDataType::Float3, &position},
-				 {"Rotation", EngineDataType::Float3, &rotation},
-				 {"Scale", EngineDataType::Float3, &scale} });
+			return TypeLayout(this, "Transform",
+				{{"Positon", EngineDataType::Float3, &position}, {"Rotation", EngineDataType::Float3, &rotation}, {"Scale", EngineDataType::Float3, &scale}});
 		}
 
 	private:
 		bool m_isDirty = true;
 
-		glm::vec3 position{ 0.0f };
-		glm::quat rotation{ 1.0f, 0.0f, 0.0f, 0.0f };
-		glm::vec3 scale{ 1.0f };
+		glm::vec3 position{0.0f};
+		glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f};
+		glm::vec3 scale{1.0f};
 
 		glm::mat4 m_ModelMatrix;
 	};

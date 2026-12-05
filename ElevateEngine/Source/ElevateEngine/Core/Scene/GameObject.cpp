@@ -38,9 +38,7 @@ namespace Elevate
 
 	void GameObject::SetFromGlobalMatrix(const glm::mat4& newWorld)
 	{
-		glm::mat4 newLocal = m_parent.lock()
-			? glm::inverse(m_parent.lock()->GenGlobalMatrix()) * newWorld
-			: newWorld;
+		glm::mat4 newLocal = m_parent.lock() ? glm::inverse(m_parent.lock()->GenGlobalMatrix()) * newWorld : newWorld;
 
 		glm::vec3 scale;
 		glm::quat rotationQuat;
@@ -55,7 +53,7 @@ namespace Elevate
 		rotationQuat = glm::normalize(rotationQuat);
 
 		SetPosition(position);
-		m_Transform.SetRotationQuaternion(rotationQuat);
+		m_Transform.SetRotationQuat(rotationQuat);
 		SetScale(scale);
 	}
 
@@ -299,22 +297,15 @@ namespace Elevate
 	std::vector<Component*> GameObject::GetComponents()
 	{
 		std::vector<Component*> components;
+		components.reserve(m_componentTraits.size());
 
-		if (!m_scene)
+		for (ComponentTypeTrait* trait : m_componentTraits)
 		{
-			return components;
-		}
-
-		for (auto& [type, entry] : TypeRegistry::GetEntries())
-		{
-			if (auto* trait = entry.GetTrait<ComponentTypeTrait>())
+			if (trait && trait->getter)
 			{
-				if (trait->getter)
+				if (Component* component = static_cast<Component*>(trait->getter(this)))
 				{
-					if (Component* component = static_cast<Component*>(trait->getter(this)))
-					{
-						components.push_back(component);
-					}
+					components.push_back(component);
 				}
 			}
 		}
@@ -325,20 +316,15 @@ namespace Elevate
 	std::vector<const Component*> GameObject::GetComponents() const
 	{
 		std::vector<const Component*> components;
-		if (!m_scene)
-		{
-			return components;
-		}
+		components.reserve(m_componentTraits.size());
 
-		for (auto& [type, entry] : TypeRegistry::GetEntries())
+		for (ComponentTypeTrait* trait : m_componentTraits)
 		{
-			if (auto* trait = entry.GetTrait<ComponentTypeTrait>()) {
-				if (trait->const_getter)
+			if (trait && trait->const_getter)
+			{
+				if (const Component* component = static_cast<const Component*>(trait->const_getter(this)))
 				{
-					if (const Component* component = static_cast<const Component*>(trait->const_getter(this)))
-					{
-						components.push_back(component);
-					}
+					components.push_back(component);
 				}
 			}
 		}
@@ -400,20 +386,26 @@ namespace Elevate
 				m_scene->RemoveFromRoot(GetShared());
 			}
 		}
-		else {
+		else
+		{
 			m_scene->AddRootObject(GetShared());
 		}
 	}
 
 	void GameObject::Destroy()
 	{
-		if (m_parent.lock())
+		// Removing this object from its parent/root can release the last
+		// external shared_ptr while this member is still executing. Keep a
+		// local owner alive until Destroy() finishes.
+		std::shared_ptr<GameObject> keepAlive = GetShared();
+
+		if (const std::shared_ptr<GameObject> parent = m_parent.lock())
 		{
-			m_parent.lock()->RemoveChild(GetShared());
+			parent->RemoveChild(keepAlive);
 		}
-		else
+		else if (m_scene)
 		{
-			m_scene->RemoveFromRoot(GetShared());
+			m_scene->RemoveFromRoot(keepAlive);
 		}
 
 		auto childsCopy = m_childs;
@@ -447,7 +439,7 @@ namespace Elevate
 	{
 		std::shared_ptr<GameObject> obj = std::make_shared<GameObject>(name, scene, parent);
 		obj->Initialize();
-		obj->SetPosition({ 0.0f, 0.0f, 0.0f });
+		obj->SetPosition({0.0f, 0.0f, 0.0f});
 		return obj;
 	}
 

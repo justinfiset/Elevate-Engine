@@ -15,11 +15,11 @@ namespace Elevate
 	public:
 		DesktropFileDialog() = default;
 
-		virtual void OpenFile(const std::string& title, const std::string& defaultPathOrFile,
-			const std::vector<std::string>& filters, const std::string& filterDescription, bool allowMultiple) override;
+		virtual void OpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+			const std::string& filterDescription, bool allowMultiple) override;
 
-		virtual void SaveFile(const std::string& title, const std::string& defaultPathOrFile,
-			const std::vector<std::string>& filters, const std::string& filterDescription) override;
+		virtual void SaveFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+			const std::string& filterDescription) override;
 
 		virtual void SelectFolder(const std::string& title, const std::string& defaultPath) override;
 

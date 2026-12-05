@@ -16,15 +16,17 @@ export namespace Elevate
 #ifdef EE_ASSERTS_ENABLED
 	namespace Internal
 	{
-		template<typename T, typename = void>
-		struct is_valid_ee_object : std::true_type {};
-
-		template<typename T>
-		struct is_valid_ee_object<T, std::void_t<decltype(sizeof(T))>>
-			: std::bool_constant<std::is_base_of_v<EEObject, T>> {
+		template <typename T, typename = void>
+		struct is_valid_ee_object : std::true_type
+		{
 		};
 
-		template<typename T>
+		template <typename T>
+		struct is_valid_ee_object<T, std::void_t<decltype(sizeof(T))>> : std::bool_constant<std::is_base_of_v<EEObject, T>>
+		{
+		};
+
+		template <typename T>
 		inline constexpr bool is_valid_ee_object_v = is_valid_ee_object<T>::value;
 	}
 
@@ -48,17 +50,15 @@ export namespace Elevate
 
 		virtual const Guid& GetGuid() const = 0;
 		virtual void SetGuid(const Guid& guid) = 0;
+		virtual void SetObject(const std::shared_ptr<EEObject>& object) = 0;
 	};
 
-	template<typename T>
-	// Keep the object-pointer hierarchy single-chain. GCC 15 can omit
-	// non-virtual thunks for overrides in a class template instantiated from a
-	// module BMI when the overridden interface is a secondary direct base.
+	template <typename T>
 	class EEObjectPtr : public IEEObjectPtr
 	{
 	private:
 		// Allow other type to interact with other's private members
-		template<typename U>
+		template <typename U>
 		friend class EEObjectPtr;
 
 		mutable std::shared_ptr<T> m_ptr = nullptr;
@@ -82,13 +82,17 @@ export namespace Elevate
 		{
 			VALIDATE_OBJECTPTR_TYPE(T);
 		}
-		EEObjectPtr(std::nullptr_t) noexcept : m_ptr(nullptr), m_guid(Guid{}) {}
+		EEObjectPtr(std::nullptr_t) noexcept : m_ptr(nullptr), m_guid(Guid{})
+		{
+		}
 		EEObjectPtr(std::shared_ptr<T> ptr) : m_ptr(std::move(ptr))
 		{
 			VALIDATE_OBJECTPTR_TYPE(T);
 			UpdateGuid();
 		}
-		EEObjectPtr(const EEObjectPtr<T>& other) : m_ptr(other.m_ptr), m_guid(other.m_guid) {}
+		EEObjectPtr(const EEObjectPtr<T>& other) : m_ptr(other.m_ptr), m_guid(other.m_guid)
+		{
+		}
 
 		explicit EEObjectPtr(const Guid& guid) : m_ptr(nullptr), m_guid(guid)
 		{
@@ -102,6 +106,12 @@ export namespace Elevate
 				m_guid = guid;
 				m_ptr = nullptr;
 			}
+		}
+
+		void SetObject(const std::shared_ptr<EEObject>& object) override
+		{
+			m_ptr = std::shared_ptr<T>(object, reinterpret_cast<T*>(object.get()));
+			m_guid = object ? object->GetGuid() : Guid{};
 		}
 
 		const Guid& GetGuid() const override
@@ -162,14 +172,13 @@ export namespace Elevate
 			return m_guid == other->GetGuid();
 		}
 
-		template<typename U, typename = std::enable_if_t<std::is_base_of_v<T, U>>>
-		EEObjectPtr(const EEObjectPtr<U>& other)
-			: m_ptr(other.m_ptr), m_guid(other.m_guid)
+		template <typename U, typename = std::enable_if_t<std::is_base_of_v<T, U>>>
+		EEObjectPtr(const EEObjectPtr<U>& other) : m_ptr(other.m_ptr), m_guid(other.m_guid)
 		{
 			VALIDATE_OBJECTPTR_TYPE(T);
 		}
 
-		template<typename U, typename = std::enable_if_t<std::is_base_of_v<T, U>>>
+		template <typename U, typename = std::enable_if_t<std::is_base_of_v<T, U>>>
 		EEObjectPtr<T>& operator=(const EEObjectPtr<U>& other)
 		{
 			if ((void*)this != (void*)&other)
@@ -180,7 +189,8 @@ export namespace Elevate
 			return *this;
 		}
 
-		EEObjectPtr<T>& operator=(const EEObjectPtr<T>& other) {
+		EEObjectPtr<T>& operator=(const EEObjectPtr<T>& other)
+		{
 			if (this != &other)
 			{
 				m_ptr = other.m_ptr;
@@ -189,14 +199,16 @@ export namespace Elevate
 			return *this;
 		}
 
-		EEObjectPtr<T>& operator=(std::shared_ptr<T> ptr) {
+		EEObjectPtr<T>& operator=(std::shared_ptr<T> ptr)
+		{
 			VALIDATE_OBJECTPTR_TYPE(T);
 			m_ptr = std::move(ptr);
 			UpdateGuid();
 			return *this;
 		}
 
-		EEObjectPtr<T>& operator=(std::nullptr_t) noexcept {
+		EEObjectPtr<T>& operator=(std::nullptr_t) noexcept
+		{
 			m_ptr.reset();
 			UpdateGuid();
 			return *this;
@@ -266,7 +278,7 @@ export namespace Elevate
 		}
 	};
 
-	template<typename T>
+	template <typename T>
 	inline ByteBuffer EEObjectPtr<T>::Serialize() const
 	{
 		if (m_ptr)

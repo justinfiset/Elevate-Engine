@@ -1,0 +1,91 @@
+name: Clean up PR previews
+
+on:
+    pull_request:
+        types: [closed]
+    workflow_dispatch:
+
+permissions:
+    contents: write
+    issues: write
+    pull-requests: write
+
+concurrency:
+    group: github-pages-pr-preview-cleanup
+    cancel-in-progress: false
+
+jobs:
+    cleanup-pr-previews:
+        name: Remove closed PR previews
+        # Fork PRs never get a preview deployed, and their GITHUB_TOKEN is
+        # read-only. Manual dispatch still performs a full repo-wide sweep.
+        if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout gh-pages
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+              with:
+                  ref: gh-pages
+
+            - name: Remove stale preview folders and comments
+              shell: bash
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  REPOSITORY: ${{ github.repository }}
+                  PR_NUMBER: ${{ github.event.number || 0 }}
+              run: |
+                  set -euo pipefail
+
+                  marker='<!-- elevate-web-preview -->'
+
+                  open_prs_file="$(mktemp)"
+                  gh api "repos/${REPOSITORY}/pulls?state=open&per_page=100" \
+                      --paginate --jq '.[].number' > "$open_prs_file"
+
+                  # Issues API also returns pull-request comments. Filter by
+                  # the deploy marker so stale comments on old PRs are removed
+                  # even when their close event never ran.
+                  comments_file="$(mktemp)"
+                  gh api "repos/${REPOSITORY}/issues/comments?per_page=100" \
+                      --paginate > "$comments_file"
+
+                  jq -r --arg marker "${marker}" '
+                      map(select(.body | contains($marker)))
+                      | map([.id, (.issue_url | split("/") | last)] | @tsv)
+                      | .[]
+                  ' "$comments_file" | while IFS=$'\t' read -r comment_id issue_number; do
+                      [ -n "${comment_id}" ] || continue
+                      if [ "${issue_number}" = "${PR_NUMBER}" ] || ! grep -qx "${issue_number}" "$open_prs_file"; then
+                          gh api --method DELETE "repos/${REPOSITORY}/issues/comments/${comment_id}" > /dev/null
+                          echo "Removed preview comment on #${issue_number}"
+                      fi
+                  done
+
+                  # Sweep the gh-pages pr/ folder. Anything that is not an
+                  # open PR is a leftover from a merged/closed PR.
+                  if [ -d pr ]; then
+                      for path in pr/*; do
+                          [ -d "${path}" ] || continue
+                          number="$(basename "${path}")"
+                          case "${number}" in
+                              ''|*[!0-9]*) continue ;;
+                              *) ;;
+                          esac
+                          if [ "${number}" = "${PR_NUMBER}" ] || ! grep -qx "${number}" "$open_prs_file"; then
+                              rm -rf -- "${path}"
+                              echo "Removed stale preview folder pr/${number}"
+                          fi
+                      done
+
+                      git add -A -- pr
+                  fi
+
+                  if git diff --cached --quiet; then
+                      echo "No stale PR preview folders to remove."
+                      exit 0
+                  fi
+
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit -m "Clean up PR previews after #${PR_NUMBER}"
+                  git push origin HEAD:gh-pages

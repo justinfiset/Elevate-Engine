@@ -16,13 +16,18 @@ export namespace Elevate
 	class MouseMovedEvent : public Event
 	{
 	public:
-		MouseMovedEvent(const float x, const float y)
-			: m_MouseX(x), m_MouseY(y)
+		MouseMovedEvent(const float x, const float y) : m_MouseX(x), m_MouseY(y)
 		{
 		}
 
-		float GetX() const { return m_MouseX; }
-		float GetY() const { return m_MouseY; }
+		float GetX() const
+		{
+			return m_MouseX;
+		}
+		float GetY() const
+		{
+			return m_MouseY;
+		}
 
 		std::string ToString() const override
 		{
@@ -41,12 +46,18 @@ export namespace Elevate
 	class MouseScrolledEvent : public Event
 	{
 	public:
-		MouseScrolledEvent(const float xOffset, const float yOffset)
-			: m_XOffset(xOffset), m_YOffset(yOffset) {
+		MouseScrolledEvent(const float xOffset, const float yOffset) : m_XOffset(xOffset), m_YOffset(yOffset)
+		{
 		}
 
-		float GetXOffset() const { return m_XOffset; }
-		float GetYOffset() const { return m_YOffset; }
+		float GetXOffset() const
+		{
+			return m_XOffset;
+		}
+		float GetYOffset() const
+		{
+			return m_YOffset;
+		}
 
 		std::string ToString() const override
 		{
@@ -65,13 +76,15 @@ export namespace Elevate
 	class MouseButtonEvent : public Event
 	{
 	public:
-		MouseButton GetMouseButton() const { return m_Button; }
+		MouseButton GetMouseButton() const
+		{
+			return m_Button;
+		}
 
 		EVENT_CLASS_CATEGORY(EventCategoryMouse | EventCategoryInput | EventCategoryMouseButton);
 
 	protected:
-		MouseButtonEvent(MouseButton button)
-			: m_Button(button)
+		MouseButtonEvent(MouseButton button) : m_Button(button)
 		{
 		}
 
@@ -81,8 +94,8 @@ export namespace Elevate
 	class MouseButtonPressedEvent : public MouseButtonEvent
 	{
 	public:
-		MouseButtonPressedEvent(MouseButton button)
-			: MouseButtonEvent(button) {
+		MouseButtonPressedEvent(MouseButton button) : MouseButtonEvent(button)
+		{
 		}
 
 		std::string ToString() const override
@@ -98,8 +111,8 @@ export namespace Elevate
 	class MouseButtonReleasedEvent : public MouseButtonEvent
 	{
 	public:
-		MouseButtonReleasedEvent(MouseButton button)
-			: MouseButtonEvent(button) {
+		MouseButtonReleasedEvent(MouseButton button) : MouseButtonEvent(button)
+		{
 		}
 
 		std::string ToString() const override

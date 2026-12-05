@@ -117,7 +117,8 @@ namespace EL
 			return m_projectTemplates;
 		}
 
-		for (const auto& entry : fs::directory_iterator(fullTemplateDir)) {
+		for (const auto& entry : fs::directory_iterator(fullTemplateDir))
+		{
 			if (!entry.is_directory())
 			{
 				continue;
@@ -219,8 +220,10 @@ namespace EL
 			return false;
 		}
 
-		for (const auto& entry : fs::directory_iterator(project.Path + "/" + project.Name)) {
-			if (entry.is_regular_file() && entry.path().extension() == ".eeproj") {
+		for (const auto& entry : fs::directory_iterator(project.Path + "/" + project.Name))
+		{
+			if (entry.is_regular_file() && entry.path().extension() == ".eeproj")
+			{
 				return true;
 			}
 		}

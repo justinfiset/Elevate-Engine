@@ -24,6 +24,7 @@ import Elevate.Editor.Types.EditorTypeTrait;
 import Elevate.Editor.Resources;
 #endif
 
+// clang-format off
 #define EE_REQUIRE_SEMICOLON static_assert(true, "")
 
 // todo : do not use macro in the future
@@ -33,9 +34,9 @@ import Elevate.Editor.Resources;
 #define EE_EditorTag(x) ::Elevate::EmptyTag{}
 #endif
 
-#define EE_CreateAssetMenu EE_EditorTag(CreateAssetMenuTag{})
-#define EE_AssetColor(r, g, b) EE_EditorTag((AssetColorTag{r, g, b}))
-#define EE_Asset(name, extension, ...) EE_EditorTag(AssetTag{BuildAssetMetadata<ThisType>(name, extension, ##__VA_ARGS__)})
+#define EE_CreateAssetMenu EE_EditorTag(::Elevate::CreateAssetMenuTag{})
+#define EE_AssetColor(r, g, b) EE_EditorTag((::Elevate::AssetColorTag{r, g, b}))
+#define EE_Asset(name, extension, ...) EE_EditorTag(::Elevate::AssetTag{::Elevate::BuildAssetMetadata<ThisType>(name, extension, ##__VA_ARGS__)})
 
 // =======================================================
 // BEGIN_ENUM / ENUM_VALUE / END_ENUM
@@ -131,8 +132,8 @@ public: \
             HasBaseClass = false; \
             Options = { __VA_ARGS__ }; \
         } \
-        std::vector<FieldOption> Options; \
-        EECategory Category; \
+        std::vector<::Elevate::FieldOption> Options; \
+        ::Elevate::EECategory Category; \
         std::string ClassName; \
         std::vector<::Elevate::TypeField> ClassFieldStack; \
         bool HasBaseClass = false; \
@@ -142,8 +143,8 @@ public: \
 #define DECLARE_BASE(BaseType) \
 private: \
     using Super = BaseType; \
-    inline static struct BaseType##BaseClassDeclaration { \
-        BaseType##BaseClassDeclaration() { \
+    inline static struct ReflectedBaseClassDeclaration { \
+        ReflectedBaseClassDeclaration() { \
             generated_classEntry.HasBaseClass = true; \
         } \
     } generated_baseDeclaration; \
@@ -206,19 +207,19 @@ public: \
 #ifdef EE_EDITOR_BUILD
 #define EDITOR_ONLY_COMPONENT_END_CODE(T) \
         virtual ::std::shared_ptr<::Elevate::Texture> GetEditorIcon() const override { \
-            auto& entry = TypeRegistry::GetEntry<ThisType>(); \
+            auto& entry = ::Elevate::TypeRegistry::GetEntry<ThisType>(); \
             if (auto* trait = entry.GetTrait<::Elevate::EditorTypeTrait>()) { \
                 if(!trait->editorIconPath.empty()) { \
-                    return Texture::CreateFromFile(trait->editorIconPath); \
+                    return ::Elevate::Texture::CreateFromFile(trait->editorIconPath); \
                 } \
             } \
             return nullptr; \
         } \
         virtual const void* GetEditorIconHandle() const override { \
-            auto& entry = TypeRegistry::GetEntry<ThisType>(); \
+            auto& entry = ::Elevate::TypeRegistry::GetEntry<ThisType>(); \
             if (auto* trait = entry.GetTrait<::Elevate::EditorTypeTrait>()) { \
                 if(!trait->editorIconPath.empty()) { \
-                    return Texture::CreateFromFile(trait->editorIconPath)->GetNativeHandle(); \
+                    return ::Elevate::Texture::CreateFromFile(trait->editorIconPath)->GetNativeHandle(); \
                 } \
             } \
             return nullptr; \
@@ -238,23 +239,23 @@ public: \
                 trait->category = generated_classEntry.Category; \
                 trait->getter = [](void* go) -> void* \
                 { \
-                    auto* obj = static_cast<GameObject*>(go); \
+                    auto* obj = static_cast<::Elevate::GameObject*>(go); \
                     return obj ? obj->GetComponent<ThisType>() : nullptr; \
                 }; \
                 trait->const_getter = [](const void* go) -> const void* \
                 { \
-                    auto* obj = static_cast<const GameObject*>(go); \
+                    auto* obj = static_cast<const ::Elevate::GameObject*>(go); \
                     return obj ? obj->GetComponent<ThisType>() : nullptr; \
                 }; \
                 trait->factory = [](void* go) -> void* { \
-                    auto* obj = static_cast<GameObject*>(go); \
+                    auto* obj = static_cast<::Elevate::GameObject*>(go); \
                     if (obj) { \
                         return &obj->AddComponent<ThisType>(); \
                     } \
                     return nullptr; \
                 }; \
                 trait->destructor = [](void* go) -> void { \
-                    auto* obj = static_cast<GameObject*>(go); \
+                    auto* obj = static_cast<::Elevate::GameObject*>(go); \
                     if (obj) { \
                         obj->RemoveComponent<ThisType>(); \
                     } \
@@ -262,13 +263,13 @@ public: \
             } \
         } \
     } generated_componentEntryEnd; \
-    virtual Component* Clone() override { \
+    virtual ::Elevate::Component* Clone() override { \
         return nullptr; \
     } \
-    virtual void CopyFrom(Component* other) override { \
+    virtual void CopyFrom(::Elevate::Component* other) override { \
         if (auto o = dynamic_cast<ThisType*>(other)) { \
             if (generated_classEntry.HasBaseClass) { \
-                auto parentFields = ParentFieldsHelper<ThisType>::Get(); \
+                auto parentFields = ::Elevate::ParentFieldsHelper<ThisType>::Get(); \
                 for (const ::Elevate::TypeField& field : parentFields) { \
                      /* field.CopyValue(o, this); */ \
                 } \
@@ -278,19 +279,19 @@ public: \
             } \
         } \
         else { \
-            CoreLogger::Error("Error: Tried setting a %s from a %s component in CopyFrom(Component*)", \
+            ::Elevate::CoreLogger::Error("Error: Tried setting a %s from a %s component in CopyFrom(Component*)", \
                 this->GetName(), other ? other->GetName() : "null"); \
         } \
     } \
     virtual ::Elevate::GameObjectComponentFactory GetFactory() const override { \
-        auto& entry = TypeRegistry::GetEntry<ThisType>(); \
+        auto& entry = ::Elevate::TypeRegistry::GetEntry<ThisType>(); \
         if (auto* trait = entry.GetTrait<::Elevate::ComponentTypeTrait>()) { \
             return trait->factory; \
         } \
         return nullptr; \
     } \
     virtual ::Elevate::GameObjectComponentDestructor GetDestructor() const override { \
-        auto& entry = TypeRegistry::GetEntry<ThisType>(); \
+        auto& entry = ::Elevate::TypeRegistry::GetEntry<ThisType>(); \
         if (auto* trait = entry.GetTrait<::Elevate::ComponentTypeTrait>()) { \
             return trait->destructor; \
         } \
@@ -374,11 +375,13 @@ public: \
 #define DECLARE_STRUCT_BASE(BaseType) \
 private: \
     using Super = BaseType; \
-    inline static struct BaseType##BaseClassDeclaration { \
-        BaseType##BaseClassDeclaration() { \
+    inline static struct ReflectedStructBaseDeclaration { \
+        ReflectedStructBaseDeclaration() { \
             generated_structEntry.HasBaseStruct = true; \
             generated_structEntry.BaseStructIndex = BaseType::generated_structEntry.TypeIndex; \
         } \
     } generated_baseDeclaration; \
 public: \
     EE_REQUIRE_SEMICOLON
+
+// clang-format on

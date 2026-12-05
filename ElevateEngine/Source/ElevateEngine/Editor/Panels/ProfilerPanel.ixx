@@ -5,12 +5,12 @@ module;
 
 export module Elevate.Editor.Panels.ProfilerPanel;
 
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Core.Profiling;
 
 export namespace Elevate::Editor
 {
-	class ProfilerPanel : public Widget
+	class ProfilerPanel : public EditorPanel
 	{
 	public:
 		ProfilerPanel()
@@ -33,11 +33,12 @@ export namespace Elevate::Editor
 
 		void Clear()
 		{
-
 		}
 
 		void OnImGuiRender() override
 		{
+			EditorPanel::OnImGuiRender();
+
 			ImGui::Begin("Profiler");
 
 			DrawToolbar();

@@ -16,7 +16,7 @@ export namespace Elevate
 {
 	namespace Internal
 	{
-		template<typename TLogger>
+		template <typename TLogger>
 		class LoggerFacade
 		{
 		public:
@@ -30,7 +30,7 @@ export namespace Elevate
 				TLogger::GetImpl()->RemoveCallback(callbackId);
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Trace(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -39,7 +39,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Info(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -48,7 +48,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Warn(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -57,7 +57,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Error(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -66,7 +66,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Fatal(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -75,7 +75,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CTrace(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -84,7 +84,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CInfo(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -93,7 +93,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CWarn(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -102,7 +102,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CError(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -111,7 +111,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CFatal(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)

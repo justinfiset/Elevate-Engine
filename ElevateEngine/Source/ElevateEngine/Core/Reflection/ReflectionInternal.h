@@ -6,7 +6,7 @@ import Elevate.Core.Types.TypeField;
 
 namespace Elevate::Internal
 {
-	template<typename T, typename = void>
+	template <typename T, typename = void>
 	struct ScopeSelector
 	{
 		static std::vector<TypeField>& GetStack(T*)
@@ -15,7 +15,7 @@ namespace Elevate::Internal
 		}
 	};
 
-	template<typename T>
+	template <typename T>
 	struct ScopeSelector<T, std::void_t<decltype(T::generated_classEntry)>>
 	{
 		static std::vector<TypeField>& GetStack(T*)

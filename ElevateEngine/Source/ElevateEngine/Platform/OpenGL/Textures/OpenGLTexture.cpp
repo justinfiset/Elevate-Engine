@@ -172,13 +172,11 @@ namespace Elevate
 		return (filter == TextureFilter::Nearest) ? GL_NEAREST_MIPMAP_NEAREST : GL_LINEAR_MIPMAP_LINEAR;
 	}
 
-	OpenGLTexture::OpenGLTexture(const TextureMetadata& meta)
-		: Texture(meta)
+	OpenGLTexture::OpenGLTexture(const TextureMetadata& meta) : Texture(meta)
 	{
 	}
 
-	OpenGLTexture::OpenGLTexture(const void* data, const TextureMetadata& meta)
-		: OpenGLTexture(meta)
+	OpenGLTexture::OpenGLTexture(const void* data, const TextureMetadata& meta) : OpenGLTexture(meta)
 	{
 		if (data == nullptr && meta.Source == TextureSource::File && meta.State == TextureState::Unloaded)
 		{
@@ -219,16 +217,14 @@ namespace Elevate
 		GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GetMinFilter(m_meta.MinFilter, m_meta.Mipmaps)));
 		GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, ToOpenGL(m_meta.MagFilter)));
 
-		if (m_meta.Format == TextureFormat::DEPTH ||
-			m_meta.Format == TextureFormat::DEPTH16 ||
-			m_meta.Format == TextureFormat::DEPTH24 ||
+		if (m_meta.Format == TextureFormat::DEPTH || m_meta.Format == TextureFormat::DEPTH16 || m_meta.Format == TextureFormat::DEPTH24 ||
 			m_meta.Format == TextureFormat::DEPTH32F)
 		{
 #if defined(EE_PLATFORM_WEB)
 			GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
 			GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
 #else
-			constexpr float borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+			constexpr float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
 			GLCheck(glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor));
 #endif
 		}
@@ -242,7 +238,7 @@ namespace Elevate
 #ifdef EE_SUPPORTS_DSA
 		if (m_meta.Format == TextureFormat::GRAYSCALE)
 		{
-			GLint swizzleMask[] = { GL_RED, GL_RED, GL_RED, GL_ONE };
+			GLint swizzleMask[] = {GL_RED, GL_RED, GL_RED, GL_ONE};
 			GLCheck(glTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_SWIZZLE_RGBA, swizzleMask));
 		}
 #endif
@@ -255,15 +251,7 @@ namespace Elevate
 		const void* pixelsToUpload = data;
 
 		GLCheck(glTexImage2D(
-			GL_TEXTURE_2D,
-			0,
-			ToInternalFormat(m_meta.Format),
-			width,
-			height,
-			0,
-			ToOpenGL(m_meta.Format),
-			ToOpenGLType(m_meta.Format),
-			pixelsToUpload));
+			GL_TEXTURE_2D, 0, ToInternalFormat(m_meta.Format), width, height, 0, ToOpenGL(m_meta.Format), ToOpenGLType(m_meta.Format), pixelsToUpload));
 
 		if (m_meta.Mipmaps && width > 1 && height > 1 && pixelsToUpload != nullptr)
 		{

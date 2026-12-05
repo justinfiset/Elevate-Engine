@@ -1,6 +1,6 @@
 module;
 
-#include <glm/glm.hpp>          // iwyu: keep
+#include <glm/glm.hpp>			// iwyu: keep
 #include <glm/gtc/type_ptr.hpp> // iwyu: keep
 
 #include <algorithm>
@@ -31,6 +31,8 @@ import Elevate.Editor.Selection;
 
 void Elevate::Editor::ScenePanel::OnImGuiRender()
 {
+	EditorPanel::OnImGuiRender();
+
 	ImGui::Begin("Scene View", nullptr, ImGuiWindowFlags_MenuBar);
 
 	if (ImGui::BeginMenuBar())
@@ -44,12 +46,6 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 			ImGui::RadioButton("Scale", &m_CurrentEditorTool, 896);
 			ImGui::RadioButton("Universal", &m_CurrentEditorTool, 14463);
 			ImGui::EndMenu();
-		}
-
-		ImGui::SameLine();
-		if (ImGui::Button("Edit"))
-		{
-			// Ouvre un autre menu custom
 		}
 
 		// Permet d'aligner le prochain menu � gauche en fonction de la taille du texte
@@ -131,13 +127,8 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 			glm::mat4 entityMatrix = selectedShared->GenGlobalMatrix();
 
 			// TODO SET VIA BUTTONS
-			ImGuizmo::Manipulate(
-				glm::value_ptr(cameraView),
-				glm::value_ptr(cameraProjection),
-				(ImGuizmo::OPERATION)m_CurrentEditorTool,
-				ImGuizmo::WORLD,
-				glm::value_ptr(entityMatrix)
-			);
+			ImGuizmo::Manipulate(glm::value_ptr(cameraView), glm::value_ptr(cameraProjection), (ImGuizmo::OPERATION)m_CurrentEditorTool, ImGuizmo::WORLD,
+				glm::value_ptr(entityMatrix));
 
 			if (ImGuizmo::IsUsingAny())
 			{

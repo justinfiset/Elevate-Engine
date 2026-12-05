@@ -25,11 +25,23 @@ export namespace Elevate
 		size_t GetCommandCount() const;
 		size_t GetMemoryUsage() const;
 
-		std::vector<RenderCommand>::iterator begin() { return m_commands.begin(); }
-		std::vector<RenderCommand>::iterator end() { return m_commands.end(); }
+		std::vector<RenderCommand>::iterator begin()
+		{
+			return m_commands.begin();
+		}
+		std::vector<RenderCommand>::iterator end()
+		{
+			return m_commands.end();
+		}
 
-		std::vector<RenderCommand>::const_iterator begin() const { return m_commands.begin(); }
-		std::vector<RenderCommand>::const_iterator end() const { return m_commands.end(); }
+		std::vector<RenderCommand>::const_iterator begin() const
+		{
+			return m_commands.begin();
+		}
+		std::vector<RenderCommand>::const_iterator end() const
+		{
+			return m_commands.end();
+		}
 
 	private:
 		static Dispatcher s_dispatcher;

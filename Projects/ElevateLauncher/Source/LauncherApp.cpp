@@ -35,12 +35,12 @@ using LauncherButton = std::pair<std::string, ButtonAction>;
 
 namespace Color
 {
-	inline const ImVec4 Green = { 0.098f, 0.529f, 0.329f, 1.0f };
-	inline const ImVec4 Orange = { 1.000f, 0.757f, 0.027f, 1.0f };
-	inline const ImVec4 Red = { 0.863f, 0.208f, 0.271f, 1.0f };
-	inline const ImVec4 Accent = { 0.2f, 0.4f, 0.8f, 1.0f };
-	inline const ImVec4 Slate = { 0.68f, 0.71f, 0.76f, 1.0f };
-	inline const ImVec4 White = { 1.0f, 1.0f, 1.0f, 1.0f };
+	inline const ImVec4 Green = {0.098f, 0.529f, 0.329f, 1.0f};
+	inline const ImVec4 Orange = {1.000f, 0.757f, 0.027f, 1.0f};
+	inline const ImVec4 Red = {0.863f, 0.208f, 0.271f, 1.0f};
+	inline const ImVec4 Accent = {0.2f, 0.4f, 0.8f, 1.0f};
+	inline const ImVec4 Slate = {0.68f, 0.71f, 0.76f, 1.0f};
+	inline const ImVec4 White = {1.0f, 1.0f, 1.0f, 1.0f};
 }
 
 class LauncherLayer : public Elevate::Layer
@@ -48,7 +48,7 @@ class LauncherLayer : public Elevate::Layer
 private:
 	ProjectController& m_controller;
 
-	static constexpr  float headerHeight = 60.0f;
+	static constexpr float headerHeight = 60.0f;
 
 	static constexpr float padding = 10.0f;
 	static constexpr float sidebarWidth = 300.0f;
@@ -66,22 +66,18 @@ private:
 	ImFont* m_subHeaderFont = nullptr;
 	ImFont* m_bigFont = nullptr;
 
-	std::array<LauncherButton, 2> m_projectOptions = { {
-		{ "New Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); } },
-		{ "Open Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); } }
-	} };
+	std::array<LauncherButton, 2> m_projectOptions = {{{"New Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); }},
+		{"Open Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); }}}};
 
-	std::array<LauncherButton, 1> m_learningOptions = { {
-		{ "Documentation", [this]() { m_controller.OpenDocumentation(); } }
-	} };
+	std::array<LauncherButton, 1> m_learningOptions = {{{"Documentation", [this]() { m_controller.OpenDocumentation(); }}}};
 
-	std::array<LauncherButton, 2> m_communityOptions = { {
-		{ "Report an Issue", [this]() { m_controller.ReportIssue(); } },
-		{ "Rate the Engine", [this]() { m_controller.RateEngine(); } }
-	} };
+	std::array<LauncherButton, 2> m_communityOptions = {
+		{{"Report an Issue", [this]() { m_controller.ReportIssue(); }}, {"Rate the Engine", [this]() { m_controller.RateEngine(); }}}};
 
 public:
-	LauncherLayer(ProjectController& controller) : Layer("Launcher"), m_controller(controller) {}
+	LauncherLayer(ProjectController& controller) : Layer("Launcher"), m_controller(controller)
+	{
+	}
 
 	void OnAttach() override
 	{
@@ -117,15 +113,8 @@ public:
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
 
 		ImGui::Begin("Fullscreen Window", nullptr,
-			ImGuiWindowFlags_NoTitleBar |
-			ImGuiWindowFlags_NoResize |
-			ImGuiWindowFlags_NoMove |
-			ImGuiWindowFlags_NoCollapse |
-			ImGuiWindowFlags_NoSavedSettings |
-			ImGuiWindowFlags_NoBringToFrontOnFocus |
-			ImGuiWindowFlags_NoDocking |
-			ImGuiWindowFlags_NoNavFocus
-		);
+			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+				ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoNavFocus);
 
 		// Display the loading indicator if necessary
 		if (m_controller.IsLoading() && !ImGui::IsPopupOpen("loading"))
@@ -217,12 +206,7 @@ public:
 
 	void SetButtonColor(ImVec4 baseColor)
 	{
-		ImVec4 borderColor = ImVec4(
-			std::min(baseColor.x + 0.15f, 1.0f),
-			std::min(baseColor.y + 0.15f, 1.0f),
-			std::min(baseColor.z + 0.15f, 1.0f),
-			1.0f
-		);
+		ImVec4 borderColor = ImVec4(std::min(baseColor.x + 0.15f, 1.0f), std::min(baseColor.y + 0.15f, 1.0f), std::min(baseColor.z + 0.15f, 1.0f), 1.0f);
 
 		ImVec4 hoverColor = ImVec4(baseColor.x + 0.08f, baseColor.y + 0.08f, baseColor.z + 0.08f, 1.0f);
 		ImVec4 activeColor = ImVec4(baseColor.x - 0.1f, baseColor.y - 0.1f, baseColor.z - 0.1f, 1.0f);
@@ -243,9 +227,12 @@ public:
 
 	void SetButtonColorOutlined(ImVec4 baseColor)
 	{
-		ImVec4 bg = baseColor; bg.w = 0.1f;
-		ImVec4 hover = baseColor; hover.w = 0.25f;
-		ImVec4 active = baseColor; active.w = 0.4f;
+		ImVec4 bg = baseColor;
+		bg.w = 0.1f;
+		ImVec4 hover = baseColor;
+		hover.w = 0.25f;
+		ImVec4 active = baseColor;
+		active.w = 0.4f;
 
 		ImGui::PushStyleColor(ImGuiCol_Button, bg);
 		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, hover);
@@ -381,7 +368,7 @@ public:
 			pos = ImGui::GetCursorPos();
 			ImGui::SetCursorPos(ImVec2(pos.x + (availWidth - sidebarWidth) / 2.0f, pos.y + padding));
 			SetButtonColor(Color::Accent);
-			LauncherButton backButton = { "Go Back", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); } };
+			LauncherButton backButton = {"Go Back", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); }};
 			DrawButtonList(std::span(&backButton, 1), sidebarWidth, sidebarButtonHeight);
 			PopButtonColor();
 
@@ -399,13 +386,15 @@ public:
 			return;
 		}
 
-		LauncherButton cancelButton = { "Cancel", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); } };
+		LauncherButton cancelButton = {"Cancel", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); }};
 
-		LauncherButton createButton = { "Create", [this]() {
-			if (m_controller.CreateNewProject(props)) {
-				props = ProjectCreationProps();
-			}
-		} };
+		LauncherButton createButton = {"Create", [this]()
+			{
+				if (m_controller.CreateNewProject(props))
+				{
+					props = ProjectCreationProps();
+				}
+			}};
 
 		ImGui::PushFont(m_headerFont);
 		ImGui::Text("Create a New Project");
@@ -516,21 +505,8 @@ public:
 				ImVec2 p_min = ImVec2(pos.x + (availWidth - textureSize) / 2.0f, pos.y + padding);
 				ImVec2 p_max = ImVec2(p_min.x + textureSize, p_min.y + textureSize);
 				ImGui::GetWindowDrawList()->AddImageRounded(
-					(ImTextureID)templates[selectedTemplate].Thumbnail->GetNativeHandle(),
-					p_min,
-					p_max,
-					ImVec2(0, 0), ImVec2(1, 1),
-					IM_COL32_WHITE,
-					5.0f
-				);
-				ImGui::GetWindowDrawList()->AddRect(
-					p_min,
-					p_max,
-					ImGui::GetColorU32(ImGuiCol_Border),
-					5.0f,
-					0,
-					1.5f
-				);
+					(ImTextureID)templates[selectedTemplate].Thumbnail->GetNativeHandle(), p_min, p_max, ImVec2(0, 0), ImVec2(1, 1), IM_COL32_WHITE, 5.0f);
+				ImGui::GetWindowDrawList()->AddRect(p_min, p_max, ImGui::GetColorU32(ImGuiCol_Border), 5.0f, 0, 1.5f);
 				ImGui::SetCursorScreenPos(ImVec2(pos.x, p_max.y + padding));
 			}
 			ImGui::SeparatorText("Template Description");
@@ -588,11 +564,7 @@ public:
 
 		ImGui::GetWindowDrawList()->AddRectFilled(min, max, ImGui::GetColorU32(bg), 10.0f);
 		ImGui::GetWindowDrawList()->AddRect(min, max, ImGui::GetColorU32(border), 10.0f, 0, 1.0f);
-		ImGui::GetWindowDrawList()->AddText(
-			ImVec2(min.x + 8.0f, min.y + 4.0f),
-			ImGui::GetColorU32(textColor),
-			text.c_str()
-		);
+		ImGui::GetWindowDrawList()->AddText(ImVec2(min.x + 8.0f, min.y + 4.0f), ImGui::GetColorU32(textColor), text.c_str());
 
 		x = max.x + 8.0f;
 	}
@@ -663,12 +635,11 @@ public:
 			const int minute = ParseTimestampPart(value, 14, 2);
 			const int second = value.size() >= 19 ? ParseTimestampPart(value, 17, 2) : 0;
 
-			if (year >= 1900 && month >= 1 && month <= 12 && day >= 1 && day <= 31 &&
-				hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 && second <= 59)
+			if (year >= 1900 && month >= 1 && month <= 12 && day >= 1 && day <= 31 && hour >= 0 && hour <= 23 && minute >= 0 && minute <= 59 && second >= 0 &&
+				second <= 59)
 			{
 				const long long utcSeconds =
-					DaysFromCivil(year, static_cast<unsigned>(month), static_cast<unsigned>(day)) * 86400 +
-					hour * 3600 + minute * 60 + second;
+					DaysFromCivil(year, static_cast<unsigned>(month), static_cast<unsigned>(day)) * 86400 + hour * 3600 + minute * 60 + second;
 
 				std::tm local{};
 				if (ToLocalTm(static_cast<std::time_t>(utcSeconds), local))
@@ -716,7 +687,7 @@ public:
 		}
 
 		const std::filesystem::path projectDir = std::filesystem::path(project.Path) / project.Name;
-		static constexpr std::array<const char*, 2> thumbnailFiles = { "thumbnail.png", "thumbnail.jpg" };
+		static constexpr std::array<const char*, 2> thumbnailFiles = {"thumbnail.png", "thumbnail.jpg"};
 
 		for (const char* fileName : thumbnailFiles)
 		{
@@ -795,10 +766,8 @@ public:
 
 		std::shared_ptr<Elevate::Texture> projectThumbnail = GetProjectThumbnail(project);
 		Elevate::Texture* thumbnailTexture = (projectThumbnail && projectThumbnail->IsTextureLoaded())
-			? projectThumbnail.get()
-			: (m_projectThumbnailPlaceholder
-				? m_projectThumbnailPlaceholder.get()
-				: m_createTexture.get());
+												 ? projectThumbnail.get()
+												 : (m_projectThumbnailPlaceholder ? m_projectThumbnailPlaceholder.get() : m_createTexture.get());
 
 		ImVec2 uvMin(0.0f, 0.0f);
 		ImVec2 uvMax(1.0f, 1.0f);
@@ -823,14 +792,7 @@ public:
 
 		if (thumbnailTexture)
 		{
-			drawList->AddImageRounded(
-				(ImTextureID)thumbnailTexture->GetNativeHandle(),
-				thumbnailMin,
-				thumbnailMax,
-				uvMin, uvMax,
-				IM_COL32_WHITE,
-				12.0f
-			);
+			drawList->AddImageRounded((ImTextureID)thumbnailTexture->GetNativeHandle(), thumbnailMin, thumbnailMax, uvMin, uvMax, IM_COL32_WHITE, 12.0f);
 		}
 		drawList->AddRect(thumbnailMin, thumbnailMax, ImGui::GetColorU32(ImGuiCol_Border), 12.0f, 0, 1.0f);
 
@@ -842,7 +804,8 @@ public:
 			ImGui::OpenPopup("ProjectContextMenu");
 		}
 		ImGui::PopStyleVar();
-		drawList->AddRect(optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+		drawList->AddRect(
+			optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
 		PushPopupStyle();
 		if (ImGui::BeginPopupContextItem("ProjectContextMenu"))
@@ -907,7 +870,7 @@ public:
 			pos = ImGui::GetCursorPos();
 			ImGui::SetCursorPos(ImVec2(pos.x + (availWidth - sidebarWidth) / 2.0f, pos.y + padding));
 			SetButtonColor(Color::Accent);
-			LauncherButton cancelButton = { "Create Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); } };
+			LauncherButton cancelButton = {"Create Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); }};
 			DrawButtonList(std::span(&cancelButton, 1), sidebarWidth, sidebarButtonHeight);
 			PopButtonColor();
 
@@ -927,7 +890,9 @@ public:
 		}
 	}
 
-	void DrawSettings() {}
+	void DrawSettings()
+	{
+	}
 
 	void DrawNotifications()
 	{
@@ -976,7 +941,8 @@ public:
 				m_controller.RemoveNotification(notification.Id);
 			}
 			ImGui::PopStyleVar(2);
-			ImGui::GetWindowDrawList()->AddRect(closeButtonPos, ImVec2(closeButtonPos.x + closeButtonSize, closeButtonPos.y + closeButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
+			ImGui::GetWindowDrawList()->AddRect(
+				closeButtonPos, ImVec2(closeButtonPos.x + closeButtonSize, closeButtonPos.y + closeButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
 			ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, pos.y + padding));
 			ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + maxWidth - padding * 4 - closeButtonSize);
@@ -993,10 +959,17 @@ public:
 	{
 		switch (m_controller.GetActiveTab())
 		{
-		case LauncherTab::ProjectCreation:		DrawProjectCreationMenu(); break;
-		case LauncherTab::ProjectList:			DrawProjectList(); break;
-		case LauncherTab::Settings:				DrawSettings(); break;
-		default: return;
+		case LauncherTab::ProjectCreation:
+			DrawProjectCreationMenu();
+			break;
+		case LauncherTab::ProjectList:
+			DrawProjectList();
+			break;
+		case LauncherTab::Settings:
+			DrawSettings();
+			break;
+		default:
+			return;
 		}
 	}
 };

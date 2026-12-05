@@ -195,4 +195,17 @@ namespace Elevate
 			break;
 		}
 	}
+
+	void OpenGLRendererAPI::SetPolygonOffset(bool enabled, float factor, float units) const
+	{
+		if (enabled)
+		{
+			GLCheck(glEnable(GL_POLYGON_OFFSET_FILL));
+			GLCheck(glPolygonOffset(factor, units));
+		}
+		else
+		{
+			GLCheck(glDisable(GL_POLYGON_OFFSET_FILL));
+		}
+	}
 }

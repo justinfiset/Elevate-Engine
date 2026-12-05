@@ -7,7 +7,8 @@
 
 namespace EL
 {
-	struct ProjectCreationProps {
+	struct ProjectCreationProps
+	{
 		std::string Name = "NewProject";
 		std::string TemplatePath = "";
 		std::string Path = "";

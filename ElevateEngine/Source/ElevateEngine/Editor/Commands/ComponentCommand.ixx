@@ -31,6 +31,7 @@ export namespace Elevate
 			m_destructor = comp->GetDestructor();
 			m_properties = comp->GetProperties();
 		}
+
 	private:
 		std::weak_ptr<GameObject> m_obj;
 		GameObjectComponentFactory m_factory;
@@ -64,12 +65,11 @@ export namespace Elevate
 	class AddComponentCommand : public Command
 	{
 	public:
-		AddComponentCommand(
-			std::weak_ptr<GameObject> object,
-			GameObjectComponentFactory factory,
-			GameObjectComponentDestructor destructor)
-			: m_obj(object), m_factory(factory), m_destructor(destructor) {
+		AddComponentCommand(std::weak_ptr<GameObject> object, GameObjectComponentFactory factory, GameObjectComponentDestructor destructor)
+			: m_obj(object), m_factory(factory), m_destructor(destructor)
+		{
 		}
+
 	private:
 		std::weak_ptr<GameObject> m_obj;
 		GameObjectComponentFactory m_factory;

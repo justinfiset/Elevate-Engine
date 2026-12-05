@@ -18,15 +18,16 @@ import Elevate.Core.Scene;
 
 import Elevate.Renderer.Texture;
 
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 
 export namespace Elevate::Editor
 {
-	class AnalyserPanel : public Widget
+	class AnalyserPanel : public EditorPanel
 	{
 	public:
 		AnalyserPanel();
 		void OnImGuiRender() override;
+
 	private:
 		void RenderComponent(Component* component);
 		void RenderComponentLayout(const TypeLayout& layout, Component* component = nullptr);

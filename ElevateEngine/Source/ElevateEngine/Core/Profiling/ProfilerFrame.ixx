@@ -9,10 +9,10 @@ import :ProfilerSample;
 
 export namespace Elevate
 {
-    struct ProfilerFrame
-    {
-        uint64_t FrameNumber;
-        float totalTimeMilliseconds;
-        std::vector<ProfilerSample> Samples;
-    };
+	struct ProfilerFrame
+	{
+		uint64_t FrameNumber;
+		float totalTimeMilliseconds;
+		std::vector<ProfilerSample> Samples;
+	};
 }

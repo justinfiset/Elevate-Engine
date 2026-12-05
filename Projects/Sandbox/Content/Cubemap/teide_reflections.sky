@@ -1,0 +1,8 @@
+{
+    "right": "content://Skybox/mountain-skyboxes/Teide/posx.jpg",
+    "left": "content://Skybox/mountain-skyboxes/Teide/negx.jpg",
+    "up": "content://Skybox/mountain-skyboxes/Teide/posy.jpg",
+    "down": "content://Skybox/mountain-skyboxes/Teide/negy.jpg",
+    "front": "content://Skybox/mountain-skyboxes/Teide/posz.jpg",
+    "back": "content://Skybox/mountain-skyboxes/Teide/negz.jpg"
+}

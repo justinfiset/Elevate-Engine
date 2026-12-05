@@ -30,8 +30,8 @@ namespace Elevate
 		return filterString;
 	}
 
-
-	void WebFileDialog::OpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription, bool allowMultiple)
+	void WebFileDialog::OpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+		const std::string& filterDescription, bool allowMultiple)
 	{
 		IGFD::FileDialogConfig config;
 		config.path = defaultPathOrFile;
@@ -41,7 +41,8 @@ namespace Elevate
 		SetWaitingForFilePath();
 	}
 
-	void WebFileDialog::SaveFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
+	void WebFileDialog::SaveFile(
+		const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
 	{
 		IGFD::FileDialogConfig config;
 		config.path = defaultPathOrFile;
@@ -64,8 +65,10 @@ namespace Elevate
 	bool WebFileDialog::DisplayAndGetResult(std::string& outPath)
 	{
 		// Display
-		if (ImGuiFileDialog::Instance()->Display(m_titleCache, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_Modal, ImVec2(600, 400))) {
-			if (ImGuiFileDialog::Instance()->IsOk()) { // action if OK
+		if (ImGuiFileDialog::Instance()->Display(m_titleCache, ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_Modal, ImVec2(600, 400)))
+		{
+			if (ImGuiFileDialog::Instance()->IsOk())
+			{ // action if OK
 				if (m_waitiingForFilePath)
 				{
 					SetResult(ImGuiFileDialog::Instance()->GetFilePathName());
@@ -106,7 +109,7 @@ namespace Elevate
 
 extern "C" Elevate::FileDialogImpl* EE_CreateWebFileDialog()
 {
-    return new Elevate::WebFileDialog();
+	return new Elevate::WebFileDialog();
 }
 
 #endif

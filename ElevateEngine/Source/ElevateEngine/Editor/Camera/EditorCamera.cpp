@@ -30,37 +30,51 @@ namespace Elevate
 		float baseCamSpeed = 0.5f;
 
 #if defined(EE_PLATFORM_WEB)
-		// Ctrl + WASD is intercepted by the browser (Save, Select All, Bookmark,
-		// Close Tab), and Shift + right-click opens Firefox's native context menu
-		// before the page can cancel it. Space has neither problem.
 		constexpr KeyCode SprintKey = KeyCode::Space;
 #else
 		constexpr KeyCode SprintKey = KeyCode::LeftShift;
 #endif
 
+		if (Input::IsKeyPressed(KeyCode::LeftControl))
+		{
+			return;
+		}
+
 		if (Input::IsKeyPressed(SprintKey))
+		{
 			baseCamSpeed = 2.5f;
+		}
 
 		float cameraSpeed = baseCamSpeed * Time::GetDeltaTime();
 
 		glm::vec3 offset(0.0f);
 
 		if (Input::IsKeyPressed(KeyCode::W))
+		{
 			offset += cameraSpeed * transform.GetForward();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::S))
+		{
 			offset -= cameraSpeed * transform.GetForward();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::D))
+		{
 			offset += cameraSpeed * transform.GetRight();
+		}
 
 		if (Input::IsKeyPressed(KeyCode::A))
+		{
 			offset -= cameraSpeed * transform.GetRight();
+		}
 
 		gameObject->SetPosition(gameObject->GetPosition() + offset);
 
 		if (!m_followCursor)
+		{
 			return;
+		}
 
 		float xpos = Input::GetMouseX();
 		float ypos = Input::GetMouseY();
@@ -76,21 +90,11 @@ namespace Elevate
 
 		m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
 
-		glm::quat yawRotation =
-			glm::angleAxis(
-				glm::radians(m_yaw),
-				glm::vec3(0.0f, 1.0f, 0.0f)
-			);
+		glm::quat yawRotation = glm::angleAxis(glm::radians(m_yaw), glm::vec3(0.0f, 1.0f, 0.0f));
 
-		glm::quat pitchRotation =
-			glm::angleAxis(
-				glm::radians(m_pitch),
-				glm::vec3(1.0f, 0.0f, 0.0f)
-			);
+		glm::quat pitchRotation = glm::angleAxis(glm::radians(m_pitch), glm::vec3(1.0f, 0.0f, 0.0f));
 
-		gameObject->GetTransform().SetRotationQuaternion(
-			yawRotation * pitchRotation
-		);
+		gameObject->GetTransform().SetRotationQuat(yawRotation * pitchRotation);
 	}
 
 	void EditorCamera::OnNotify(Event& event)
@@ -110,17 +114,22 @@ namespace Elevate
 		}
 	}
 
+	void EditorCamera::SyncFromTransform()
+	{
+		const glm::quat q = glm::normalize(gameObject->GetTransform().GetRotationQuat());
+		const glm::vec3 v = q * glm::vec3(0.0f, 0.0f, 1.0f);
+
+		m_yaw = glm::degrees(std::atan2(v.x, v.z));
+		m_pitch = glm::degrees(-std::asin(glm::clamp(v.y, -1.0f, 1.0f)));
+		m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
+	}
+
 	void EditorCamera::Init()
 	{
 		m_yaw = -90.0f;
 		m_pitch = 0.0f;
 
-		gameObject->GetTransform().SetRotationQuaternion(
-			glm::angleAxis(
-				glm::radians(m_yaw),
-				glm::vec3(0.0f, 1.0f, 0.0f)
-			)
-		);
+		gameObject->GetTransform().SetRotationQuat(glm::angleAxis(glm::radians(m_yaw), glm::vec3(0.0f, 1.0f, 0.0f)));
 
 		Camera::Init();
 	}

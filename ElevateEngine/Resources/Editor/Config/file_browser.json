@@ -133,6 +133,15 @@
             "a": 255
         },
         {
+            "extension": "eescene",
+            "iconPath": "editor://Icons/Light/scene.png",
+            "type": "SCENE",
+            "r": 220,
+            "g": 160,
+            "b": 60,
+            "a": 255
+        },
+        {
             "extension": "config",
             "iconPath": "editor://Icons/Assets/file.png",
             "type": "CONFIG",

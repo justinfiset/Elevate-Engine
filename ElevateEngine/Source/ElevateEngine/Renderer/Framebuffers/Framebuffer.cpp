@@ -14,10 +14,7 @@ namespace Elevate
 	Framebuffer::ClearColorSetter Framebuffer::s_clearColorSetter = nullptr;
 	Framebuffer::ClearFunction Framebuffer::s_clearFunction = nullptr;
 
-	void Framebuffer::SetRendererFunctions(
-		ViewportSetter viewportSetter,
-		ClearColorSetter clearColorSetter,
-		ClearFunction clearFunction)
+	void Framebuffer::SetRendererFunctions(ViewportSetter viewportSetter, ClearColorSetter clearColorSetter, ClearFunction clearFunction)
 	{
 		s_viewportSetter = viewportSetter;
 		s_clearColorSetter = clearColorSetter;
@@ -71,7 +68,7 @@ namespace Elevate
 		}
 
 		std::shared_ptr<Texture> depthTex = CreateDepthTexture(width, height, depthFormat, depthUsage);
-		Framebuffer* buffer = Framebuffer::Create({ }, depthTex, false);
+		Framebuffer* buffer = Framebuffer::Create({}, depthTex, false);
 		buffer->m_width = width;
 		buffer->m_height = height;
 		return buffer;
@@ -100,16 +97,16 @@ namespace Elevate
 	std::shared_ptr<Texture> Framebuffer::CreateColorTexture(uint32_t width, uint32_t height, TextureFormat colorFormat)
 	{
 		TextureMetadata colorMeta = TextureMetadataBuilder()
-			.Name("FramebufferColorAttachment0")
-			.size(width, height)
-			.Format(colorFormat)
-			.Usage(TextureType::Diffuse)
-			.Source(TextureSource::RenderTarget)
-			.State(TextureState::Ready)
-			.Filter(TextureFilter::Linear, TextureFilter::Linear)
-			.Wrap(TextureWrap::ClampToEdge, TextureWrap::ClampToEdge)
-			.Mipmaps(false)
-			.Build();
+										.Name("FramebufferColorAttachment0")
+										.size(width, height)
+										.Format(colorFormat)
+										.Usage(TextureType::Diffuse)
+										.Source(TextureSource::RenderTarget)
+										.State(TextureState::Ready)
+										.Filter(TextureFilter::Linear, TextureFilter::Linear)
+										.Wrap(TextureWrap::ClampToEdge, TextureWrap::ClampToEdge)
+										.Mipmaps(false)
+										.Build();
 
 		return Texture::CreateFromData(nullptr, colorMeta);
 	}
@@ -120,26 +117,26 @@ namespace Elevate
 		// Plain depth textures cannot be linearly filtered in WebGL, but shadow
 		// maps use TEXTURE_COMPARE_MODE and WebGL2 supports hardware PCF with
 		// LINEAR. Keep Nearest for GBuffer depth and Linear for shadow maps.
-		TextureFilter filter = depthUsage == TextureType::ShadowMap
-			? TextureFilter::Linear
-			: TextureFilter::Nearest;
+		TextureFilter filter = depthUsage == TextureType::ShadowMap ? TextureFilter::Linear : TextureFilter::Nearest;
 		TextureWrap depthWrap = TextureWrap::ClampToEdge;
 #else
-		TextureFilter filter = TextureFilter::Linear;
+		// Depth discontinuities must stay discrete for screen-space ray tests.
+		// Linear filtering blends foreground and background depths into false hits.
+		TextureFilter filter = depthUsage == TextureType::ShadowMap ? TextureFilter::Linear : TextureFilter::Nearest;
 		TextureWrap depthWrap = TextureWrap::ClampToBorder;
 #endif
 
 		TextureMetadata depthMeta = TextureMetadataBuilder()
-			.Name("FramebufferDepthAttachment")
-			.size(width, height)
-			.Format(depthFormat)
-			.Usage(depthUsage)
-			.Source(TextureSource::RenderTarget)
-			.State(TextureState::Ready)
-			.Filter(filter, filter)
-			.Wrap(depthWrap, depthWrap)
-			.Mipmaps(false)
-			.Build();
+										.Name("FramebufferDepthAttachment")
+										.size(width, height)
+										.Format(depthFormat)
+										.Usage(depthUsage)
+										.Source(TextureSource::RenderTarget)
+										.State(TextureState::Ready)
+										.Filter(filter, filter)
+										.Wrap(depthWrap, depthWrap)
+										.Mipmaps(false)
+										.Build();
 
 		return Texture::CreateFromData(nullptr, depthMeta);
 	}

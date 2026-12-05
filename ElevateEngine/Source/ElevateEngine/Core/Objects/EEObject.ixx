@@ -23,27 +23,50 @@ export namespace Elevate
 	public:
 		static constexpr const char* GuidFieldName = "m_guid";
 
-		EEObject() : m_guid(Guid::New()) {}
-		EEObject(EECategory category)
-			: m_category(category), m_guid(Guid::New()) {
+		EEObject() : m_guid(Guid::New())
+		{
+		}
+		EEObject(EECategory category) : m_category(category), m_guid(Guid::New())
+		{
 		}
 		virtual ~EEObject() = default;
 
-		virtual EECategory GetCategory() const { return m_category; }
-		const Guid& GetGuid() const { return m_guid; }
+		virtual EECategory GetCategory() const
+		{
+			return m_category;
+		}
+		const Guid& GetGuid() const
+		{
+			return m_guid;
+		}
 
 		static size_t GetGuidOffset()
 		{
 			return reinterpret_cast<size_t>(&(static_cast<EEObject*>(nullptr)->m_guid));
 		}
-		const void* GetGuidAddress() const { return &m_guid; }
+		const void* GetGuidAddress() const
+		{
+			return &m_guid;
+		}
 
 		// If no overrode, an empty layout is generated and nothing is shown in the inspector
-		virtual std::string GetName() const { return "EEObject"; }
-		virtual TypeLayout GetLayout() const { return TypeLayout(nullptr, GetName(), {}); }
-		PropertySet GetProperties() const { return GetLayout().CaptureState(); }
-		virtual void SetFromProperties(const ::Elevate::PropertySet& props) {}
-		virtual std::type_index GetTypeIndex() const { return typeid(EEObject); }
+		virtual std::string GetName() const
+		{
+			return "EEObject";
+		}
+		virtual TypeLayout GetLayout() const
+		{
+			return TypeLayout(nullptr, GetName(), {});
+		}
+		PropertySet GetProperties() const
+		{
+			return GetLayout().CaptureState();
+		}
+		virtual void SetFromProperties(const ::Elevate::PropertySet& props);
+		virtual std::type_index GetTypeIndex() const
+		{
+			return typeid(EEObject);
+		}
 
 		virtual void SetName(const std::string& name)
 		{
