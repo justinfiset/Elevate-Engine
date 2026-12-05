@@ -1,4 +1,5 @@
 
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -8,9 +9,11 @@
 
 #include <ElevateEngine/Platform/OpenGL/GLDebug.h>
 #include <ElevateEngine/Platform/OpenGL/GraphicsAPI.h>
+#include <GLFW/glfw3.h>
 
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Assert;
+import Elevate.Renderer.GraphicsContext;
 
 namespace Elevate
 {
@@ -105,6 +108,11 @@ namespace Elevate
 
 	OpenGLFramebuffer::~OpenGLFramebuffer()
 	{
+		if (GraphicsContext::CanUseContext() && glfwGetCurrentContext() != nullptr)
+		{
+			CancelAsyncReadColorPixels();
+		}
+
 		// todo use this
 		// GLCheck(glDeleteFramebuffers(1, &m_frameBufferId));
 		// if (m_renderBufferId != 0)
@@ -207,10 +215,25 @@ namespace Elevate
 		Unbind();
 	}
 
-	void OpenGLFramebuffer::BlitColorTo(const Framebuffer& target) const
+	void OpenGLFramebuffer::BlitColorRegionTo(const Framebuffer& target, uint32_t srcX, uint32_t srcY, uint32_t srcWidth, uint32_t srcHeight) const
 	{
+		if (m_colorAttachments.empty() || srcWidth == 0 || srcHeight == 0 || target.GetWidth() == 0 || target.GetHeight() == 0)
+		{
+			return;
+		}
+
 		const auto& glFB = dynamic_cast<const OpenGLFramebuffer&>(target);
 		GLuint targetID = glFB.m_frameBufferId;
+
+		const GLint srcX0 = static_cast<GLint>(std::min(srcX, m_width));
+		const GLint srcY0 = static_cast<GLint>(std::min(srcY, m_height));
+		const GLint srcX1 = static_cast<GLint>(std::min(srcX + srcWidth, m_width));
+		const GLint srcY1 = static_cast<GLint>(std::min(srcY + srcHeight, m_height));
+
+		if (srcX1 <= srcX0 || srcY1 <= srcY0)
+		{
+			return;
+		}
 
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameBufferId);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, targetID);
@@ -219,7 +242,7 @@ namespace Elevate
 		glReadBuffer(GL_COLOR_ATTACHMENT0);
 		glDrawBuffers(1, drawBuffers);
 
-		glBlitFramebuffer(0, 0, m_width, m_height, 0, 0, target.GetWidth(), target.GetHeight(), GL_COLOR_BUFFER_BIT, GL_LINEAR);
+		glBlitFramebuffer(srcX0, srcY0, srcX1, srcY1, 0, 0, target.GetWidth(), target.GetHeight(), GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
@@ -235,6 +258,152 @@ namespace Elevate
 		glBlitFramebuffer(0, 0, m_width, m_height, 0, 0, target.GetWidth(), target.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
+	bool OpenGLFramebuffer::ReadColorPixelsRGBA(std::vector<uint8_t>& outPixels) const
+	{
+		if (m_width == 0 || m_height == 0 || m_colorAttachments.empty())
+		{
+			return false;
+		}
+
+		outPixels.resize(static_cast<size_t>(m_width) * m_height * 4);
+
+		GLCheck(glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameBufferId));
+		GLCheck(glReadBuffer(GL_COLOR_ATTACHMENT0));
+#ifndef EE_PLATFORM_WEB
+		GLCheck(glBindBuffer(GL_PIXEL_PACK_BUFFER, 0));
+#endif
+		GLCheck(glPixelStorei(GL_PACK_ALIGNMENT, 1));
+		GLCheck(glReadPixels(0, 0, static_cast<GLsizei>(m_width), static_cast<GLsizei>(m_height), GL_RGBA, GL_UNSIGNED_BYTE, outPixels.data()));
+		GLCheck(glBindFramebuffer(GL_READ_FRAMEBUFFER, 0));
+
+		return true;
+	}
+
+	bool OpenGLFramebuffer::BeginAsyncReadColorPixelsRGBA()
+	{
+#ifdef EE_PLATFORM_WEB
+		return false;
+#else
+		if (m_width == 0 || m_height == 0 || m_colorAttachments.empty() || m_readbackPending)
+		{
+			return false;
+		}
+
+		const size_t byteSize = static_cast<size_t>(m_width) * m_height * 4;
+		if (m_readbackPBO == 0)
+		{
+			GLCheck(glGenBuffers(1, &m_readbackPBO));
+		}
+
+		GLCheck(glBindBuffer(GL_PIXEL_PACK_BUFFER, m_readbackPBO));
+		if (m_readbackBufferSize != byteSize)
+		{
+			GLCheck(glBufferData(GL_PIXEL_PACK_BUFFER, static_cast<GLsizeiptr>(byteSize), nullptr, GL_STREAM_READ));
+			m_readbackBufferSize = byteSize;
+		}
+
+		GLCheck(glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameBufferId));
+		GLCheck(glReadBuffer(GL_COLOR_ATTACHMENT0));
+		GLCheck(glPixelStorei(GL_PACK_ALIGNMENT, 1));
+		GLCheck(glReadPixels(0, 0, static_cast<GLsizei>(m_width), static_cast<GLsizei>(m_height), GL_RGBA, GL_UNSIGNED_BYTE, nullptr));
+		GLCheck(glBindBuffer(GL_PIXEL_PACK_BUFFER, 0));
+		GLCheck(glBindFramebuffer(GL_READ_FRAMEBUFFER, 0));
+
+		m_readbackFence = static_cast<void*>(glFenceSync(GL_SYNC_GPU_COMMANDS_COMPLETE, 0));
+		glFlush();
+
+		m_readbackWidth = m_width;
+		m_readbackHeight = m_height;
+		m_readbackPending = true;
+		return true;
+#endif
+	}
+
+	bool OpenGLFramebuffer::IsAsyncReadColorPixelsReady() const
+	{
+#ifdef EE_PLATFORM_WEB
+		return false;
+#else
+		if (!m_readbackPending)
+		{
+			return false;
+		}
+		if (!m_readbackFence)
+		{
+			return true;
+		}
+
+		const GLenum status = glClientWaitSync(static_cast<GLsync>(m_readbackFence), 0, 0);
+		return status == GL_ALREADY_SIGNALED || status == GL_CONDITION_SATISFIED || status == GL_WAIT_FAILED;
+#endif
+	}
+
+	bool OpenGLFramebuffer::FinishAsyncReadColorPixelsRGBA(std::vector<uint8_t>& outPixels, bool waitIfPending)
+	{
+#ifdef EE_PLATFORM_WEB
+		(void)outPixels;
+		(void)waitIfPending;
+		return false;
+#else
+		if (!m_readbackPending)
+		{
+			return false;
+		}
+
+		if (m_readbackFence)
+		{
+			GLsync fence = static_cast<GLsync>(m_readbackFence);
+			const GLbitfield flags = waitIfPending ? GL_SYNC_FLUSH_COMMANDS_BIT : 0;
+			const GLuint64 timeoutNs = waitIfPending ? 1000000000ULL : 0ULL;
+			const GLenum status = glClientWaitSync(fence, flags, timeoutNs);
+
+			if (!waitIfPending && status == GL_TIMEOUT_EXPIRED)
+			{
+				return false;
+			}
+
+			glDeleteSync(fence);
+			m_readbackFence = nullptr;
+
+			if (status == GL_WAIT_FAILED || (waitIfPending && status == GL_TIMEOUT_EXPIRED))
+			{
+				m_readbackPending = false;
+				return false;
+			}
+		}
+
+		const size_t byteSize = static_cast<size_t>(m_readbackWidth) * m_readbackHeight * 4;
+		outPixels.resize(byteSize);
+
+		GLCheck(glBindBuffer(GL_PIXEL_PACK_BUFFER, m_readbackPBO));
+		GLCheck(glGetBufferSubData(GL_PIXEL_PACK_BUFFER, 0, static_cast<GLsizeiptr>(byteSize), outPixels.data()));
+		GLCheck(glBindBuffer(GL_PIXEL_PACK_BUFFER, 0));
+
+		m_readbackPending = false;
+		return true;
+#endif
+	}
+
+	void OpenGLFramebuffer::CancelAsyncReadColorPixels()
+	{
+#ifndef EE_PLATFORM_WEB
+		if (m_readbackFence)
+		{
+			glDeleteSync(static_cast<GLsync>(m_readbackFence));
+			m_readbackFence = nullptr;
+		}
+		if (m_readbackPBO != 0)
+		{
+			glDeleteBuffers(1, &m_readbackPBO);
+			m_readbackPBO = 0;
+		}
+		m_readbackBufferSize = 0;
+		m_readbackWidth = 0;
+		m_readbackHeight = 0;
+		m_readbackPending = false;
+#endif
 	}
 
 	bool OpenGLFramebuffer::CheckCompleteness() const

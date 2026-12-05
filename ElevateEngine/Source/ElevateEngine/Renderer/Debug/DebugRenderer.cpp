@@ -26,6 +26,11 @@ void Elevate::DebugRenderer::Init()
 	Get().InternalInit();
 }
 
+void Elevate::DebugRenderer::Shutdown()
+{
+	Get().InternalShutdown();
+}
+
 void Elevate::DebugRenderer::Render()
 {
 	if (Application::GetGameState() == GameContextState::EditorMode)
@@ -229,6 +234,14 @@ void Elevate::DebugRenderer::AddDebugCapsule(
 void Elevate::DebugRenderer::InternalInit()
 {
 	InitLineRender();
+}
+
+void Elevate::DebugRenderer::InternalShutdown()
+{
+	m_debugLineArray.clear();
+	m_lineArray.reset();
+	m_lineBuffer.reset();
+	m_lineShader.reset();
 }
 
 void Elevate::DebugRenderer::InternalRender()

@@ -153,6 +153,11 @@ namespace Elevate
 		}
 	}
 
+	void Framebuffer::BlitColorTo(const Framebuffer& target) const
+	{
+		BlitColorRegionTo(target, 0, 0, m_width, m_height);
+	}
+
 	void* Framebuffer::GetColorAttachmentHandle(uint32_t index) const
 	{
 		if (index >= m_colorAttachments.size())

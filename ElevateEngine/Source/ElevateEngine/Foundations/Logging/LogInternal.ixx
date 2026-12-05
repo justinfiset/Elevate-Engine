@@ -4,6 +4,7 @@ module;
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <spdlog/fwd.h>
@@ -45,6 +46,21 @@ export namespace Elevate
 			std::vector<LogCallbackEntry> m_callbacks;
 			std::shared_ptr<spdlog::logger> m_logger;
 			CallbackID m_nextCallbackId;
+		};
+
+		struct LogImplGuard
+		{
+			LogImpl Impl;
+			bool& Destroyed;
+
+			LogImplGuard(std::shared_ptr<spdlog::logger> logger, bool& destroyed) : Impl(std::move(logger)), Destroyed(destroyed)
+			{
+			}
+
+			~LogImplGuard()
+			{
+				Destroyed = true;
+			}
 		};
 
 		class LogDispatcher

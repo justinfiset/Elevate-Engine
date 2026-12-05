@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include <filesystem>
 
 #include "../Models/Project.h"
 
@@ -32,11 +33,13 @@ namespace EL
 
 		// Project Managment
 		bool CreateNewProject(const ProjectCreationProps& props);
+		bool AddProjectFromDisk(const std::string& projectDirectory);
 
 		// Project List
 		void RefreshProjectList();
 		const std::vector<Project>& GetProjectList();
 		void RemoveProjectFromList(uint32_t projectId);
+		bool IsProjectAlreadyRegistered(const std::filesystem::path& projectPath) const;
 		void UpdateLocalProjectList();
 		bool IsProjectValid(const Project& project) const;
 

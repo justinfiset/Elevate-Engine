@@ -15,6 +15,7 @@ namespace EL
 	static constexpr std::string_view templatePath = "/Templates/";
 	static constexpr std::string_view templateDescriptionFile = "description.txt";
 	static constexpr std::string_view templateIconFile = "icon.png";
+	static constexpr std::string_view projectConfigFile = ".eeproj";
 
 	ProjectManager::ProjectManager()
 	{
@@ -23,7 +24,7 @@ namespace EL
 
 	bool ProjectManager::CreateNewProject(const ProjectCreationProps& props)
 	{
-		// Create the project object and add it to the list
+		// Create the project object and add it to the listd
 		Project project;
 		project.Name = props.Name;
 		project.Path = props.Path;
@@ -63,20 +64,20 @@ namespace EL
 
 			// Save the project config as a .eeproj
 			Elevate::JsonSerializer serializer;
-			Elevate::ByteBuffer bytes;
-			serializer.Serialize(project.GetProperties(), bytes);
+			std::string serializedProject;
+			serializer.Serialize(project.GetProperties(), serializedProject);
 
-			std::string projectConfigPath = projectDir + "/" + project.Name + ".eeproj";
+			const fs::path projectConfigPath = fs::path(projectDir) / projectConfigFile;
 			std::ofstream outFile(projectConfigPath);
 
 			if (outFile.is_open())
 			{
-				outFile << Elevate::ByteUtils::ToString(bytes);
+				outFile << serializedProject;
 				outFile.close();
 			}
 			else
 			{
-				Elevate::Logger::Error("Failed to write project config file at: {}", projectConfigPath);
+				Elevate::Logger::Error("Failed to write project config file at: {}", projectConfigPath.string());
 				m_lastMessage = "Failed to create project configuration file.";
 				return false;
 			}
@@ -93,6 +94,66 @@ namespace EL
 		if (!project.IsValid)
 		{
 			Elevate::Logger::Error("Failed to create a valid project.");
+			return false;
+		}
+
+		m_projectList.Projects.push_back(project);
+		UpdateLocalProjectList();
+		return true;
+	}
+
+	bool ProjectManager::AddProjectFromDisk(const std::string& projectDirectory)
+	{
+		const fs::path projectPath(projectDirectory);
+
+		// Check if the given path is valid
+		if (!fs::exists(projectPath) || !fs::is_directory(projectPath))
+		{
+			Elevate::Logger::Error("The provided path is not a valid directory. : {}", projectDirectory);
+			m_lastMessage = "The provided path is not a valid directory.";
+			return false;
+		}
+
+		// Check if already registered
+		if (IsProjectAlreadyRegistered(projectPath))
+		{
+			Elevate::Logger::Warn("Project is already in the project list: {}", projectPath.string());
+			m_lastMessage = "This project is already in your project list.";
+			return false;
+		}
+
+		// Check the .eeproj file
+		fs::path projectConfigPath = projectPath / std::string(projectConfigFile);
+		if (!fs::exists(projectConfigPath))
+		{
+			Elevate::Logger::Error("The provided path is not a valid project directory : {}", projectDirectory);
+			m_lastMessage = "The provided path is not a valid project.";
+			return false;
+		}
+
+		Project project;
+		Elevate::JsonSerializer serializer;
+		std::string configContent = Elevate::Files::GetFileContent(projectConfigPath);
+
+		if (!project.Deserialize(serializer, configContent))
+		{
+			Elevate::Logger::Error("Could not parse the project config file correctly.");
+			m_lastMessage = "The provided path is not a valid project.";
+			return false;
+		}
+
+		project.Path = projectPath.parent_path().string();
+
+		Elevate::Logger::Info("Selected directory: {}", projectPath.string());
+		Elevate::Logger::Info("Deserialized project name: '{}'", project.Name);
+		Elevate::Logger::Info("Project parent path: '{}'", project.Path);
+		Elevate::Logger::Info("Expected project directory: '{}'", (fs::path(project.Path) / project.Name).string());
+		Elevate::Logger::Info("Expected config file: '{}'", (fs::path(project.Path) / project.Name / projectConfigFile).string());
+
+		if (!IsProjectValid(project))
+		{
+			Elevate::Logger::Error("The project is not valid.");
+			m_lastMessage = "The provided project is not valid.";
 			return false;
 		}
 
@@ -214,20 +275,14 @@ namespace EL
 
 	bool ProjectManager::IsProjectValid(const Project& project) const
 	{
-		std::string fullPath = project.Path + "/" + project.Name;
-		if (!fs::exists(fullPath))
+		const fs::path projectDirectory = fs::path(project.Path) / project.Name;
+
+		if (!fs::is_directory(projectDirectory))
 		{
 			return false;
 		}
 
-		for (const auto& entry : fs::directory_iterator(project.Path + "/" + project.Name))
-		{
-			if (entry.is_regular_file() && entry.path().extension() == ".eeproj")
-			{
-				return true;
-			}
-		}
-		return false;
+		return fs::is_regular_file(projectDirectory / projectConfigFile);
 	}
 
 	const std::vector<Project>& ProjectManager::GetProjectList()
@@ -270,6 +325,32 @@ namespace EL
 		{
 			Elevate::Logger::Warn("RemoveProjectFromList: Project with ID {} was not found! File on disk was NOT updated.", projectId);
 		}
+	}
+
+	bool ProjectManager::IsProjectAlreadyRegistered(const std::filesystem::path& projectPath) const
+	{
+		std::error_code ec;
+		const fs::path normalizedPath = fs::weakly_canonical(projectPath, ec);
+
+		if (ec)
+		{
+			return false;
+		}
+
+		for (const auto& project : m_projectList.Projects)
+		{
+			const fs::path registeredPath = fs::path(project.Path) / project.Name;
+			const fs::path normalizedRegisteredPath = fs::weakly_canonical(registeredPath, ec);
+
+			if (!ec && normalizedPath == normalizedRegisteredPath)
+			{
+				return true;
+			}
+
+			ec.clear();
+		}
+
+		return false;
 	}
 
 	std::string ProjectManager::GetLastMessage()

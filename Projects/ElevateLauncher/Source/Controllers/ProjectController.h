@@ -74,6 +74,7 @@ namespace EL
 		bool CreateNewProject(const ProjectCreationProps& props);
 		const std::vector<Project>& GetProjectList();
 		void RemoveProjectFromList(uint32_t projectId);
+		bool AddProjectFromDisk(const std::string& projectDirectory);
 
 		// Navigation
 		void OpenDocumentation() const;

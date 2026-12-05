@@ -41,6 +41,7 @@ import Elevate.Editor.Camera;
 import Elevate.Editor.Commands.GameobjectCommand;
 import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.ScenePreviewRenderer;
+import Elevate.Editor.Renderer.Thumbnail.ProjectThumbnailCapture;
 import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
 import Elevate.Editor.Resources;
@@ -242,6 +243,7 @@ namespace Elevate::Editor
 		m_currentScenePath = path;
 		AssetBrowserPanel::RequestRefresh();
 		RequestSaveSettings();
+		ProjectThumbnailCapture::Capture();
 		return true;
 	}
 
@@ -269,6 +271,7 @@ namespace Elevate::Editor
 
 		m_currentScenePath = path;
 		RequestSaveSettings();
+		ProjectThumbnailCapture::RequestCapture();
 		return true;
 	}
 
@@ -408,6 +411,8 @@ namespace Elevate::Editor
 
 	void EditorLayer::Cleanup()
 	{
+		ProjectThumbnailCapture::CaptureNow();
+		ProjectThumbnailCapture::Shutdown();
 		RequestSaveSettings();
 	}
 
@@ -448,6 +453,9 @@ namespace Elevate::Editor
 	{
 		ImGuiIO& io = ImGui::GetIO();
 
+		// Capture/poll before ScenePanel rescales the main framebuffer for the next frame.
+		ProjectThumbnailCapture::Update();
+
 		PollSceneFileDialog();
 		DrawSceneOpenConfirmation();
 
@@ -460,11 +468,13 @@ namespace Elevate::Editor
 				// TODO handle projects
 				if (ImGui::MenuItem("New project"))
 				{
+					ProjectThumbnailCapture::Capture();
 					RequestSaveSettings();
 					// todo implement
 				}
 				if (ImGui::MenuItem("Open project"))
 				{
+					ProjectThumbnailCapture::Capture();
 					RequestSaveSettings();
 					// todo implement
 				}
@@ -478,6 +488,8 @@ namespace Elevate::Editor
 				}
 				if (ImGui::MenuItem("Exit"))
 				{
+					ProjectThumbnailCapture::CaptureNow();
+					ProjectThumbnailCapture::Shutdown();
 					RequestSaveSettings();
 					exit(0);
 				}
@@ -608,6 +620,7 @@ namespace Elevate::Editor
 			}
 			else
 			{
+				ProjectThumbnailCapture::Capture();
 				m_scenePanel->RequestFocus();
 				Application::SetGameState(GameContextState::Runtime);
 			}
@@ -684,6 +697,7 @@ namespace Elevate::Editor
 			// Persist the editor state while every panel is still alive. This
 			// runs before Application::Exit(), so a later abrupt teardown cannot
 			// lose the last browsed folder or scene.
+			ProjectThumbnailCapture::CaptureNow();
 			RequestSaveSettings();
 			break;
 		}

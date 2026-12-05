@@ -22,12 +22,19 @@ export namespace Elevate
 		public:
 			static CallbackID AddCallback(LogCallback callback)
 			{
-				return TLogger::GetImpl()->AddCallback(callback);
+				if (auto* impl = TLogger::GetImpl())
+				{
+					return impl->AddCallback(callback);
+				}
+				return {};
 			}
 
 			static void RemoveCallback(CallbackID callbackId)
 			{
-				TLogger::GetImpl()->RemoveCallback(callbackId);
+				if (auto* impl = TLogger::GetImpl())
+				{
+					impl->RemoveCallback(callbackId);
+				}
 			}
 
 			template <typename... Args>

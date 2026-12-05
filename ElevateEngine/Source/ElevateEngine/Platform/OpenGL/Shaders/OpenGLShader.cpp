@@ -16,6 +16,7 @@ import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Assert;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Renderer.Shaders;
+import Elevate.Renderer.GraphicsContext;
 
 namespace Elevate
 {
@@ -134,7 +135,10 @@ namespace Elevate
 
 	OpenGLShader::~OpenGLShader()
 	{
-		glDeleteProgram(m_RendererID);
+		if (GraphicsContext::CanUseContext() && m_RendererID != 0)
+		{
+			glDeleteProgram(m_RendererID);
+		}
 	}
 
 	uint32_t OpenGLShader::GetID() const

@@ -90,6 +90,20 @@ namespace EL
 		m_manager.RemoveProjectFromList(projectId);
 	}
 
+	bool ProjectController::AddProjectFromDisk(const std::string& projectDirectory)
+	{
+		m_notifications.clear();
+
+		if (!m_manager.AddProjectFromDisk(projectDirectory))
+		{
+			PushLastManagerError();
+			return false;
+		}
+
+		PushNotification("Successfully added project.", Notification::MsgType::Success);
+		return true;
+	}
+
 	void ProjectController::OpenDocumentation() const
 	{
 		Elevate::Shell::OpenURL(DocumentationURL);

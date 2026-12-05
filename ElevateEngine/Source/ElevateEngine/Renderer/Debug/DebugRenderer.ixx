@@ -40,6 +40,7 @@ export namespace Elevate
 	{
 	public:
 		static void Init();
+		static void Shutdown();
 		static void Render();
 
 		static void AddDebugLine(DebugLineData line);
@@ -62,6 +63,7 @@ export namespace Elevate
 		static void UploadDebugLines();
 
 		void InternalInit();
+		void InternalShutdown();
 		void InternalRender();
 
 		// Line debugger
@@ -80,6 +82,9 @@ export namespace Elevate
 	{
 	public:
 		static void Init()
+		{
+		}
+		static void Shutdown()
 		{
 		}
 		static void Render()

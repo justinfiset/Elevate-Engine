@@ -9,6 +9,7 @@
 #include <ElevateEngine/Foundations/Compilation/CompilerDiagnostics.h>
 
 import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Bytes;
 import Elevate.Core.Objects.Category;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
@@ -16,6 +17,7 @@ import Elevate.Core.Types.TypeField;
 import Elevate.Core.Types.TypeLayout;
 import Elevate.Core.Types.TypeRegistry;
 import Elevate.Core.Reflection.ReflectionTags;
+import Elevate.Serialization.ISerializer;
 import Elevate.Serialization.PropertyField;
 
 #ifdef EE_EDITOR_BUILD
@@ -344,14 +346,14 @@ public: \
             auto& registryMap = ::Elevate::TypeRegistry::GetReflectedTypes(); \
             auto it = registryMap.find(generated_structEntry.BaseStructIndex); \
             if (it != registryMap.end()) { \
-		        for (const auto& field : it->second) { \
+                for (const auto& field : it->second) { \
                     allFields.push_back(field); \
                 } \
             } \
-		} \
+        } \
         for (const ::Elevate::TypeField& field : generated_structEntry.StructFieldStack) { \
             allFields.push_back(field); \
-         } \
+        } \
         std::vector<::Elevate::TypeField> instanceFields; \
         for (const ::Elevate::TypeField& field : allFields) { \
             ::Elevate::TypeField instField = field; \
@@ -369,6 +371,22 @@ public: \
     } \
     inline void SetFromProperties(const ::Elevate::PropertySet& props) { \
         GetLayout().ApplyState(props); \
+    } \
+    inline bool Deserialize(::Elevate::ISerializer& serializer, const ::Elevate::ByteBuffer& data) { \
+        ::Elevate::PropertySet properties; \
+        if (!serializer.Deserialize(data, properties)) { \
+            return false; \
+        } \
+        SetFromProperties(properties); \
+        return true; \
+    } \
+    inline bool Deserialize(::Elevate::ISerializer& serializer, std::string_view data) { \
+        ::Elevate::PropertySet properties; \
+        if (!serializer.Deserialize(data, properties)) { \
+            return false; \
+        } \
+        SetFromProperties(properties); \
+        return true; \
     } \
     EE_REQUIRE_SEMICOLON
 

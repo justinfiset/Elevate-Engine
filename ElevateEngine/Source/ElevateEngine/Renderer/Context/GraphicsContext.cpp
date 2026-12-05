@@ -14,5 +14,9 @@ namespace Elevate
 	Elevate::GraphicsContext::~GraphicsContext()
 	{
 		m_state = GraphicsContextState::Terminated;
+		if (s_context == this)
+		{
+			s_context = nullptr;
+		}
 	}
 }

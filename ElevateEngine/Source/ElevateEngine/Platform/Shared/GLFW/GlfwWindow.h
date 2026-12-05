@@ -58,7 +58,7 @@ namespace Elevate
 	private:
 		virtual void Shutdown();
 
-		GLFWwindow* m_Window;
-		GraphicsContext* m_Context;
+		GLFWwindow* m_Window = nullptr;
+		GraphicsContext* m_Context = nullptr;
 	};
 }

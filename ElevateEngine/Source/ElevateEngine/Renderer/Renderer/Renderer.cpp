@@ -124,6 +124,44 @@ namespace Elevate
 		CoreLogger::Info("Initialized the renderer.");
 	}
 
+	void Renderer::Shutdown()
+	{
+		s_commands.Clear();
+
+		DebugRenderer::Shutdown();
+
+		s_bloomMipChain.clear();
+		s_bloomDownsampleShader.reset();
+		s_bloomUpsampleShader.reset();
+
+		s_ssaoNoiseTexture.reset();
+		s_ssaoBlurFramebuffer.reset();
+		s_ssaoBlurShader.reset();
+		s_ssaoFramebuffer.reset();
+		s_ssaoShader.reset();
+		s_ssaoKernel.clear();
+
+		s_ssrFramebuffer.reset();
+		s_ssrShader.reset();
+
+		s_lightPassFramebuffer.reset();
+		s_lightPassShader.reset();
+
+		for (auto& shadowMap : s_directionalShadowMaps)
+		{
+			shadowMap.reset();
+		}
+		s_shadowShader.reset();
+
+		s_geometryFramebuffer.reset();
+		s_mainFramebuffer.reset();
+		s_renderTarget = nullptr;
+		s_compositionShader.reset();
+
+		s_fullscreenQuad = Mesh();
+		s_API.reset();
+	}
+
 	static float RandomFloat(float min, float max)
 	{
 		static std::random_device rd;

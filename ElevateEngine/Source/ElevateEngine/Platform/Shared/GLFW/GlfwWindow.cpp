@@ -246,12 +246,21 @@ namespace Elevate
 
 	void GlfwWindow::Shutdown()
 	{
-		glfwDestroyWindow(m_Window);
-		m_Window = nullptr;
-
-		glfwTerminate();
-
 		delete m_Context;
+		m_Context = nullptr;
+
+		if (m_Window)
+		{
+			glfwDestroyWindow(m_Window);
+			m_Window = nullptr;
+		}
+
+		if (s_GLFWInitialized)
+		{
+			glfwSetErrorCallback(nullptr);
+			glfwTerminate();
+			s_GLFWInitialized = false;
+		}
 	}
 
 	void GlfwWindow::OnUpdate(bool skipEventPolling)

@@ -687,7 +687,11 @@ public:
 		}
 
 		const std::filesystem::path projectDir = std::filesystem::path(project.Path) / project.Name;
-		static constexpr std::array<const char*, 2> thumbnailFiles = {"thumbnail.png", "thumbnail.jpg"};
+		static constexpr std::array<const char*, 3> thumbnailFiles = {
+			"UserSettings/Thumbnail.png",
+			"thumbnail.png",
+			"thumbnail.jpg",
+		};
 
 		for (const char* fileName : thumbnailFiles)
 		{
@@ -799,6 +803,7 @@ public:
 		ImGui::SetCursorScreenPos(ImVec2(pos.x + maxWidth - optionButtonSize - padding, pos.y + (height - optionButtonSize) / 2));
 		ImVec2 optionsButtonPos = ImGui::GetCursorScreenPos();
 		ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
+
 		if (ImGui::Button("...", ImVec2(optionButtonSize, optionButtonSize)))
 		{
 			ImGui::OpenPopup("ProjectContextMenu");
@@ -808,7 +813,7 @@ public:
 			optionsButtonPos, ImVec2(optionsButtonPos.x + optionButtonSize, optionsButtonPos.y + optionButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
 		PushPopupStyle();
-		if (ImGui::BeginPopupContextItem("ProjectContextMenu"))
+		if (ImGui::BeginPopup("ProjectContextMenu"))
 		{
 			if (ImGui::MenuItem("Remove From List"))
 			{
@@ -830,10 +835,35 @@ public:
 
 	void DrawProjectList()
 	{
+		LauncherButton createProjectButton = {"New Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); }};
+		LauncherButton addProjectButton = {"Add from disk", [this]() { Elevate::FileDialog::RequestSelectFolder("Select a project directory", "."); }};
+
+		// If we just selected a path for a new project on disk
+		std::string selectedPath;
+		if (Elevate::FileDialog::DisplayAndGetResult(selectedPath))
+		{
+			if (m_controller.AddProjectFromDisk(selectedPath))
+			{
+			}
+		}
+
 		ImGui::PushFont(m_headerFont);
 		ImGui::Text("Open a Project");
-		ImGui::Separator();
 		ImGui::PopFont();
+
+		ImGui::Separator();
+
+		SetButtonColor(Color::Green);
+		DrawButtonList(std::span(&createProjectButton, 1), sidebarWidth, sidebarButtonHeight);
+		PopButtonColor();
+
+		ImGui::SameLine();
+
+		SetButtonColor(Color::Accent);
+		DrawButtonList(std::span(&addProjectButton, 1), sidebarWidth, sidebarButtonHeight);
+		PopButtonColor();
+
+		ImGui::Separator();
 		ImGui::NewLine();
 
 		const auto& projects = m_controller.GetProjectList();
@@ -901,7 +931,7 @@ public:
 		for (const auto& notification : notifications)
 		{
 			ImVec2 pos = ImGui::GetCursorScreenPos();
-			std::string text = "- " + notification.Message;
+			const std::string& text = notification.Message;
 
 			ImVec4 color;
 			switch (notification.Type)
@@ -944,7 +974,17 @@ public:
 			ImGui::GetWindowDrawList()->AddRect(
 				closeButtonPos, ImVec2(closeButtonPos.x + closeButtonSize, closeButtonPos.y + closeButtonSize), ImGui::GetColorU32(ImGuiCol_Border), 5.0f);
 
-			ImGui::SetCursorScreenPos(ImVec2(pos.x + padding, pos.y + padding));
+			const float lineHeight = ImGui::GetTextLineHeight();
+			const float fontSize = ImGui::GetFontSize();
+			const float dotRadius = 3.5f;
+
+			ImVec2 textPos(pos.x + padding, pos.y + padding);
+			float textOffsetY = (lineHeight - fontSize) * 0.5f;
+
+			ImGui::GetWindowDrawList()->AddCircleFilled(ImVec2(textPos.x + dotRadius, textPos.y + lineHeight * 0.5f), dotRadius, ImGui::GetColorU32(color));
+
+			ImGui::SetCursorScreenPos(ImVec2(textPos.x + dotRadius * 2 + padding, textPos.y + textOffsetY));
+
 			ImGui::PushTextWrapPos(ImGui::GetCursorPos().x + maxWidth - padding * 4 - closeButtonSize);
 			ImGui::TextUnformatted(text.c_str());
 			ImGui::PopTextWrapPos();

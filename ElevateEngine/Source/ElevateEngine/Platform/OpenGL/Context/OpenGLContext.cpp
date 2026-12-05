@@ -35,6 +35,8 @@ void Elevate::OpenGLContext::Init()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	GraphicsContext::Init();
+
 	const char* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
 	const char* vendor = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
 	const char* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));

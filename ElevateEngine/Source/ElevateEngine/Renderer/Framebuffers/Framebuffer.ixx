@@ -67,7 +67,14 @@ export namespace Elevate
 		}
 
 		virtual void BlitDepthTo(const Framebuffer& target) const = 0;
-		virtual void BlitColorTo(const Framebuffer& target) const = 0;
+		virtual void BlitColorTo(const Framebuffer& target) const;
+		virtual void BlitColorRegionTo(const Framebuffer& target, uint32_t srcX, uint32_t srcY, uint32_t srcWidth, uint32_t srcHeight) const = 0;
+
+		virtual bool ReadColorPixelsRGBA(std::vector<uint8_t>& outPixels) const = 0;
+		virtual bool BeginAsyncReadColorPixelsRGBA() = 0;
+		virtual bool IsAsyncReadColorPixelsReady() const = 0;
+		virtual bool FinishAsyncReadColorPixelsRGBA(std::vector<uint8_t>& outPixels, bool waitIfPending = false) = 0;
+		virtual void CancelAsyncReadColorPixels() = 0;
 
 		// Color + Depth + Stencil (most used case)
 		static Framebuffer* Create(uint32_t width, uint32_t height, std::vector<TextureFormat> colorFormats, bool depthAsRenderbuffer = true,

@@ -284,6 +284,7 @@ namespace Elevate
 		SoundEngine::Terminate();
 		m_PhysicsSystem->Shutdown();
 		TextureManager::Shutdown();
+		Renderer::Shutdown();
 	}
 
 	const GameContextState& Application::GetGameState()
