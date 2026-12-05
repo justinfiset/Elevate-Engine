@@ -20,6 +20,8 @@ export module Elevate.Foundations.Data;
 #define EE_DATA_SIZE_Mat3 (EE_DATA_SIZE_Float * 3 * 3)
 #define EE_DATA_SIZE_Mat4 (EE_DATA_SIZE_Float * 4 * 4)
 #define EE_DATA_SIZE_Mat5 (EE_DATA_SIZE_Float * 5 * 5)
+#define EE_DATA_SIZE_Double 8
+#define EE_DATA_SIZE_GUID 16
 
 #define EE_DATA_COUNT_None 0
 #define EE_DATA_COUNT_Bool 1
@@ -34,6 +36,8 @@ export module Elevate.Foundations.Data;
 #define EE_DATA_COUNT_Mat3 3 * 3
 #define EE_DATA_COUNT_Mat4 4 * 4
 #define EE_DATA_COUNT_Mat5 5 * 5
+#define EE_DATA_COUNT_Double 1
+#define EE_DATA_COUNT_GUID 4
 
 // TODO remove this part to make the engine usable with other rendering api
 #define EE_DATA_USEOPENGL
@@ -51,8 +55,12 @@ export module Elevate.Foundations.Data;
 #define EE_DATA_TYPE_Mat3 0x1406
 #define EE_DATA_TYPE_Mat4 0x1406
 #define EE_DATA_TYPE_Mat5 0x1406
+#define EE_DATA_TYPE_Double 0x1406
+#define EE_DATA_TYPE_GUID 0
 #endif
 
+// These tables are indexed by EngineDataType, so they must list every enum
+// value in declaration order.
 inline constexpr std::uint32_t ShaderDataTypeCount[] = {
 	EE_DATA_COUNT_None,	  // None
 	EE_DATA_COUNT_Bool,	  // Bool
@@ -66,7 +74,15 @@ inline constexpr std::uint32_t ShaderDataTypeCount[] = {
 	EE_DATA_COUNT_Float4, // Float4
 	EE_DATA_COUNT_Mat3,	  // Mat3
 	EE_DATA_COUNT_Mat4,	  // Mat4
-	EE_DATA_COUNT_Mat5	  // Mat5
+	EE_DATA_COUNT_None,	  // Sampler2D
+	EE_DATA_COUNT_Double, // Double
+	EE_DATA_COUNT_None,	  // String
+	EE_DATA_COUNT_None,	  // Array
+	EE_DATA_COUNT_GUID,	  // GUID
+	EE_DATA_COUNT_None,	  // ObjectPtr
+	EE_DATA_COUNT_Int,	  // Enum
+	EE_DATA_COUNT_None,	  // Custom
+	EE_DATA_COUNT_None	  // Unknown
 };
 
 inline constexpr std::uint32_t ShaderDataTypeSize[] = {
@@ -82,8 +98,13 @@ inline constexpr std::uint32_t ShaderDataTypeSize[] = {
 	EE_DATA_SIZE_Float4, // Float4
 	EE_DATA_SIZE_Mat3,	 // Mat3
 	EE_DATA_SIZE_Mat4,	 // Mat4
-	EE_DATA_SIZE_Mat5,	 // Mat5
 	EE_DATA_SIZE_None,	 // Sampler2D
+	EE_DATA_SIZE_Double, // Double
+	EE_DATA_SIZE_None,	 // String
+	EE_DATA_SIZE_None,	 // Array
+	EE_DATA_SIZE_GUID,	 // GUID
+	EE_DATA_SIZE_None,	 // ObjectPtr
+	EE_DATA_SIZE_Int,	 // Enum
 	EE_DATA_SIZE_None,	 // Custom
 	EE_DATA_SIZE_None	 // Unknown
 };
@@ -101,7 +122,15 @@ inline constexpr std::uint32_t ShaderDataAPIType[] = {
 	EE_DATA_TYPE_Float4, // Float4
 	EE_DATA_TYPE_Mat3,	 // Mat3
 	EE_DATA_TYPE_Mat4,	 // Mat4
-	EE_DATA_TYPE_Mat5	 // Mat5
+	EE_DATA_TYPE_None,	 // Sampler2D
+	EE_DATA_TYPE_Double, // Double
+	EE_DATA_TYPE_None,	 // String
+	EE_DATA_TYPE_None,	 // Array
+	EE_DATA_TYPE_GUID,	 // GUID
+	EE_DATA_TYPE_None,	 // ObjectPtr
+	EE_DATA_TYPE_Int,	 // Enum
+	EE_DATA_TYPE_None,	 // Custom
+	EE_DATA_TYPE_None	 // Unknown
 };
 
 export namespace Elevate

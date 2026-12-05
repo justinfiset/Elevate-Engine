@@ -51,7 +51,7 @@ export namespace Elevate
 
 		TypeLayout GetLayout() const override;
 
-		template<typename T>
+		template <typename T>
 		void Set(const std::string& name, const T& value)
 		{
 			ResolveShader();
@@ -60,8 +60,7 @@ export namespace Elevate
 			{
 				if (uniform.Name == name)
 				{
-					Assert::That(uniform.Offset + sizeof(T) <= m_buffer.size(),
-						"Set Uniform: data size greater then buffer size!");
+					Assert::That(uniform.Offset + sizeof(T) <= m_buffer.size(), "Set Uniform: data size greater then buffer size!");
 
 					std::memcpy(m_buffer.data() + uniform.Offset, &value, sizeof(T));
 					m_definedUniforms[uniform.Index] = true;
@@ -76,16 +75,37 @@ export namespace Elevate
 		void Apply();
 
 		std::shared_ptr<Shader> GetShader() const;
-		MaterialID GetID() const { return m_id; }
+		MaterialID GetID() const
+		{
+			return m_id;
+		}
 
-		RenderState& GetRenderState() { return m_state; }
-		const RenderState& GetRenderState() const { return m_state; }
-		void SetRenderState(const RenderState& state) { m_state = state; }
+		RenderState& GetRenderState()
+		{
+			return m_state;
+		}
+		const RenderState& GetRenderState() const
+		{
+			return m_state;
+		}
+		void SetRenderState(const RenderState& state)
+		{
+			m_state = state;
+		}
 
-		RenderBucketType GetBucket() const { return m_bucket; }
-		void SetBucket(RenderBucketType bucket) { m_bucket = bucket; }
+		RenderBucketType GetBucket() const
+		{
+			return m_bucket;
+		}
+		void SetBucket(RenderBucketType bucket)
+		{
+			m_bucket = bucket;
+		}
 
-		size_t GetTextureCount() const { return m_textures.size(); }
+		size_t GetTextureCount() const
+		{
+			return m_textures.size();
+		}
 
 		Material();
 
@@ -123,9 +143,9 @@ export namespace Elevate
 		std::shared_ptr<Texture> GetTextureForUniform(const std::string& uniformName) const;
 
 		bool m_hasExplicitShader = false;
-		mutable EEObjectPtr<Shader> m_shader{ nullptr };
+		mutable EEObjectPtr<Shader> m_shader{nullptr};
 
-		EEObjectPtr<ShaderAsset> m_shaderAsset{ nullptr };
+		EEObjectPtr<ShaderAsset> m_shaderAsset{nullptr};
 		PROPERTY(m_shaderAsset);
 
 		mutable std::vector<uint8_t> m_buffer;
@@ -133,7 +153,7 @@ export namespace Elevate
 
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures;
 
-		MaterialID m_id{ 0 };
+		MaterialID m_id{0};
 		static MaterialID s_nextId;
 
 		RenderState m_state;

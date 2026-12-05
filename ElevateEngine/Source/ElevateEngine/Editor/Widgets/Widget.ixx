@@ -10,6 +10,8 @@ export namespace Elevate::Editor
 		Widget() = default;
 		virtual ~Widget() = default;
 		virtual void OnImGuiRender() {};
-		virtual void OnUpdate() {}
+		virtual void OnUpdate()
+		{
+		}
 	};
 }

@@ -39,7 +39,8 @@ namespace
 				try
 				{
 					const value = localStorage.getItem(key);
-					if (!value) return 0;
+					if (!value)
+						return 0;
 					return lengthBytesUTF8(value);
 				}
 				catch (e)
@@ -47,8 +48,7 @@ namespace
 					return 0;
 				}
 			},
-			reinterpret_cast<int>(WebIniStorageKey)
-		);
+			reinterpret_cast<int>(WebIniStorageKey));
 
 		if (byteLength <= 0)
 			return false;
@@ -60,7 +60,8 @@ namespace
 				try
 				{
 					const value = localStorage.getItem(key);
-					if (!value) return 0;
+					if (!value)
+						return 0;
 					stringToUTF8(value, $1, $2);
 					return lengthBytesUTF8(value);
 				}
@@ -69,10 +70,7 @@ namespace
 					return 0;
 				}
 			},
-			reinterpret_cast<int>(WebIniStorageKey),
-			reinterpret_cast<int>(buffer.data()),
-			static_cast<int>(buffer.size())
-		);
+			reinterpret_cast<int>(WebIniStorageKey), reinterpret_cast<int>(buffer.data()), static_cast<int>(buffer.size()));
 
 		if (written <= 0)
 			return false;
@@ -125,16 +123,12 @@ namespace
 				{
 				}
 			},
-			reinterpret_cast<int>(WebIniStorageKey),
-			reinterpret_cast<int>(iniData),
-			static_cast<int>(iniSize)
-		);
+			reinterpret_cast<int>(WebIniStorageKey), reinterpret_cast<int>(iniData), static_cast<int>(iniSize));
 	}
 #endif
 }
 
-Elevate::ImGuiLayer::ImGuiLayer()
-	: Layer("ImGuiLayer")
+Elevate::ImGuiLayer::ImGuiLayer() : Layer("ImGuiLayer")
 {
 }
 
@@ -155,8 +149,8 @@ void Elevate::ImGuiLayer::OnAttach()
 	// Gamepad input is reserved for the active scene so gameplay buttons do not
 	// also drive editor navigation.
 	io.ConfigFlags &= ~ImGuiConfigFlags_NavEnableGamepad;
-	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;	  // Enable Docking
-	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable;	  // Enable Multi-Viewport / Platform Windows
+	io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;	// Enable Docking
+	io.ConfigFlags |= ImGuiConfigFlags_ViewportsEnable; // Enable Multi-Viewport / Platform Windows
 
 #ifdef EE_PLATFORM_WEB
 	// Web builds keep layout state in localStorage. The committed preloaded
@@ -223,8 +217,7 @@ void Elevate::ImGuiLayer::OnImGuiRenderEnd()
 	Input::SetMouseCapturedByUI(ImGui::GetIO().WantCaptureMouse && mouseOverInteractiveUi);
 
 #ifndef EE_DIST
-	if (ImGui::IsKeyPressed(FPSOverlayToggleKey, false) ||
-		ImGui::IsKeyPressed(FPSOverlayAlternateToggleKey, false))
+	if (ImGui::IsKeyPressed(FPSOverlayToggleKey, false) || ImGui::IsKeyPressed(FPSOverlayAlternateToggleKey, false))
 	{
 		m_showFpsOverlay = !m_showFpsOverlay;
 	}

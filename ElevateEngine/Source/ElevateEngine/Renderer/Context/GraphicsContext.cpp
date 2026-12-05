@@ -4,10 +4,9 @@ module Elevate.Renderer.GraphicsContext;
 
 namespace Elevate
 {
-	GraphicsContext *Elevate::GraphicsContext::s_context = nullptr;
+	GraphicsContext* Elevate::GraphicsContext::s_context = nullptr;
 
-	Elevate::GraphicsContext::GraphicsContext()
-		: m_state(GraphicsContextState::Uninitialized)
+	Elevate::GraphicsContext::GraphicsContext() : m_state(GraphicsContextState::Uninitialized)
 	{
 		s_context = this;
 	}

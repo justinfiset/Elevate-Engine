@@ -46,51 +46,35 @@ namespace Elevate
 		}
 		registered = true;
 
-		Renderer::SetAPIFactory([]() -> std::unique_ptr<RendererAPI> {
-			return std::make_unique<OpenGLRendererAPI>();
-		});
+		Renderer::SetAPIFactory([]() -> std::unique_ptr<RendererAPI> { return std::make_unique<OpenGLRendererAPI>(); });
 
-		VertexBuffer::SetFactory([](const std::byte* vertices, uint32_t size) -> VertexBuffer* {
-			return new OpenGLVertexBuffer(vertices, size);
-		});
+		VertexBuffer::SetFactory([](const std::byte* vertices, uint32_t size) -> VertexBuffer* { return new OpenGLVertexBuffer(vertices, size); });
 
-		IndexBuffer::SetFactory([](const std::byte* indices, uint32_t count) -> IndexBuffer* {
-			return new OpenGLIndexBuffer(indices, count);
-		});
+		IndexBuffer::SetFactory([](const std::byte* indices, uint32_t count) -> IndexBuffer* { return new OpenGLIndexBuffer(indices, count); });
 
-		VertexArray::SetFactory([]() -> VertexArray* {
-			return new OpenGLVertexArray();
-		});
+		VertexArray::SetFactory([]() -> VertexArray* { return new OpenGLVertexArray(); });
 
-		Framebuffer::SetTextureFactory([](
-			const std::vector<std::shared_ptr<Texture>>& colorTextures,
-			std::shared_ptr<Texture> depthTexture,
-			bool depthAsRenderbuffer) -> Framebuffer* {
-				return new OpenGLFramebuffer(colorTextures, std::move(depthTexture), depthAsRenderbuffer);
-		});
+		Framebuffer::SetTextureFactory(
+			[](const std::vector<std::shared_ptr<Texture>>& colorTextures, std::shared_ptr<Texture> depthTexture, bool depthAsRenderbuffer) -> Framebuffer*
+			{ return new OpenGLFramebuffer(colorTextures, std::move(depthTexture), depthAsRenderbuffer); });
 
 		Shader::SetNativeFactories(
-			[]() -> std::shared_ptr<Shader> {
-				return std::make_shared<OpenGLShader>(
-					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
-					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetFragmentShader())
-				);
+			[]() -> std::shared_ptr<Shader>
+			{
+				return std::make_shared<OpenGLShader>(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
+					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetFragmentShader()));
 			},
-			[]() -> std::shared_ptr<Shader> {
-				return std::make_shared<OpenGLShader>(
-					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
-					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetErrorShader())
-				);
-			}
-		);
+			[]() -> std::shared_ptr<Shader>
+			{
+				return std::make_shared<OpenGLShader>(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
+					std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetErrorShader()));
+			});
 
-		Shader::SetFactory([](const std::string& vertexSource, const std::string& fragmentSource) -> std::shared_ptr<Shader> {
-			return std::make_shared<OpenGLShader>(vertexSource, fragmentSource);
-		});
+		Shader::SetFactory([](const std::string& vertexSource, const std::string& fragmentSource) -> std::shared_ptr<Shader>
+			{ return std::make_shared<OpenGLShader>(vertexSource, fragmentSource); });
 
-		Texture::SetDataFactory([](const std::byte* data, TextureMetadata& metadata) -> std::shared_ptr<Texture> {
-			return TextureManager::RegisterTexture(std::make_shared<OpenGLTexture>(data, metadata));
-		});
+		Texture::SetDataFactory([](const std::byte* data, TextureMetadata& metadata) -> std::shared_ptr<Texture>
+			{ return TextureManager::RegisterTexture(std::make_shared<OpenGLTexture>(data, metadata)); });
 	}
 }
 

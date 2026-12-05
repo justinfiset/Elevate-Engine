@@ -34,12 +34,18 @@ namespace Elevate
 	{
 		switch (texture->GetUsage())
 		{
-		case TextureType::Diffuse:			return "diffuseTex";
-		case TextureType::Specular:		return "specularTex";
-		case TextureType::Ambient:			return "ambientTex";
-		case TextureType::AmbientOcclusion: return "aoTex";
-		case TextureType::Normal:			return "normalTex";
-		default: return "";
+		case TextureType::Diffuse:
+			return "diffuseTex";
+		case TextureType::Specular:
+			return "specularTex";
+		case TextureType::Ambient:
+			return "ambientTex";
+		case TextureType::AmbientOcclusion:
+			return "aoTex";
+		case TextureType::Normal:
+			return "normalTex";
+		default:
+			return "";
 		}
 	}
 
@@ -137,9 +143,7 @@ namespace Elevate
 		const MaterialID materialId = material ? material->GetID() : EE_DEFAULT_MATERIAL;
 
 		std::ostringstream out;
-		out << m_primitiveType << ' '
-			<< std::setprecision(9) << m_capsuleRadius << ' '
-			<< m_capsuleHalfHeight << ' ' << m_capsuleCenterY << ' '
+		out << m_primitiveType << ' ' << std::setprecision(9) << m_capsuleRadius << ' ' << m_capsuleHalfHeight << ' ' << m_capsuleCenterY << ' '
 			<< std::quoted(m_modelPath) << ' ' << materialId;
 		return out.str();
 	}
@@ -215,8 +219,7 @@ namespace Elevate
 		auto scheduler = Application::Get().GetServices().Resolve<ITaskScheduler>();
 		std::weak_ptr<ITaskScheduler> weakScheduler = scheduler;
 
-		scheduler->Submit(
-			TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "Model Loading"),
+		scheduler->Submit(TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "Model Loading"),
 			[this, resolvedPath, weakScheduler, alive = m_alive]() mutable
 			{
 				if (!*alive)
@@ -237,8 +240,7 @@ namespace Elevate
 					return;
 				}
 
-				scheduler->Submit(
-					TaskDescriptor(TaskAffinity::MainThread, TaskPriority::Normal, "Model Publish"),
+				scheduler->Submit(TaskDescriptor(TaskAffinity::MainThread, TaskPriority::Normal, "Model Publish"),
 					[this, alive, directory = resolvedPath.parent_path().string(), data = std::move(data)]() mutable
 					{
 						if (!*alive)
@@ -248,16 +250,14 @@ namespace Elevate
 
 						PublishModel(std::move(directory), data);
 					});
-			}
-		);
+			});
 	}
 
 	bool Model::ParseModel(const std::filesystem::path& path, MeshData& data)
 	{
 		Assimp::Importer import;
 		const aiScene* scene = import.ReadFile(path.string(),
-			aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_OptimizeMeshes |
-			aiProcess_ImproveCacheLocality | aiProcess_CalcTangentSpace);
+			aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_OptimizeMeshes | aiProcess_ImproveCacheLocality | aiProcess_CalcTangentSpace);
 
 		if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
 		{

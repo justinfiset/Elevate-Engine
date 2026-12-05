@@ -42,11 +42,7 @@ namespace Sandbox
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 		if (gamepad.connected)
 		{
-			const glm::vec2 look = gamepad.GetStick(
-				Elevate::GamepadAxis::RightX,
-				Elevate::GamepadAxis::RightY,
-				m_gamepadLookDeadZone
-			);
+			const glm::vec2 look = gamepad.GetStick(Elevate::GamepadAxis::RightX, Elevate::GamepadAxis::RightY, m_gamepadLookDeadZone);
 
 			const float lookScale = m_gamepadLookSensitivity * Elevate::Time::GetDeltaTime();
 			m_yaw -= look.x * lookScale;
@@ -56,17 +52,9 @@ namespace Sandbox
 
 		Elevate::Transform& transform = gameObject->GetTransform();
 
-		glm::quat yawRotation =
-			glm::angleAxis(
-				glm::radians(m_yaw),
-				glm::vec3(0.0f, 1.0f, 0.0f)
-			);
+		glm::quat yawRotation = glm::angleAxis(glm::radians(m_yaw), glm::vec3(0.0f, 1.0f, 0.0f));
 
-		glm::quat pitchRotation =
-			glm::angleAxis(
-				glm::radians(m_pitch),
-				glm::vec3(1.0f, 0.0f, 0.0f)
-			);
+		glm::quat pitchRotation = glm::angleAxis(glm::radians(m_pitch), glm::vec3(1.0f, 0.0f, 0.0f));
 
 		transform.SetRotationQuat(yawRotation * pitchRotation);
 	}
@@ -103,10 +91,8 @@ namespace Sandbox
 
 		if (auto* mouseButtonEvent = dynamic_cast<Elevate::MouseButtonPressedEvent*>(&event))
 		{
-			if (mouseButtonEvent->GetMouseButton() == Elevate::MouseButton::Left
-				&& Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime
-				&& !Elevate::Input::IsMouseCapturedByUI()
-				&& !m_mouseLookEnabled)
+			if (mouseButtonEvent->GetMouseButton() == Elevate::MouseButton::Left &&
+				Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime && !Elevate::Input::IsMouseCapturedByUI() && !m_mouseLookEnabled)
 			{
 				m_mouseLookEnabled = true;
 				m_lastX = Elevate::Input::GetMouseX();

@@ -146,7 +146,9 @@ export namespace Elevate
 		TextureMetadata data;
 
 		TextureMetadataBuilder() = default;
-		TextureMetadataBuilder(TextureMetadata& base) : data(base) {}
+		TextureMetadataBuilder(TextureMetadata& base) : data(base)
+		{
+		}
 
 		TextureMetadataBuilder& Name(const std::string name)
 		{
@@ -207,6 +209,9 @@ export namespace Elevate
 			data.Mipmaps = mipmaps;
 			return *this;
 		}
-		TextureMetadata Build() { return data; }
+		TextureMetadata Build()
+		{
+			return data;
+		}
 	};
 }

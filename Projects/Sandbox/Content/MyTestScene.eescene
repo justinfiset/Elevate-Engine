@@ -1,6 +1,7 @@
 {
     "format": "ElevateScene",
     "version": 1,
+    "guid": "c23c2b30-4746-49b7-ade2-cb51ea2d1ef7",
     "name": "Demo Scene",
     "type": "0",
     "objects": [
@@ -171,7 +172,7 @@
             "name": "Terrain",
             "parent": "",
             "position": [
-                0.0,
+                1.7450621128082275,
                 0.10000000149011612,
                 0.0
             ],
@@ -207,9 +208,9 @@
             "name": "Player",
             "parent": "",
             "position": [
-                0.0,
-                1.7999999523162842,
-                0.0
+                5.51987886428833,
+                1.8512310981750488,
+                -4.271422386169434
             ],
             "rotation": [
                 0.0,
@@ -225,7 +226,7 @@
             "components": [
                 {
                     "type": "First Person Controller",
-                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_fallResetY\":-20.0,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0}"
+                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_analogDeadZone\":0.15000000596046448,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_fallResetY\":-20.0,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0}"
                 },
                 {
                     "type": "Capsule Collider",
@@ -243,7 +244,7 @@
             "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
             "position": [
                 0.0,
-                0.0,
+                -0.00007541452214354649,
                 0.0
             ],
             "rotation": [
@@ -271,14 +272,14 @@
             "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
             "position": [
                 0.0,
-                0.0,
+                -0.00007541452214354649,
                 0.0
             ],
             "rotation": [
-                0.0,
-                0.0,
-                0.0,
-                1.0
+                0.08984305709600449,
+                -0.804312527179718,
+                -0.5737115144729614,
+                -0.12595510482788086
             ],
             "scale": [
                 1.0,
@@ -288,22 +289,22 @@
             "components": [
                 {
                     "type": "First Person Camera",
-                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0}"
+                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448}"
                 }
             ]
         }
     ],
     "editorView": {
         "position": [
-            3.1050755977630615,
-            1.805557370185852,
-            -3.6287941932678223
+            -1.4835689067840576,
+            6.99997091293335,
+            -2.3272833824157715
         ],
         "rotation": [
-            -0.0868503674864769,
-            0.8386901021003723,
-            0.14034858345985413,
-            0.5189973711967468
+            -0.3459128141403198,
+            -0.376451313495636,
+            -0.1540103554725647,
+            0.8455232381820679
         ]
     }
 }

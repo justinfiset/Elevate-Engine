@@ -58,6 +58,7 @@ export namespace Elevate
 		void PostEventImpl(uint32_t eventId, IAudioObject* object) override;
 		void PostEventImpl(const char* eventName) override;
 		void PostEventImpl(uint32_t eventId) override;
+
 	private:
 		void PrepareAudio();
 

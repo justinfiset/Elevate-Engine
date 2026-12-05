@@ -12,8 +12,7 @@ module Elevate.Core.Transform.Transform;
 namespace Elevate
 {
 	Transform::Transform()
-		: m_ModelMatrix(glm::mat4(1.0f)), position(glm::vec3(0.0f)),
-		rotation(glm::quat(1.0f, 0.0f, 0.0f, 0.0f)), scale(glm::vec3(1.0f)), m_isDirty(true)
+		: m_ModelMatrix(glm::mat4(1.0f)), position(glm::vec3(0.0f)), rotation(glm::quat(1.0f, 0.0f, 0.0f, 0.0f)), scale(glm::vec3(1.0f)), m_isDirty(true)
 	{
 	}
 
@@ -85,10 +84,7 @@ namespace Elevate
 	{
 		const glm::mat4& model = GetModelMatrix();
 
-		return {
-			glm::length(glm::vec3(model[0])),
-			glm::length(glm::vec3(model[1])),
-			glm::length(glm::vec3(model[2])) };
+		return {glm::length(glm::vec3(model[0])), glm::length(glm::vec3(model[1])), glm::length(glm::vec3(model[2]))};
 	}
 
 	const glm::mat4& Transform::GetModelMatrix() const

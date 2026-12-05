@@ -20,10 +20,10 @@ export namespace Elevate
 	};
 
 	BEGIN_ENUM(RigidbodyType)
-		ENUM_VALUE(Dynamic)
-		ENUM_VALUE(Kinematic)
-		ENUM_VALUE(Static)
-		END_ENUM(RigidbodyType);
+	ENUM_VALUE(Dynamic)
+	ENUM_VALUE(Kinematic)
+	ENUM_VALUE(Static)
+	END_ENUM(RigidbodyType);
 
 	struct SurfaceMaterial
 	{
@@ -46,13 +46,13 @@ export namespace Elevate
 		RigidbodyType m_type = RigidbodyType::Dynamic;
 		PROPERTY(m_type, DisplayNameTag("Body Type"));
 
-		glm::vec3 m_gravity = { 0, -9.81, 0 };
+		glm::vec3 m_gravity = {0, -9.81, 0};
 		PROPERTY(m_gravity);
 
-		glm::vec3 m_force = { 0, 0, 0 };
+		glm::vec3 m_force = {0, 0, 0};
 		PROPERTY(m_force);
 
-		glm::vec3 m_velocity = { 0, 0, 0 };
+		glm::vec3 m_velocity = {0, 0, 0};
 		PROPERTY(m_velocity);
 
 		float m_mass = 100;

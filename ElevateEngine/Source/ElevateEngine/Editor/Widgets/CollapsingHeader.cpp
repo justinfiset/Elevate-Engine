@@ -43,36 +43,25 @@ namespace Elevate::Editor::Widgets
 		float btn_height = r_max.y - r_min.y;
 
 		float arrow_size = 7.0f;
-		ImVec2 arrow_pos = ImVec2(
-			r_min.x + arrow_size * 0.5f,
-			r_min.y + style.FramePadding.y);
+		ImVec2 arrow_pos = ImVec2(r_min.x + arrow_size * 0.5f, r_min.y + style.FramePadding.y);
 
 		float icon_size = icon ? btn_height - style.FramePadding.y * 2 : 0.0f;
 		icon_size = ImMin(icon_size, 32.0f);
 
 		float icon_y_offset = (btn_height - icon_size) * 0.5f;
-		ImVec2 icon_pos = ImVec2(
-			r_min.x + style.FramePadding.x + arrow_size * 2 + style.ItemInnerSpacing.x,
-			r_min.y + icon_y_offset);
+		ImVec2 icon_pos = ImVec2(r_min.x + style.FramePadding.x + arrow_size * 2 + style.ItemInnerSpacing.x, r_min.y + icon_y_offset);
 
-		ImVec2 text_pos = ImVec2(
-			r_min.x + style.FramePadding.x + arrow_size * 2 + 2 * style.ItemInnerSpacing.x + icon_size,
-			r_min.y + (btn_height - GetFontSize()) * 0.5f);
+		ImVec2 text_pos =
+			ImVec2(r_min.x + style.FramePadding.x + arrow_size * 2 + 2 * style.ItemInnerSpacing.x + icon_size, r_min.y + (btn_height - GetFontSize()) * 0.5f);
 
 		ImDrawList* dl = window->DrawList;
 
 		if (canOpen)
-			RenderArrow(dl, arrow_pos, GetColorU32(ImGuiCol_Text),
-				*p_open ? ImGuiDir_Down : ImGuiDir_Right, 1.0f);
+			RenderArrow(dl, arrow_pos, GetColorU32(ImGuiCol_Text), *p_open ? ImGuiDir_Down : ImGuiDir_Right, 1.0f);
 
 		if (icon)
 		{
-			dl->AddImage(
-				(ImTextureID)icon,
-				icon_pos,
-				icon_pos + ImVec2(icon_size, icon_size),
-				ImVec2(0, 0), ImVec2(1, 1),
-				GetColorU32(ImGuiCol_Text));
+			dl->AddImage((ImTextureID)icon, icon_pos, icon_pos + ImVec2(icon_size, icon_size), ImVec2(0, 0), ImVec2(1, 1), GetColorU32(ImGuiCol_Text));
 		}
 
 		dl->AddText(GetFont(), GetFontSize(), text_pos, GetColorU32(ImGuiCol_Text), label);

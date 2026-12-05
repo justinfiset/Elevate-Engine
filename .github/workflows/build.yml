@@ -179,10 +179,25 @@ jobs:
                   name: web-${{ matrix.configuration }}
                   path: Build/bin/${{ matrix.configuration }}-emscripten-wasm32/
 
+    format:
+        name: Format / clang-format
+        runs-on: ubuntu-24.04
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+            - name: Install clang-format
+              run: |
+                  python3 -m pip install --user --break-system-packages clang-format==19.1.5
+                  echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+            - name: Check formatting
+              run: cmake -DEE_FORMAT_CHECK=ON -P cmake/FormatFiles.cmake
+
     build-validation:
         name: Build Validation
         if: always()
-        needs: [build-linux, build-windows, build-web, docs]
+        needs: [build-linux, build-windows, build-web, docs, format]
         runs-on: ubuntu-24.04
         steps:
             - name: Verify all validation jobs passed
@@ -192,19 +207,22 @@ jobs:
                   WINDOWS_RESULT: ${{ needs.build-windows.result }}
                   WEB_RESULT: ${{ needs.build-web.result }}
                   DOCS_RESULT: ${{ needs.docs.result }}
+                  FORMAT_RESULT: ${{ needs.format.result }}
               run: |
                   echo "Linux:   $LINUX_RESULT"
                   echo "Windows: $WINDOWS_RESULT"
                   echo "Web:     $WEB_RESULT"
                   echo "Docs:    $DOCS_RESULT"
+                  echo "Format:  $FORMAT_RESULT"
                   if [ "$LINUX_RESULT" = "success" ] &&
                      [ "$WINDOWS_RESULT" = "success" ] &&
                      [ "$WEB_RESULT" = "success" ] &&
-                     [ "$DOCS_RESULT" = "success" ]; then
+                     [ "$DOCS_RESULT" = "success" ] &&
+                     [ "$FORMAT_RESULT" = "success" ]; then
                       echo "PR can merge (validation checks): YES"
                   else
                       echo "PR can merge (validation checks): NO"
-                      echo "Validation failed; every build and docs job must pass."
+                      echo "Validation failed; every build, docs and format job must pass."
                       exit 1
                   fi
 
@@ -252,7 +270,7 @@ jobs:
     deploy:
         name: Deploy / GitHub Pages
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-        needs: [build-linux, build-windows, build-web, docs]
+        needs: [build-linux, build-windows, build-web, docs, format]
         runs-on: ubuntu-latest
         concurrency:
             group: ${{ github.workflow }}-github-pages-deploy
@@ -318,7 +336,7 @@ jobs:
     deploy-dev:
         name: Deploy / GitHub Pages / dev
         if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-        needs: [build-linux, build-windows, build-web, docs]
+        needs: [build-linux, build-windows, build-web, docs, format]
         runs-on: ubuntu-latest
         concurrency:
             group: ${{ github.workflow }}-github-pages-deploy

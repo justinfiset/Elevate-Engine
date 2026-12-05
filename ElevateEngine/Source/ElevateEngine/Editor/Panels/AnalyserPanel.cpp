@@ -201,46 +201,44 @@ void Elevate::Editor::AnalyserPanel::RenderComponentLayout(const TypeLayout& lay
 	{
 		if (!m_textureCache.count(component))
 		{
-			m_textureCache.insert({ component, component->GetEditorIconHandle() });
+			m_textureCache.insert({component, component->GetEditorIconHandle()});
 		}
 		texHandle = m_textureCache.at(component);
 	}
 
-	if (Widgets::CollapsingHeader((layout.GetName()).c_str(),
-		layout.GetFieldCount() > 0,
-		texHandle,
-		[&layout, &component]()
-		{
-			float menu_width = 0;
-
-			if (component)
+	if (Widgets::CollapsingHeader((layout.GetName()).c_str(), layout.GetFieldCount() > 0, texHandle,
+			[&layout, &component]()
 			{
-				ImGuiStyle& style = ImGui::GetStyle();
+				float menu_width = 0;
 
-				float customButtonWidth = 25.0f;
-				float customButtonHeight = ImGui::GetFontSize() + style.FramePadding.y * 2.0f;
-				menu_width = customButtonWidth + style.FramePadding.x;
-
-				ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - customButtonWidth, ImGui::GetCursorPosY()));
-				ImGui::PushID(layout.GetName().c_str());
-				if (ImGui::Button("...", ImVec2(customButtonWidth, customButtonHeight)))
-					ImGui::OpenPopup("HeaderMenu");
-
-				ImGui::Dummy(ImVec2(0.0f, 0.0f));
-
-				if (ImGui::BeginPopup("HeaderMenu"))
+				if (component)
 				{
-					if (ImGui::MenuItem("Remove Component"))
-					{
-						EditorLayer::Get().PushCommand(std::make_unique<RemoveComponentCommand>(component));
-					}
-					ImGui::EndPopup();
-				}
-				ImGui::PopID();
-			}
+					ImGuiStyle& style = ImGui::GetStyle();
 
-			return menu_width;
-		}))
+					float customButtonWidth = 25.0f;
+					float customButtonHeight = ImGui::GetFontSize() + style.FramePadding.y * 2.0f;
+					menu_width = customButtonWidth + style.FramePadding.x;
+
+					ImGui::SetCursorPos(ImVec2(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - customButtonWidth, ImGui::GetCursorPosY()));
+					ImGui::PushID(layout.GetName().c_str());
+					if (ImGui::Button("...", ImVec2(customButtonWidth, customButtonHeight)))
+						ImGui::OpenPopup("HeaderMenu");
+
+					ImGui::Dummy(ImVec2(0.0f, 0.0f));
+
+					if (ImGui::BeginPopup("HeaderMenu"))
+					{
+						if (ImGui::MenuItem("Remove Component"))
+						{
+							EditorLayer::Get().PushCommand(std::make_unique<RemoveComponentCommand>(component));
+						}
+						ImGui::EndPopup();
+					}
+					ImGui::PopID();
+				}
+
+				return menu_width;
+			}))
 	{
 		ImGui::PopStyleColor(4);
 
@@ -322,11 +320,7 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 		if (!enumInfo)
 		{
-			ImGui::TextColored(
-				ImVec4(1, 0, 0, 1),
-				"[Unknown Enum] %s",
-				field.GetDisplayName().c_str()
-			);
+			ImGui::TextColored(ImVec4(1, 0, 0, 1), "[Unknown Enum] %s", field.GetDisplayName().c_str());
 			break;
 		}
 
@@ -385,8 +379,8 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 		if (!field.flatten)
 		{
-			if (ImGui::TreeNodeEx(field.GetDisplayName().c_str(),
-				ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_FramePadding))
+			if (ImGui::TreeNodeEx(
+					field.GetDisplayName().c_str(), ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanFullWidth | ImGuiTreeNodeFlags_FramePadding))
 			{
 				for (const auto& child : field.children)
 				{
@@ -449,7 +443,6 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 			}
 
 			ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
-
 
 			ImGui::BeginDisabled(!assetEntry || !assetEntry->isOnDisk);
 			if (ImGui::ImageButton("##navigateto", (ImTextureID)navigateToIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize)))

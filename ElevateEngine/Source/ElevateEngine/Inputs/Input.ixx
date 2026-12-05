@@ -36,10 +36,7 @@ export namespace Elevate
 
 		glm::vec2 GetStick(GamepadAxis xAxis, GamepadAxis yAxis, float deadZone = 0.15f) const
 		{
-			const glm::vec2 raw(
-				axes[static_cast<std::size_t>(xAxis)],
-				axes[static_cast<std::size_t>(yAxis)]
-			);
+			const glm::vec2 raw(axes[static_cast<std::size_t>(xAxis)], axes[static_cast<std::size_t>(yAxis)]);
 
 			const float length = glm::length(raw);
 			if (!std::isfinite(length) || length <= deadZone)
@@ -59,19 +56,46 @@ export namespace Elevate
 		virtual ~Input() = default;
 
 		// Keyboard
-		inline static bool IsKeyDown(KeyCode keycode) { return s_Instance->inputBuffer.IsKeyDown(keycode); }
-		inline static bool IsKeyDown(char key) { return IsKeyDown((int)toupper(key)); }
+		inline static bool IsKeyDown(KeyCode keycode)
+		{
+			return s_Instance->inputBuffer.IsKeyDown(keycode);
+		}
+		inline static bool IsKeyDown(char key)
+		{
+			return IsKeyDown((int)toupper(key));
+		}
 
-		inline static bool IsKeyUp(KeyCode keycode) { return s_Instance->inputBuffer.IsKeyUp(keycode); }
-		inline static bool IsKeyUp(char key) { return IsKeyUp((int)toupper(key)); }
+		inline static bool IsKeyUp(KeyCode keycode)
+		{
+			return s_Instance->inputBuffer.IsKeyUp(keycode);
+		}
+		inline static bool IsKeyUp(char key)
+		{
+			return IsKeyUp((int)toupper(key));
+		}
 
-		inline static bool IsKeyPressed(KeyCode keycode) { return s_Instance->inputBuffer.IsKeyPressed(keycode); }
-		inline static bool IsKeyPressed(char key) { return IsKeyPressed((int)toupper(key)); }
+		inline static bool IsKeyPressed(KeyCode keycode)
+		{
+			return s_Instance->inputBuffer.IsKeyPressed(keycode);
+		}
+		inline static bool IsKeyPressed(char key)
+		{
+			return IsKeyPressed((int)toupper(key));
+		}
 
 		// Mouse
-		inline static bool IsMouseButtonDown(MouseButton button) { return s_Instance->inputBuffer.IsMouseButtonDown(button); }
-		inline static bool IsMouseButtonPressed(MouseButton button) { return s_Instance->inputBuffer.IsMouseButtonPressed(button); }
-		inline static bool IsMouseButtonUp(MouseButton button) { return s_Instance->inputBuffer.IsMouseButtonUp(button); }
+		inline static bool IsMouseButtonDown(MouseButton button)
+		{
+			return s_Instance->inputBuffer.IsMouseButtonDown(button);
+		}
+		inline static bool IsMouseButtonPressed(MouseButton button)
+		{
+			return s_Instance->inputBuffer.IsMouseButtonPressed(button);
+		}
+		inline static bool IsMouseButtonUp(MouseButton button)
+		{
+			return s_Instance->inputBuffer.IsMouseButtonUp(button);
+		}
 
 		// Standard-mapped gamepad snapshot. Joystick index 0 is the first pad.
 		inline static GamepadSnapshot GetGamepad(int joystickIndex = 0)
@@ -79,19 +103,46 @@ export namespace Elevate
 			return s_Instance->GetGamepadImpl(joystickIndex);
 		}
 
-		inline static glm::vec2 GetMousePosition() { return s_Instance->GetMousePositionImpl(); }
-		inline static float GetMouseX() { return GetMousePosition().x; }
-		inline static float GetMouseY() { return GetMousePosition().y; }
+		inline static glm::vec2 GetMousePosition()
+		{
+			return s_Instance->GetMousePositionImpl();
+		}
+		inline static float GetMouseX()
+		{
+			return GetMousePosition().x;
+		}
+		inline static float GetMouseY()
+		{
+			return GetMousePosition().y;
+		}
 
 		// Cursor capture. Use Locked for FPS mouse look and Normal to restore UI
 		// interaction. Web pointer lock must be requested from a user gesture.
-		inline static void SetCursorMode(CursorMode mode) { s_Instance->SetCursorModeImpl(mode); }
-		inline static CursorMode GetCursorMode() { return s_Instance->m_cursorMode; }
+		inline static void SetCursorMode(CursorMode mode)
+		{
+			s_Instance->SetCursorModeImpl(mode);
+		}
+		inline static CursorMode GetCursorMode()
+		{
+			return s_Instance->m_cursorMode;
+		}
 
-		inline static void SetMouseCapturedByUI(bool captured) { s_Instance->m_mouseCapturedByUI = captured; }
-		inline static bool IsMouseCapturedByUI() { return s_Instance->m_mouseCapturedByUI; }
-		inline static void SetTextInputActive(bool active) { s_Instance->m_textInputActive = active; }
-		inline static bool IsTextInputActive() { return s_Instance->m_textInputActive; }
+		inline static void SetMouseCapturedByUI(bool captured)
+		{
+			s_Instance->m_mouseCapturedByUI = captured;
+		}
+		inline static bool IsMouseCapturedByUI()
+		{
+			return s_Instance->m_mouseCapturedByUI;
+		}
+		inline static void SetTextInputActive(bool active)
+		{
+			s_Instance->m_textInputActive = active;
+		}
+		inline static bool IsTextInputActive()
+		{
+			return s_Instance->m_textInputActive;
+		}
 
 		// Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() = 0;
@@ -99,8 +150,14 @@ export namespace Elevate
 		virtual GamepadSnapshot GetGamepadImpl(int joystickIndex) = 0;
 
 		// Has to be called before polling events to reset all the intermediates states of the keys (down or up)
-		inline static void ManageMidStates() { s_Instance->inputBuffer.ManageMidSates(); }
-		inline static void ResetAllStates() { s_Instance->inputBuffer.ResetAllStates(); }
+		inline static void ManageMidStates()
+		{
+			s_Instance->inputBuffer.ManageMidSates();
+		}
+		inline static void ResetAllStates()
+		{
+			s_Instance->inputBuffer.ResetAllStates();
+		}
 
 		/// Managed Callbacks // Could be used to simulate inputs to an app by sending events
 		// Keyboard
@@ -123,7 +180,10 @@ export namespace Elevate
 		}
 
 	protected:
-		void SetCursorModeState(CursorMode mode) { m_cursorMode = mode; }
+		void SetCursorModeState(CursorMode mode)
+		{
+			m_cursorMode = mode;
+		}
 
 	private:
 		CursorMode m_cursorMode = CursorMode::Normal;

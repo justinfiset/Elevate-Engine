@@ -21,7 +21,9 @@ export namespace Elevate::Editor
 			}
 		}
 
-		virtual void OnUpdate() {}
+		virtual void OnUpdate()
+		{
+		}
 
 		void RequestFocus()
 		{

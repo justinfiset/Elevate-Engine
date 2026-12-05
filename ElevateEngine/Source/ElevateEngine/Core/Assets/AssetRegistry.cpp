@@ -104,16 +104,14 @@ namespace Elevate
 			{
 				const AssetMetadata& typeMeta = it->second;
 				Guid guid = ExtractGuidFromFile(entry.path());
-				s_indexedAssets[guid] = AssetEntry{
-					.AssetGuid = guid,
+				s_indexedAssets[guid] = AssetEntry{.AssetGuid = guid,
 					.AssetName = FormatAssetNameForUI(entry),
 					.FilePath = entry.path(),
 					.TypeIndex = typeMeta.TypeIndex,
 					.isOnDisk = true,
 					.isLoaded = false,
 					.MetaData = &typeMeta,
-					.Instance = nullptr
-				};
+					.Instance = nullptr};
 
 				fs::path normalizedPath = fs::absolute(entry.path()).lexically_normal();
 				s_pathRegistry[normalizedPath] = guid;
@@ -181,7 +179,7 @@ namespace Elevate
 
 		s_indexedAssets.erase(it);
 
-		for (auto aliasIt = s_assetAliases.begin(); aliasIt != s_assetAliases.end(); )
+		for (auto aliasIt = s_assetAliases.begin(); aliasIt != s_assetAliases.end();)
 		{
 			if (aliasIt->second == guid)
 			{
@@ -215,7 +213,7 @@ namespace Elevate
 		if (!fp)
 		{
 			CoreLogger::Error("Cannot open Asset JSON file : {}", path.string());
-			return Guid{ };
+			return Guid{};
 		}
 
 		char readBuffer[65536];
@@ -250,7 +248,8 @@ namespace Elevate
 		const AssetMetadata* meta = entry.MetaData;
 		if (!meta)
 		{
-			CoreLogger::Error("(AssetRegistry::LoadAssetFromDis) : Asset Meta Data was not provided to create asset from disk. Please add the EE_Asset tag to your asset.");
+			CoreLogger::Error(
+				"(AssetRegistry::LoadAssetFromDis) : Asset Meta Data was not provided to create asset from disk. Please add the EE_Asset tag to your asset.");
 			return nullptr;
 		}
 
@@ -356,15 +355,13 @@ namespace Elevate
 		}
 		else
 		{
-			AssetEntry entry{
-				.AssetGuid = assetGuid,
+			AssetEntry entry{.AssetGuid = assetGuid,
 				.AssetName = asset->GetName(),
 				.FilePath = "[Runtime Asset]",
 				.TypeIndex = asset->GetTypeIndex(),
 				.isOnDisk = false,
 				.isLoaded = true,
-				.MetaData = metaData
-			};
+				.MetaData = metaData};
 			entry.AssetName = asset->GetName();
 			entry.Instance = asset;
 			s_indexedAssets[assetGuid] = entry;
@@ -382,16 +379,14 @@ namespace Elevate
 		const AssetMetadata* metaData = GetMetaFromTypeIndex(asset->GetTypeIndex());
 		Guid assetGuid = asset->GetGuid();
 
-		AssetEntry entry{
-			.AssetGuid = assetGuid,
+		AssetEntry entry{.AssetGuid = assetGuid,
 			.AssetName = FormatAssetNameForUI(filePath),
 			.FilePath = filePath,
 			.TypeIndex = asset->GetTypeIndex(),
 			.isOnDisk = true,
 			.isLoaded = true,
 			.MetaData = metaData,
-			.Instance = asset
-		};
+			.Instance = asset};
 
 		s_indexedAssets[assetGuid] = entry;
 

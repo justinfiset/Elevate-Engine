@@ -40,15 +40,13 @@ namespace Elevate
 
 	MaterialID Material::s_nextId = EE_FIRST_MATERIAL_ID;
 
-	Material::Material()
-		: m_id(s_nextId++)
+	Material::Material() : m_id(s_nextId++)
 	{
 		// Use the default shader asset and resolve it when used
 		m_shaderAsset.SetGuid(EE_DEFAULT_SHADER_GUID);
 	}
 
-	Material::Material(const std::shared_ptr<Shader>& shader)
-		: Material()
+	Material::Material(const std::shared_ptr<Shader>& shader) : Material()
 	{
 		m_shader = shader;
 		m_hasExplicitShader = true;
@@ -84,15 +82,12 @@ namespace Elevate
 					continue;
 				}
 
-				if (uniform.Name == ShaderUniforms::ViewProj ||
-					uniform.Name == ShaderUniforms::CamPos ||
-					uniform.Name == ShaderUniforms::Model)
+				if (uniform.Name == ShaderUniforms::ViewProj || uniform.Name == ShaderUniforms::CamPos || uniform.Name == ShaderUniforms::Model)
 				{
 					continue;
 				}
 
-				if (uniform.Index >= m_definedUniforms.size() ||
-					!m_definedUniforms[uniform.Index])
+				if (uniform.Index >= m_definedUniforms.size() || !m_definedUniforms[uniform.Index])
 				{
 					continue;
 				}
@@ -112,17 +107,17 @@ namespace Elevate
 
 	std::shared_ptr<Texture> Material::GetTextureForUniform(const std::string& uniformName) const
 	{
-		if (m_textures.empty()) return nullptr;
+		if (m_textures.empty())
+			return nullptr;
 
 		auto it = m_textures.find(uniformName);
-		if (it != m_textures.end()) return it->second;
+		if (it != m_textures.end())
+			return it->second;
 
-		static auto containsCaseless = [](std::string_view str, std::string_view sub) {
-			return std::search(str.begin(), str.end(), sub.begin(), sub.end(),
-				[](char a, char b) { return ::tolower(a) == ::tolower(b); }) != str.end();
-			};
+		static auto containsCaseless = [](std::string_view str, std::string_view sub)
+		{ return std::search(str.begin(), str.end(), sub.begin(), sub.end(), [](char a, char b) { return ::tolower(a) == ::tolower(b); }) != str.end(); };
 
-		static constexpr std::string_view keywords[] = { "diffuse", "specular", "ambient", "normal" };
+		static constexpr std::string_view keywords[] = {"diffuse", "specular", "ambient", "normal"};
 
 		for (const auto& [key, tex] : m_textures)
 		{
@@ -154,11 +149,10 @@ namespace Elevate
 
 		for (const auto& uniform : layout)
 		{
-			if (uniform.Type == ShaderDataType::Sampler2D) continue;
+			if (uniform.Type == ShaderDataType::Sampler2D)
+				continue;
 
-			if (uniform.Name == ShaderUniforms::ViewProj ||
-				uniform.Name == ShaderUniforms::CamPos ||
-				uniform.Name == ShaderUniforms::Model)
+			if (uniform.Name == ShaderUniforms::ViewProj || uniform.Name == ShaderUniforms::CamPos || uniform.Name == ShaderUniforms::Model)
 			{
 				continue;
 			}
@@ -175,7 +169,8 @@ namespace Elevate
 
 		for (const auto& uniform : layout)
 		{
-			if (uniform.Type != ShaderDataType::Sampler2D) continue;
+			if (uniform.Type != ShaderDataType::Sampler2D)
+				continue;
 
 			const std::string& texName = uniform.Name;
 			std::shared_ptr<Texture> texture = GetTextureForUniform(texName);
@@ -218,15 +213,15 @@ namespace Elevate
 		Guid MakeRuntimeMaterialGuid(MaterialID id)
 		{
 			std::ostringstream out;
-			out << "e0000000-0000-0000-0000-"
-				<< std::hex << std::setw(12) << std::setfill('0') << id;
+			out << "e0000000-0000-0000-0000-" << std::hex << std::setw(12) << std::setfill('0') << id;
 			return Guid::FromString(out.str());
 		}
 	}
 
 	MaterialPtr MaterialFactory::Create(const std::shared_ptr<Shader>& shader)
 	{
-		if (!shader) return nullptr;
+		if (!shader)
+			return nullptr;
 
 		// Build the stable EEObjectPtr only after registration so the pointer's
 		// cached GUID matches the material's real GUID. Previously the pointer
@@ -248,7 +243,8 @@ namespace Elevate
 
 	MaterialPtr MaterialRegistry::LoadMaterial(const std::shared_ptr<Shader>& shader)
 	{
-		if (!shader) return nullptr;
+		if (!shader)
+			return nullptr;
 		MaterialPtr material = MaterialFactory::Create(shader);
 		instance().m_materials[material->GetID()] = material;
 		return material;

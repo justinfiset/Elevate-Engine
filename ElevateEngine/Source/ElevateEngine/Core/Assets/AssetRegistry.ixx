@@ -26,7 +26,7 @@ export namespace Elevate
 		Guid AssetGuid;
 		std::string AssetName;
 		std::filesystem::path FilePath;
-		std::type_index TypeIndex{ typeid(void) };
+		std::type_index TypeIndex{typeid(void)};
 
 		bool isOnDisk = false;
 		bool isLoaded = false;
@@ -52,7 +52,7 @@ export namespace Elevate
 		static std::vector<Guid> GetAssetsOfType(std::type_index typeIndex);
 		static const AssetEntry* GetEntry(const Guid& guid);
 
-		template<typename T>
+		template <typename T>
 		static std::shared_ptr<T> GetAsset(const Guid& guid)
 		{
 			static_assert(std::is_base_of_v<Asset, T>, "T must derive from Asset");
@@ -130,7 +130,7 @@ export namespace Elevate
 		static std::unordered_map<Guid, Guid> s_assetAliases;
 
 		std::unordered_map<std::string, AssetMetadata> m_nameMeta;		// Key ex: Material
-		std::unordered_map<std::string, AssetMetadata> m_extensionMeta;	// Key ex: .mat
+		std::unordered_map<std::string, AssetMetadata> m_extensionMeta; // Key ex: .mat
 		std::unordered_map<std::type_index, AssetMetadata> m_typeMeta;
 	};
 }

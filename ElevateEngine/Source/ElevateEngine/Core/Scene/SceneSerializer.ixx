@@ -9,13 +9,14 @@ module;
 export module Elevate.Core.Scene:SceneSerializer;
 
 import :Fwd;
+import Elevate.Foundations.Guid;
 
 export namespace Elevate
 {
 	struct EditorViewRecord
 	{
-		glm::vec3 Position{ 0.0f };
-		glm::quat Rotation{ 1.0f, 0.0f, 0.0f, 0.0f };
+		glm::vec3 Position{0.0f};
+		glm::quat Rotation{1.0f, 0.0f, 0.0f, 0.0f};
 	};
 
 	class SceneSerializer
@@ -23,5 +24,9 @@ export namespace Elevate
 	public:
 		static bool SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view = nullptr);
 		static bool LoadFromFile(const std::string& path, Scene& scene, std::optional<EditorViewRecord>* outView = nullptr);
+
+		// Scans searchRoot recursively for a scene file whose stored scene guid matches
+		// the requested one. Returns an empty string when no match is found.
+		static std::string FindSceneFileByGuid(const Guid& guid, const std::string& searchRoot);
 	};
 }

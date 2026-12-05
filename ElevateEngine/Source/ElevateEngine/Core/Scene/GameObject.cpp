@@ -38,9 +38,7 @@ namespace Elevate
 
 	void GameObject::SetFromGlobalMatrix(const glm::mat4& newWorld)
 	{
-		glm::mat4 newLocal = m_parent.lock()
-			? glm::inverse(m_parent.lock()->GenGlobalMatrix()) * newWorld
-			: newWorld;
+		glm::mat4 newLocal = m_parent.lock() ? glm::inverse(m_parent.lock()->GenGlobalMatrix()) * newWorld : newWorld;
 
 		glm::vec3 scale;
 		glm::quat rotationQuat;
@@ -388,7 +386,8 @@ namespace Elevate
 				m_scene->RemoveFromRoot(GetShared());
 			}
 		}
-		else {
+		else
+		{
 			m_scene->AddRootObject(GetShared());
 		}
 	}
@@ -440,7 +439,7 @@ namespace Elevate
 	{
 		std::shared_ptr<GameObject> obj = std::make_shared<GameObject>(name, scene, parent);
 		obj->Initialize();
-		obj->SetPosition({ 0.0f, 0.0f, 0.0f });
+		obj->SetPosition({0.0f, 0.0f, 0.0f});
 		return obj;
 	}
 

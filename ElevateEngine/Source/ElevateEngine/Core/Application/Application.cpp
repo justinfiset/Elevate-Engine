@@ -75,13 +75,13 @@ namespace Elevate
 		ServiceCollection collection;
 
 		m_modules = ServiceModuleRegistry::Create()
-			.Register<FoundationsServiceModule>()
-			.Register<CoreServiceModule>()
-			.Register<RendererServiceModule>()
+						.Register<FoundationsServiceModule>()
+						.Register<CoreServiceModule>()
+						.Register<RendererServiceModule>()
 #ifdef EE_EDITOR_BUILD
-			.Register<EditorServiceModule>()
+						.Register<EditorServiceModule>()
 #endif
-			.Build(collection);
+						.Build(collection);
 
 		m_Provider = std::make_unique<ServiceProvider>(std::move(collection).Build());
 	}
@@ -188,8 +188,8 @@ namespace Elevate
 #if !EE_ASSERTS_ENABLED
 		try
 		{
-#endif // #if EE_ASSERTS_ENABLED
-			// TIME UPDATE //////////////////
+#endif // #if EE_ASSERTS_ENABLED \
+	// TIME UPDATE //////////////////
 			float currentTime = Time::GetCurrentTime();
 			float rawDeltaTime = currentTime - lastTime;
 			float deltaTime = std::min(rawDeltaTime, 0.25f); // Clamping to prevent weird behaviours
@@ -298,9 +298,7 @@ namespace Elevate
 			GameContextState oldState = s_Instance->m_state;
 			s_Instance->m_state = newState;
 
-			CoreLogger::Info("GameContext state changed from {} to {}",
-				GetGameContextStateName(oldState),
-				GetGameContextStateName(newState));
+			CoreLogger::Info("GameContext state changed from {} to {}", GetGameContextStateName(oldState), GetGameContextStateName(newState));
 
 			s_Instance->OnStateChange(oldState, newState);
 		}

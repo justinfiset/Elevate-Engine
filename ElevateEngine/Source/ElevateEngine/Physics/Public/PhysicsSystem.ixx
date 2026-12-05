@@ -18,8 +18,8 @@ export namespace Elevate
 {
 	struct PhysicsHit
 	{
-		glm::vec3 position = { 0.0f, 0.0f, 0.0f };
-		glm::vec3 normal = { 0.0f, 1.0f, 0.0f };
+		glm::vec3 position = {0.0f, 0.0f, 0.0f};
+		glm::vec3 normal = {0.0f, 1.0f, 0.0f};
 		float distance = 0.0f;
 		const IPhysicsRigidbody* rigidbody = nullptr;
 	};
@@ -54,20 +54,9 @@ export namespace Elevate
 		virtual void RemoveRigidbody(IPhysicsRigidbody* rigidbody) = 0;
 		virtual void RebuildRigidbody(IPhysicsRigidbody* rigidbody) = 0;
 
-		virtual bool SweepCapsule(
-			const glm::vec3& center,
-			const glm::quat& rotation,
-			float radius,
-			float halfHeight,
-			const glm::vec3& direction,
-			float distance,
-			PhysicsHit& outHit,
-			const IPhysicsRigidbody* ignoredBody = nullptr,
-			const IPhysicsRigidbody* ignoredBody2 = nullptr,
-			const IPhysicsRigidbody* ignoredBody3 = nullptr,
-			float minNormalY = -2.0f,
-			float maxNormalY = 2.0f
-		) = 0;
+		virtual bool SweepCapsule(const glm::vec3& center, const glm::quat& rotation, float radius, float halfHeight, const glm::vec3& direction,
+			float distance, PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody = nullptr, const IPhysicsRigidbody* ignoredBody2 = nullptr,
+			const IPhysicsRigidbody* ignoredBody3 = nullptr, float minNormalY = -2.0f, float maxNormalY = 2.0f) = 0;
 
 	protected:
 		static PhysicsSystem* s_Instance;

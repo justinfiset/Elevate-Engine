@@ -10,6 +10,7 @@ import Elevate.Audio.Object;
 Elevate::SoundEngine* Elevate::SoundEngine::Impl = nullptr;
 
 // Return given arguments if no soundengine is used or no valid implementation is provided.
+// clang-format off
 #if defined(EE_NO_SOUNDENGINE) && (EE_NO_SOUNDENGINE == 1)
 #   define EE_CHECK_SOUNDENGINE(...) \
         do { \
@@ -25,6 +26,7 @@ Elevate::SoundEngine* Elevate::SoundEngine::Impl = nullptr;
             } \
         } while(0)
 #endif
+// clang-format on
 
 bool Elevate::SoundEngine::Init()
 {

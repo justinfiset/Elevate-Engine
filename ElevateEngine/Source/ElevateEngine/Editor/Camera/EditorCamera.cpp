@@ -90,21 +90,11 @@ namespace Elevate
 
 		m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
 
-		glm::quat yawRotation =
-			glm::angleAxis(
-				glm::radians(m_yaw),
-				glm::vec3(0.0f, 1.0f, 0.0f)
-			);
+		glm::quat yawRotation = glm::angleAxis(glm::radians(m_yaw), glm::vec3(0.0f, 1.0f, 0.0f));
 
-		glm::quat pitchRotation =
-			glm::angleAxis(
-				glm::radians(m_pitch),
-				glm::vec3(1.0f, 0.0f, 0.0f)
-			);
+		glm::quat pitchRotation = glm::angleAxis(glm::radians(m_pitch), glm::vec3(1.0f, 0.0f, 0.0f));
 
-		gameObject->GetTransform().SetRotationQuat(
-			yawRotation * pitchRotation
-		);
+		gameObject->GetTransform().SetRotationQuat(yawRotation * pitchRotation);
 	}
 
 	void EditorCamera::OnNotify(Event& event)
@@ -139,12 +129,7 @@ namespace Elevate
 		m_yaw = -90.0f;
 		m_pitch = 0.0f;
 
-		gameObject->GetTransform().SetRotationQuat(
-			glm::angleAxis(
-				glm::radians(m_yaw),
-				glm::vec3(0.0f, 1.0f, 0.0f)
-			)
-		);
+		gameObject->GetTransform().SetRotationQuat(glm::angleAxis(glm::radians(m_yaw), glm::vec3(0.0f, 1.0f, 0.0f)));
 
 		Camera::Init();
 	}

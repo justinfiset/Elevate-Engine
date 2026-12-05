@@ -1,6 +1,6 @@
 module;
 
-#include <glm/glm.hpp>          // iwyu: keep
+#include <glm/glm.hpp>			// iwyu: keep
 #include <glm/gtc/type_ptr.hpp> // iwyu: keep
 
 #include <algorithm>
@@ -127,13 +127,8 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 			glm::mat4 entityMatrix = selectedShared->GenGlobalMatrix();
 
 			// TODO SET VIA BUTTONS
-			ImGuizmo::Manipulate(
-				glm::value_ptr(cameraView),
-				glm::value_ptr(cameraProjection),
-				(ImGuizmo::OPERATION)m_CurrentEditorTool,
-				ImGuizmo::WORLD,
-				glm::value_ptr(entityMatrix)
-			);
+			ImGuizmo::Manipulate(glm::value_ptr(cameraView), glm::value_ptr(cameraProjection), (ImGuizmo::OPERATION)m_CurrentEditorTool, ImGuizmo::WORLD,
+				glm::value_ptr(entityMatrix));
 
 			if (ImGuizmo::IsUsingAny())
 			{

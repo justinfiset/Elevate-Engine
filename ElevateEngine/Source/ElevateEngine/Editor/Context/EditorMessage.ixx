@@ -30,19 +30,24 @@ export namespace Elevate
 			std::chrono::system_clock::time_point timestamp = std::chrono::system_clock::now();
 			Type type;
 
-			EditorMessage(std::string message, Type type)
-				: message(std::move(message)), type(type) {
+			EditorMessage(std::string message, Type type) : message(std::move(message)), type(type)
+			{
 			}
 
 			glm::vec4 GetColor() const
 			{
 				switch (type)
 				{
-				case Error:       return Colors::Error();
-				case Warning:     return Colors::Warning();
-				case Message:     return Colors::Message();
-				case Success:     return Colors::Success();
-				case Information: return Colors::Information();
+				case Error:
+					return Colors::Error();
+				case Warning:
+					return Colors::Warning();
+				case Message:
+					return Colors::Message();
+				case Success:
+					return Colors::Success();
+				case Information:
+					return Colors::Information();
 				}
 				return Colors::Information();
 			}

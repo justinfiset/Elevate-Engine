@@ -21,7 +21,8 @@ export namespace Elevate
 
 		MeshData();
 		MeshData(const std::vector<Vertex>& vertices, const std::vector<uint32_t>& indices, const std::vector<std::shared_ptr<Texture>>& textures)
-			: Vertices(vertices), Indices(indices), Textures(textures) {
+			: Vertices(vertices), Indices(indices), Textures(textures)
+		{
 		}
 	};
 
@@ -38,7 +39,8 @@ export namespace Elevate
 		Torus,
 	};
 
-	class Mesh {
+	class Mesh
+	{
 	public:
 		Mesh();
 		Mesh(const MeshData& data);
@@ -47,10 +49,22 @@ export namespace Elevate
 		static Mesh* Create(const MeshData& data);
 		static Mesh* Create(std::vector<Vertex>& vertices, std::vector<uint32_t>& indices, std::vector<std::shared_ptr<Texture>>& textures);
 
-		std::shared_ptr<VertexBuffer> GetVertexBuffer() const { return m_VertexBuffer; }
-		std::shared_ptr<IndexBuffer> GetIndexBuffer() const { return m_IndexBuffer; }
-		std::shared_ptr<VertexArray> GetVertexArray() const { return m_VertexArray; }
-		const std::vector<std::shared_ptr<Texture>>& GetTextures() const { return m_data.Textures; }
+		std::shared_ptr<VertexBuffer> GetVertexBuffer() const
+		{
+			return m_VertexBuffer;
+		}
+		std::shared_ptr<IndexBuffer> GetIndexBuffer() const
+		{
+			return m_IndexBuffer;
+		}
+		std::shared_ptr<VertexArray> GetVertexArray() const
+		{
+			return m_VertexArray;
+		}
+		const std::vector<std::shared_ptr<Texture>>& GetTextures() const
+		{
+			return m_data.Textures;
+		}
 
 		static Mesh GenerateCube(float size = 1.0f);
 		static Mesh GenerateUVSphere(float radius, int latitudes, int longitudes);

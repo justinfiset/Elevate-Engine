@@ -19,14 +19,19 @@ export namespace Elevate
 
 	public:
 		CapsuleCollider() = default;
-		CapsuleCollider(float radius, float halfHeight) : m_Shape(radius, halfHeight) {}
+		CapsuleCollider(float radius, float halfHeight) : m_Shape(radius, halfHeight)
+		{
+		}
 
 		const CapsuleShape& GetShape() const
 		{
 			return m_Shape;
 		}
 
-		const PhysicsShape* GetPhysicsShape() const override { return &m_Shape; }
+		const PhysicsShape* GetPhysicsShape() const override
+		{
+			return &m_Shape;
+		}
 
 #ifdef EE_EDITOR_BUILD
 		void RenderWhenSelected() override;

@@ -17,9 +17,18 @@ namespace Sandbox
 		void Start() override;
 		void Update() override;
 
-		float GetCapsuleRadius() const { return m_capsuleRadius; }
-		float GetCapsuleHalfHeight() const { return m_capsuleHalfHeight; }
-		float GetCapsuleCenterY() const { return -(m_capsuleHalfHeight + m_capsuleRadius); }
+		float GetCapsuleRadius() const
+		{
+			return m_capsuleRadius;
+		}
+		float GetCapsuleHalfHeight() const
+		{
+			return m_capsuleHalfHeight;
+		}
+		float GetCapsuleCenterY() const
+		{
+			return -(m_capsuleHalfHeight + m_capsuleRadius);
+		}
 
 	private:
 		float m_moveSpeed = 4.5f;
@@ -113,7 +122,7 @@ namespace Sandbox
 		float m_coyoteTimer = 0.0f;
 		float m_jumpBufferTimer = 0.0f;
 
-		glm::vec3 m_spawnPosition = { 0.0f, 1.8f, 0.0f };
+		glm::vec3 m_spawnPosition = {0.0f, 1.8f, 0.0f};
 
 		END_COMPONENT();
 	};

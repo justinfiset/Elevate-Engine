@@ -100,26 +100,19 @@ namespace Elevate
 		s_fullscreenQuad = Mesh::GenerateQuad(2.0f);
 
 		// Create the gbuffer
-		s_geometryFramebuffer.reset(Framebuffer::Create(
-			width,
-			height,
+		s_geometryFramebuffer.reset(Framebuffer::Create(width, height,
 			{
 				TextureFormat::RGBA16F, // Color : Albedo (RGBA)
 				TextureFormat::RGBA16F, // Normals (RGB)
 				TextureFormat::RGBA16F	// Material : Roughness (R) + Metallic (G) + AO (B) + Extra (A)
 			},
-			false,
-			TextureType::Depth));
+			false, TextureType::Depth));
 
-		s_geometryFramebuffer->SetClearColor({ 0.8f, 0.4f, 0.7f, 1.0f }); // Pink / purple for debug purposes
-		s_mainFramebuffer.reset(Framebuffer::Create(width, height, { TextureFormat::RGB }, false, TextureType::Depth));
-		s_mainFramebuffer->SetClearColor({ 0.8f, 0.4f, 0.7f, 1.0f }); // Pink / purple for debug purposes
+		s_geometryFramebuffer->SetClearColor({0.8f, 0.4f, 0.7f, 1.0f}); // Pink / purple for debug purposes
+		s_mainFramebuffer.reset(Framebuffer::Create(width, height, {TextureFormat::RGB}, false, TextureType::Depth));
+		s_mainFramebuffer->SetClearColor({0.8f, 0.4f, 0.7f, 1.0f}); // Pink / purple for debug purposes
 
-		s_compositionShader = ShaderManager::LoadShader(
-			"composition",
-			"engine://Shaders/Composition.vert",
-			"engine://Shaders/Composition.frag"
-		);
+		s_compositionShader = ShaderManager::LoadShader("composition", "engine://Shaders/Composition.vert", "engine://Shaders/Composition.frag");
 
 		DebugRenderer::Init();
 		InitShadowRenderer();
@@ -143,26 +136,12 @@ namespace Elevate
 	void Renderer::InitSSAORenderer(uint32_t width, uint32_t height)
 	{
 #ifdef EE_PLATFORM_WEB
-		s_ssaoShader = ShaderManager::LoadShader(
-			"ssao",
-			"engine://Shaders/SSAO.vert",
-			"engine://Shaders/SSAO.frag",
-			"",
-			"#define KERNEL_SIZE 8\n"
-		);
+		s_ssaoShader = ShaderManager::LoadShader("ssao", "engine://Shaders/SSAO.vert", "engine://Shaders/SSAO.frag", "", "#define KERNEL_SIZE 8\n");
 #else
-		s_ssaoShader = ShaderManager::LoadShader(
-			"ssao",
-			"engine://Shaders/SSAO.vert",
-			"engine://Shaders/SSAO.frag"
-		);
+		s_ssaoShader = ShaderManager::LoadShader("ssao", "engine://Shaders/SSAO.vert", "engine://Shaders/SSAO.frag");
 #endif
 
-		s_ssaoBlurShader = ShaderManager::LoadShader(
-			"ssaoBlur",
-			"engine://Shaders/SSAOBlur.vert",
-			"engine://Shaders/SSAOBlur.frag"
-		);
+		s_ssaoBlurShader = ShaderManager::LoadShader("ssaoBlur", "engine://Shaders/SSAOBlur.vert", "engine://Shaders/SSAOBlur.frag");
 
 		std::vector<glm::vec3> ssaoNoise;
 		std::uniform_real_distribution<float> randomFloats(0.0f, 1.0f);
@@ -170,41 +149,32 @@ namespace Elevate
 
 		for (uint32_t i = 0; i < 16; ++i)
 		{
-			glm::vec3 noise(
-				randomFloats(generator) * 2.0f - 1.0f,
-				randomFloats(generator) * 2.0f - 1.0f,
-				0.0f);
+			glm::vec3 noise(randomFloats(generator) * 2.0f - 1.0f, randomFloats(generator) * 2.0f - 1.0f, 0.0f);
 			ssaoNoise.push_back(glm::normalize(noise));
 		}
 
 		TextureMetadata noiseMeta = TextureMetadataBuilder()
-			.Name("AONoiseTexture")
-			.size(4, 4)
-			.Format(TextureFormat::RGB32F)
-			.Usage(TextureType::Diffuse)
-			.Source(TextureSource::Generated)
-			.State(TextureState::Ready)
-			.Filter(TextureFilter::Nearest, TextureFilter::Nearest)
-			.Wrap(TextureWrap::Repeat, TextureWrap::Repeat)
-			.Mipmaps(false)
-			.Build();
+										.Name("AONoiseTexture")
+										.size(4, 4)
+										.Format(TextureFormat::RGB32F)
+										.Usage(TextureType::Diffuse)
+										.Source(TextureSource::Generated)
+										.State(TextureState::Ready)
+										.Filter(TextureFilter::Nearest, TextureFilter::Nearest)
+										.Wrap(TextureWrap::Repeat, TextureWrap::Repeat)
+										.Mipmaps(false)
+										.Build();
 
 		s_ssaoNoiseTexture = Texture::CreateFromData(reinterpret_cast<const std::byte*>(ssaoNoise.data()), noiseMeta);
 
 		s_ssaoKernel.reserve(AO_KERNER_SAMPLE_COUNT);
 		for (int i = 0; i < AO_KERNER_SAMPLE_COUNT; i++)
 		{
-			glm::vec3 sample(
-				RandomFloat(-1.0f, 1.0f),
-				RandomFloat(-1.0f, 1.0f),
-				RandomFloat(0.0f, 1.0f));
+			glm::vec3 sample(RandomFloat(-1.0f, 1.0f), RandomFloat(-1.0f, 1.0f), RandomFloat(0.0f, 1.0f));
 
 			float scale = static_cast<float>(i) / static_cast<float>(AO_KERNER_SAMPLE_COUNT);
 
-			scale = glm::mix(
-				0.1f,
-				1.0f,
-				scale * scale);
+			scale = glm::mix(0.1f, 1.0f, scale * scale);
 
 			sample *= scale;
 
@@ -218,8 +188,8 @@ namespace Elevate
 		const uint32_t ssaoWidth = width;
 		const uint32_t ssaoHeight = height;
 #endif
-		s_ssaoFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA }));		// todo R8 (red)
-		s_ssaoBlurFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, { TextureFormat::RGBA })); // todo R8 (red)
+		s_ssaoFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, {TextureFormat::RGBA}));		// todo R8 (red)
+		s_ssaoBlurFramebuffer.reset(Framebuffer::Create(ssaoWidth, ssaoHeight, {TextureFormat::RGBA})); // todo R8 (red)
 	}
 
 	void Renderer::InitSSRRenderer(uint32_t width, uint32_t height)
@@ -231,31 +201,18 @@ namespace Elevate
 #endif
 
 		s_ssrShader = ShaderManager::LoadShader(
-			"ssr",
-			"engine://Shaders/Lighting.vert",
-			"engine://Shaders/SSR.frag",
-			"",
-			"#define SSR_MAX_STEPS " + std::to_string(SSR_MAX_STEPS) + "\n"
-		);
+			"ssr", "engine://Shaders/Lighting.vert", "engine://Shaders/SSR.frag", "", "#define SSR_MAX_STEPS " + std::to_string(SSR_MAX_STEPS) + "\n");
 
 		const uint32_t ssrWidth = width > 1 ? width / 2 : 1;
 		const uint32_t ssrHeight = height > 1 ? height / 2 : 1;
-		s_ssrFramebuffer.reset(Framebuffer::Create(ssrWidth, ssrHeight, { TextureFormat::RGBA16F }));
+		s_ssrFramebuffer.reset(Framebuffer::Create(ssrWidth, ssrHeight, {TextureFormat::RGBA16F}));
 	}
 
 	void Renderer::InitBloomRenderer(uint32_t width, uint32_t height)
 	{
-		s_bloomDownsampleShader = ShaderManager::LoadShader(
-			"BloomDownscale",
-			"engine://Shaders/BloomDownscale.vert",
-			"engine://Shaders/BloomDownscale.frag"
-		);
+		s_bloomDownsampleShader = ShaderManager::LoadShader("BloomDownscale", "engine://Shaders/BloomDownscale.vert", "engine://Shaders/BloomDownscale.frag");
 
-		s_bloomUpsampleShader = ShaderManager::LoadShader(
-			"BloomUpscale",
-			"engine://Shaders/BloomUpscale.vert",
-			"engine://Shaders/BloomUpscale.frag"
-		);
+		s_bloomUpsampleShader = ShaderManager::LoadShader("BloomUpscale", "engine://Shaders/BloomUpscale.vert", "engine://Shaders/BloomUpscale.frag");
 
 		InitBloomFramebuffers(width, height);
 	}
@@ -279,7 +236,7 @@ namespace Elevate
 				break;
 			}
 
-			auto fb = Framebuffer::Create(currentWidth, currentHeight, { TextureFormat::RGBA16F });
+			auto fb = Framebuffer::Create(currentWidth, currentHeight, {TextureFormat::RGBA16F});
 			s_bloomMipChain.push_back(std::unique_ptr<Framebuffer>(fb));
 
 			currentWidth /= 2;
@@ -290,27 +247,20 @@ namespace Elevate
 	void Renderer::InitShadowRenderer()
 	{
 		// Create the shadow shader from files
-		s_shadowShader = ShaderManager::LoadShader(
-			"shadow",
-			"engine://Shaders/Shadow.vert",
-			"engine://Shaders/Shadow.frag"
-		);
+		s_shadowShader = ShaderManager::LoadShader("shadow", "engine://Shaders/Shadow.vert", "engine://Shaders/Shadow.frag");
 
 		// Create the Framebuffers
 		for (int i = 0; i < SHADOW_CASCADE_COUNT; i++)
 		{
-			s_directionalShadowMaps[i].reset(Framebuffer::CreateDepthOnly(DEFAULT_SHADOW_RESOLUTION, DEFAULT_SHADOW_RESOLUTION, TextureFormat::DEPTH, TextureType::ShadowMap));
+			s_directionalShadowMaps[i].reset(
+				Framebuffer::CreateDepthOnly(DEFAULT_SHADOW_RESOLUTION, DEFAULT_SHADOW_RESOLUTION, TextureFormat::DEPTH, TextureType::ShadowMap));
 		}
 	}
 
 	void Renderer::InitLightingRenderer(uint32_t width, uint32_t height)
 	{
-		s_lightPassFramebuffer.reset(Framebuffer::Create(width, height, { TextureFormat::RGBA16F }));
-		s_lightPassShader = ShaderManager::LoadShader(
-			"lighting",
-			"engine://Shaders/Lighting.vert",
-			"engine://Shaders/Lighting.frag"
-		);
+		s_lightPassFramebuffer.reset(Framebuffer::Create(width, height, {TextureFormat::RGBA16F}));
+		s_lightPassShader = ShaderManager::LoadShader("lighting", "engine://Shaders/Lighting.vert", "engine://Shaders/Lighting.frag");
 	}
 
 	void Renderer::BeginFrame(const std::shared_ptr<Scene> scene, Camera& cam, Framebuffer* target)
@@ -331,9 +281,7 @@ namespace Elevate
 
 		// The camera is usually a child object. Use its world position so
 		// lighting/shader camera data does not collapse to local (0,0,0).
-		s_data.CameraPosition = cam.gameObject
-			? cam.gameObject->GetGlobalPosition()
-			: glm::vec3(0.0f);
+		s_data.CameraPosition = cam.gameObject ? cam.gameObject->GetGlobalPosition() : glm::vec3(0.0f);
 		s_data.View = cam.GenViewMatrix();
 		s_data.Projection = camProjection->GetProjectionMatrix();
 		s_data.ViewProj = s_data.Projection * s_data.View;
@@ -342,7 +290,7 @@ namespace Elevate
 		s_data.ActiveLighting = GetSceneLighting(scene.get());
 		auto environment = GetSceneEnvironment(scene.get());
 
-		constexpr std::array<float, SHADOW_CASCADE_COUNT + 1> cascadeSplits = { 0.0f, 0.05f, 0.15f, 0.40f, 1.0f };
+		constexpr std::array<float, SHADOW_CASCADE_COUNT + 1> cascadeSplits = {0.0f, 0.05f, 0.15f, 0.40f, 1.0f};
 		const float nearPlane = glm::max(camProjection->GetNear(), 0.0001f);
 		const float farPlane = glm::max(camProjection->GetFar(), nearPlane + 0.0001f);
 
@@ -428,15 +376,9 @@ namespace Elevate
 		shader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
 		shader->SetUniformMatrix4fv("inverseView", s_data.InverseView);
 
-		shader->SetUniformMatrix4fv(
-			"lightSpaceMatrices[0]",
-			reinterpret_cast<float*>(s_data.LightSpaceMatrices.data()),
-			SHADOW_CASCADE_COUNT);
+		shader->SetUniformMatrix4fv("lightSpaceMatrices[0]", reinterpret_cast<float*>(s_data.LightSpaceMatrices.data()), SHADOW_CASCADE_COUNT);
 
-		shader->SetUniform1fv(
-			"cascadeSplitDepths[0]",
-			SHADOW_CASCADE_COUNT,
-			s_data.CascadeSplitDepths.data());
+		shader->SetUniform1fv("cascadeSplitDepths[0]", SHADOW_CASCADE_COUNT, s_data.CascadeSplitDepths.data());
 	}
 
 	// RENDER API STATIC WRAPPER
@@ -515,16 +457,10 @@ namespace Elevate
 			s_API->SetDepthFunction(newState.DepthFunc);
 		}
 
-		if (!s_isStateCacheValid
-			|| newState.PolygonOffset != s_currentState.PolygonOffset
-			|| newState.PolygonOffsetFactor != s_currentState.PolygonOffsetFactor
-			|| newState.PolygonOffsetUnits != s_currentState.PolygonOffsetUnits)
+		if (!s_isStateCacheValid || newState.PolygonOffset != s_currentState.PolygonOffset ||
+			newState.PolygonOffsetFactor != s_currentState.PolygonOffsetFactor || newState.PolygonOffsetUnits != s_currentState.PolygonOffsetUnits)
 		{
-			s_API->SetPolygonOffset(
-				newState.PolygonOffset,
-				newState.PolygonOffsetFactor,
-				newState.PolygonOffsetUnits
-			);
+			s_API->SetPolygonOffset(newState.PolygonOffset, newState.PolygonOffsetFactor, newState.PolygonOffsetUnits);
 		}
 
 		s_currentState = newState;
@@ -634,7 +570,8 @@ namespace Elevate
 			if (settings.CastShadows)
 			{
 				// Rescale the framebuffer if the resolution was edited
-				if (s_directionalShadowMaps[0]->GetWidth() != static_cast<uint32_t>(shadowResolution) || s_directionalShadowMaps[0]->GetHeight() != static_cast<uint32_t>(shadowResolution))
+				if (s_directionalShadowMaps[0]->GetWidth() != static_cast<uint32_t>(shadowResolution) ||
+					s_directionalShadowMaps[0]->GetHeight() != static_cast<uint32_t>(shadowResolution))
 				{
 					for (int i = 0; i < SHADOW_CASCADE_COUNT; i++)
 					{
@@ -803,9 +740,7 @@ namespace Elevate
 			BindTexture(s_ssaoNoiseTexture, 2);
 			s_ssaoShader->SetUniform1i("noiseTexture", 2);
 
-			glm::vec2 noiseScale(
-				static_cast<float>(s_ssaoFramebuffer->GetWidth()) / 4.0f,
-				static_cast<float>(s_ssaoFramebuffer->GetHeight()) / 4.0f);
+			glm::vec2 noiseScale(static_cast<float>(s_ssaoFramebuffer->GetWidth()) / 4.0f, static_cast<float>(s_ssaoFramebuffer->GetHeight()) / 4.0f);
 			s_ssaoShader->SetUniform2f("noiseScale", noiseScale);
 
 			s_ssaoShader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
@@ -851,9 +786,8 @@ namespace Elevate
 
 		BindShader(s_bloomDownsampleShader);
 
-		std::shared_ptr<Texture> currentSource = s_ssrEnabled && s_ssrFramebuffer
-			? s_ssrFramebuffer->GetColorTexture()
-			: s_lightPassFramebuffer->GetColorTexture();
+		std::shared_ptr<Texture> currentSource =
+			s_ssrEnabled && s_ssrFramebuffer ? s_ssrFramebuffer->GetColorTexture() : s_lightPassFramebuffer->GetColorTexture();
 
 		// Downsample trought the bloom mip chain
 		for (size_t i = 0; i < s_bloomMipChain.size(); i++)
@@ -925,13 +859,8 @@ namespace Elevate
 		s_ssrShader->SetUniformMatrix4fv("projection", s_data.Projection);
 		s_ssrShader->SetUniformMatrix4fv("inverseProjection", s_data.InverseProjection);
 		s_ssrShader->SetUniformMatrix4fv("view", s_data.View);
-		s_ssrShader->SetUniform2f(
-			"sceneTexelSize",
-			glm::vec2(
-				1.0f / static_cast<float>(s_geometryFramebuffer->GetWidth()),
-				1.0f / static_cast<float>(s_geometryFramebuffer->GetHeight())
-			)
-		);
+		s_ssrShader->SetUniform2f("sceneTexelSize",
+			glm::vec2(1.0f / static_cast<float>(s_geometryFramebuffer->GetWidth()), 1.0f / static_cast<float>(s_geometryFramebuffer->GetHeight())));
 		s_ssrShader->SetUniform1f("maxRayDistance", 20.0f);
 		s_ssrShader->SetUniform1f("rayThickness", 0.05f);
 
@@ -954,10 +883,7 @@ namespace Elevate
 		BindShader(s_compositionShader);
 
 		// Color
-		BindTexture(
-			s_ssrEnabled && s_ssrFramebuffer ? s_ssrFramebuffer->GetColorTexture() : s_lightPassFramebuffer->GetColorTexture(),
-			0
-		);
+		BindTexture(s_ssrEnabled && s_ssrFramebuffer ? s_ssrFramebuffer->GetColorTexture() : s_lightPassFramebuffer->GetColorTexture(), 0);
 		s_compositionShader->SetUniform1i("sceneTexture", 0);
 
 		// Bloom

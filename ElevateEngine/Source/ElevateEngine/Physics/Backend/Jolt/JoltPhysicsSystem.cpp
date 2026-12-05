@@ -46,9 +46,7 @@ namespace Elevate
 {
 	void RegisterPhysicsSystemBackend()
 	{
-		PhysicsSystem::SetFactory([]() -> std::unique_ptr<PhysicsSystem> {
-			return std::make_unique<Jolt::JoltPhysicsSystem>();
-		});
+		PhysicsSystem::SetFactory([]() -> std::unique_ptr<PhysicsSystem> { return std::make_unique<Jolt::JoltPhysicsSystem>(); });
 	}
 }
 
@@ -58,26 +56,18 @@ namespace Elevate::Jolt
 	{
 		bool IsFinite(const glm::vec3& value)
 		{
-			return std::isfinite(value.x)
-				&& std::isfinite(value.y)
-				&& std::isfinite(value.z);
+			return std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
 		}
 
 		bool IsFinite(const glm::quat& value)
 		{
-			return std::isfinite(value.w)
-				&& std::isfinite(value.x)
-				&& std::isfinite(value.y)
-				&& std::isfinite(value.z);
+			return std::isfinite(value.w) && std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
 		}
 
 		bool IsSaneTransform(const glm::vec3& position, const glm::quat& rotation)
 		{
-			return IsFinite(position)
-				&& IsFinite(rotation)
-				&& glm::abs(position.x) < 1000.0f
-				&& glm::abs(position.y) < 1000.0f
-				&& glm::abs(position.z) < 1000.0f;
+			return IsFinite(position) && IsFinite(rotation) && glm::abs(position.x) < 1000.0f && glm::abs(position.y) < 1000.0f &&
+				   glm::abs(position.z) < 1000.0f;
 		}
 	}
 
@@ -136,25 +126,12 @@ namespace Elevate::Jolt
 		constexpr JPH::uint maxBodyPairs = 65536;
 		constexpr JPH::uint maxContactConstraints = 10240;
 
-		m_TempAllocator = new JPH::TempAllocatorImpl(
-			10 * 1024 * 1024
-		);
+		m_TempAllocator = new JPH::TempAllocatorImpl(10 * 1024 * 1024);
 
-		m_JobSystem = new JPH::JobSystemThreadPool(
-			JPH::cMaxPhysicsJobs,
-			JPH::cMaxPhysicsBarriers,
-			-1
-		);
+		m_JobSystem = new JPH::JobSystemThreadPool(JPH::cMaxPhysicsJobs, JPH::cMaxPhysicsBarriers, -1);
 
 		m_PhysicsSystem.Init(
-			maxBodies,
-			numBodyMutexes,
-			maxBodyPairs,
-			maxContactConstraints,
-			m_BroadPhaseLayer,
-			m_ObjectVsBroadPhaseLayerFilter,
-			m_ObjectLayerPairFilter
-		);
+			maxBodies, numBodyMutexes, maxBodyPairs, maxContactConstraints, m_BroadPhaseLayer, m_ObjectVsBroadPhaseLayerFilter, m_ObjectLayerPairFilter);
 
 		m_BodyInterface = &m_PhysicsSystem.GetBodyInterface();
 
@@ -201,11 +178,7 @@ namespace Elevate::Jolt
 		// steps. Broadphase queries still see kinematic bodies because
 		// SyncKinematicBodies() updates them every frame. Scan the actual
 		// bodies as well so a stale counter can never start the simulation.
-		const bool hasDynamicBody = std::any_of(
-			m_Bodies.begin(),
-			m_Bodies.end(),
-			[](const auto& body) { return body.isDynamic; }
-		);
+		const bool hasDynamicBody = std::any_of(m_Bodies.begin(), m_Bodies.end(), [](const auto& body) { return body.isDynamic; });
 
 		if (m_dynamicBodyCount <= 0 || !hasDynamicBody)
 		{
@@ -218,12 +191,7 @@ namespace Elevate::Jolt
 		int stepCount = 0;
 		while (m_accumulator >= PHYSICS_TIMESTEP && stepCount < MAX_STEPS_PER_FRAME)
 		{
-			m_PhysicsSystem.Update(
-				PHYSICS_TIMESTEP,
-				1,
-				m_TempAllocator,
-				m_JobSystem
-			);
+			m_PhysicsSystem.Update(PHYSICS_TIMESTEP, 1, m_TempAllocator, m_JobSystem);
 
 			m_accumulator -= PHYSICS_TIMESTEP;
 			++stepCount;
@@ -282,11 +250,7 @@ namespace Elevate::Jolt
 		// created a body during scene construction. Adding the same component
 		// twice put duplicate bodies in Jolt and made sweeps report the
 		// player's own duplicate as a wall.
-		auto existing = std::find_if(
-			m_Bodies.begin(),
-			m_Bodies.end(),
-			[rigidbody](const auto& body) { return body.rigidbody == rigidbody; }
-		);
+		auto existing = std::find_if(m_Bodies.begin(), m_Bodies.end(), [rigidbody](const auto& body) { return body.rigidbody == rigidbody; });
 
 		if (existing != m_Bodies.end())
 		{
@@ -320,11 +284,7 @@ namespace Elevate::Jolt
 			}
 
 			const auto& center = collider->GetCenter();
-			compoundSettings.AddShape(
-				JPH::Vec3(center.x, center.y, center.z),
-				JPH::Quat::sIdentity(),
-				shapeResult
-			);
+			compoundSettings.AddShape(JPH::Vec3(center.x, center.y, center.z), JPH::Quat::sIdentity(), shapeResult);
 		}
 
 		JPH::ShapeSettings::ShapeResult compoundResult = compoundSettings.Create();
@@ -338,13 +298,8 @@ namespace Elevate::Jolt
 		const JPH::EMotionType motionType = GetBodyMotionType(rigidbody);
 		const bool isDynamic = motionType == JPH::EMotionType::Dynamic;
 
-		JPH::BodyCreationSettings bodySettings(
-			compoundResult.Get(),
-			JPH::RVec3(position.x, position.y, position.z),
-			JPH::Quat(quat.x, quat.y, quat.z, quat.w),
-			motionType,
-			GetObjectLayer(rigidbody)
-		);
+		JPH::BodyCreationSettings bodySettings(compoundResult.Get(), JPH::RVec3(position.x, position.y, position.z), JPH::Quat(quat.x, quat.y, quat.z, quat.w),
+			motionType, GetObjectLayer(rigidbody));
 
 		auto activation = GetBodyActivation(rigidbody);
 		auto bodyID = m_BodyInterface->CreateAndAddBody(bodySettings, activation);
@@ -369,10 +324,7 @@ namespace Elevate::Jolt
 
 	void JoltPhysicsSystem::RemoveRigidbody(IPhysicsRigidbody* rigidbody)
 	{
-		auto it = std::find_if(m_Bodies.begin(), m_Bodies.end(), [rigidbody](const auto& body)
-			{
-				return body.rigidbody == rigidbody;
-			});
+		auto it = std::find_if(m_Bodies.begin(), m_Bodies.end(), [rigidbody](const auto& body) { return body.rigidbody == rigidbody; });
 
 		if (it == m_Bodies.end())
 		{
@@ -398,28 +350,16 @@ namespace Elevate::Jolt
 		AddRigidbody(rigidbody);
 	}
 
-	bool JoltPhysicsSystem::SweepCapsule(
-		const glm::vec3& center,
-		const glm::quat& rotation,
-		float radius,
-		float halfHeight,
-		const glm::vec3& direction,
-		float distance,
-		PhysicsHit& outHit,
-		const IPhysicsRigidbody* ignoredBody,
-		const IPhysicsRigidbody* ignoredBody2,
-		const IPhysicsRigidbody* ignoredBody3,
-		float minNormalY,
-		float maxNormalY)
+	bool JoltPhysicsSystem::SweepCapsule(const glm::vec3& center, const glm::quat& rotation, float radius, float halfHeight, const glm::vec3& direction,
+		float distance, PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody, const IPhysicsRigidbody* ignoredBody2, const IPhysicsRigidbody* ignoredBody3,
+		float minNormalY, float maxNormalY)
 	{
 		if (radius <= 0.0f || halfHeight < 0.0f || distance <= 0.0f || glm::length(direction) <= 0.0001f)
 		{
 			return false;
 		}
 
-		if (!m_QueryCapsule
-			|| m_QueryCapsuleRadius != radius
-			|| m_QueryCapsuleHalfHeight != halfHeight)
+		if (!m_QueryCapsule || m_QueryCapsuleRadius != radius || m_QueryCapsuleHalfHeight != halfHeight)
 		{
 			JPH::CapsuleShapeSettings capsuleSettings(halfHeight, radius);
 			auto shapeResult = capsuleSettings.Create();
@@ -438,20 +378,11 @@ namespace Elevate::Jolt
 		const JPH::ShapeRefC& shape = m_QueryCapsule;
 
 		const glm::vec3 normalizedDirection = glm::normalize(direction);
-		const JPH::Vec3 jphDirection(
-			normalizedDirection.x * distance,
-			normalizedDirection.y * distance,
-			normalizedDirection.z * distance
-		);
+		const JPH::Vec3 jphDirection(normalizedDirection.x * distance, normalizedDirection.y * distance, normalizedDirection.z * distance);
 		const JPH::RVec3 jphCenter(center.x, center.y, center.z);
 		const JPH::Quat jphRotation(rotation.x, rotation.y, rotation.z, rotation.w);
 		const JPH::RMat44 startTransform = JPH::RMat44::sRotationTranslation(jphRotation, jphCenter);
-		const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(
-			shape.GetPtr(),
-			JPH::Vec3::sOne(),
-			startTransform,
-			jphDirection
-		);
+		const JPH::RShapeCast shapeCast = JPH::RShapeCast::sFromWorldTransform(shape.GetPtr(), JPH::Vec3::sOne(), startTransform, jphDirection);
 
 		JPH::ShapeCastSettings settings;
 		settings.mActiveEdgeMovementDirection = jphDirection;
@@ -486,21 +417,12 @@ namespace Elevate::Jolt
 		addIgnoredBody(ignoredBody2);
 		addIgnoredBody(ignoredBody3);
 
-		const JPH::BodyFilter& bodyFilter = hasIgnoredBodies
-			? static_cast<const JPH::BodyFilter&>(ignoredBodiesFilter)
-			: emptyBodyFilter;
+		const JPH::BodyFilter& bodyFilter = hasIgnoredBodies ? static_cast<const JPH::BodyFilter&>(ignoredBodiesFilter) : emptyBodyFilter;
 
 		auto runQuery = [&](auto& collector)
 		{
 			m_PhysicsSystem.GetNarrowPhaseQuery().CastShape(
-				shapeCast,
-				settings,
-				JPH::RVec3(0.0, 0.0, 0.0),
-				collector,
-				broadPhaseFilter,
-				objectLayerFilter,
-				bodyFilter
-			);
+				shapeCast, settings, JPH::RVec3(0.0, 0.0, 0.0), collector, broadPhaseFilter, objectLayerFilter, bodyFilter);
 		};
 
 		const JPH::ShapeCastResult* selectedHit = nullptr;
@@ -525,8 +447,7 @@ namespace Elevate::Jolt
 				}
 
 				const float normalY = normal.GetY();
-				if ((!hasMinNormalY || normalY >= minNormalY)
-					&& (!hasMaxNormalY || normalY <= maxNormalY))
+				if ((!hasMinNormalY || normalY >= minNormalY) && (!hasMaxNormalY || normalY <= maxNormalY))
 				{
 					selectedHit = &candidate;
 					break;
@@ -553,13 +474,8 @@ namespace Elevate::Jolt
 		const JPH::Vec3 jphNormal = -hit.mPenetrationAxis.NormalizedOr(JPH::Vec3::sZero());
 
 		outHit.position = glm::vec3(
-			static_cast<float>(hit.mContactPointOn2.GetX()),
-			static_cast<float>(hit.mContactPointOn2.GetY()),
-			static_cast<float>(hit.mContactPointOn2.GetZ())
-		);
-		outHit.normal = jphNormal.LengthSq() > 0.0001f
-			? glm::normalize(glm::vec3(jphNormal.GetX(), jphNormal.GetY(), jphNormal.GetZ()))
-			: -normalizedDirection;
+			static_cast<float>(hit.mContactPointOn2.GetX()), static_cast<float>(hit.mContactPointOn2.GetY()), static_cast<float>(hit.mContactPointOn2.GetZ()));
+		outHit.normal = jphNormal.LengthSq() > 0.0001f ? glm::normalize(glm::vec3(jphNormal.GetX(), jphNormal.GetY(), jphNormal.GetZ())) : -normalizedDirection;
 		outHit.distance = hit.mFraction * distance;
 		outHit.rigidbody = nullptr;
 
@@ -591,12 +507,8 @@ namespace Elevate::Jolt
 			JPH::Quat rotation;
 			m_BodyInterface->GetPositionAndRotation(body.bodyID, position, rotation);
 
-			const glm::vec3 glmMotionPosition{
-				position.GetX(), position.GetY(), position.GetZ()
-			};
-			const glm::quat glmRotation{
-				rotation.GetW(), rotation.GetX(), rotation.GetY(), rotation.GetZ()
-			};
+			const glm::vec3 glmMotionPosition{position.GetX(), position.GetY(), position.GetZ()};
+			const glm::quat glmRotation{rotation.GetW(), rotation.GetX(), rotation.GetY(), rotation.GetZ()};
 
 			// Do not copy a runaway Jolt transform into the scene.
 			if (!IsSaneTransform(glmMotionPosition, glmRotation))
@@ -645,12 +557,8 @@ namespace Elevate::Jolt
 
 			m_loggedInvalidTransform = false;
 
-			m_BodyInterface->SetPositionAndRotation(
-				body.bodyID,
-				JPH::RVec3(position.x, position.y, position.z),
-				JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w),
-				JPH::EActivation::Activate
-			);
+			m_BodyInterface->SetPositionAndRotation(body.bodyID, JPH::RVec3(position.x, position.y, position.z),
+				JPH::Quat(rotation.x, rotation.y, rotation.z, rotation.w), JPH::EActivation::Activate);
 		}
 	}
 
@@ -708,9 +616,7 @@ namespace Elevate::Jolt
 			return inObject2 == PhysicsLayers::MOVING;
 
 		case PhysicsLayers::MOVING:
-			return
-				inObject2 == PhysicsLayers::NON_MOVING ||
-				inObject2 == PhysicsLayers::MOVING;
+			return inObject2 == PhysicsLayers::NON_MOVING || inObject2 == PhysicsLayers::MOVING;
 
 		default:
 			JPH_ASSERT(false);
@@ -730,9 +636,7 @@ namespace Elevate::Jolt
 			return inLayer2 == BroadPhaseLayers::MOVING;
 
 		case PhysicsLayers::MOVING:
-			return
-				inLayer2 == BroadPhaseLayers::NON_MOVING ||
-				inLayer2 == BroadPhaseLayers::MOVING;
+			return inLayer2 == BroadPhaseLayers::NON_MOVING || inLayer2 == BroadPhaseLayers::MOVING;
 
 		default:
 			JPH_ASSERT(false);

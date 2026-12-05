@@ -19,9 +19,9 @@ import :Native;
 #ifdef EE_PLATFORM_WINDOWS
 namespace Elevate::Shell::Native
 {
-    bool Open(const std::string &target)
-    {
-        return reinterpret_cast<INT_PTR>(ShellExecuteA(nullptr, "open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
-    }
+	bool Open(const std::string& target)
+	{
+		return reinterpret_cast<INT_PTR>(ShellExecuteA(nullptr, "open", target.c_str(), nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+	}
 }
 #endif

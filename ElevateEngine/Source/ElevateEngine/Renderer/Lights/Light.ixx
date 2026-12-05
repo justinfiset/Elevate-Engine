@@ -65,19 +65,30 @@ export namespace Elevate
 
 		Light() = default;
 
-		Light(const glm::vec3& color, float intensity = 1.0f)
-			: m_color(color), m_intensity(intensity)
+		Light(const glm::vec3& color, float intensity = 1.0f) : m_color(color), m_intensity(intensity)
 		{
 		}
 
 		// Getter and setters
-		inline void SetColor(const glm::vec3& color) { m_color = color; }
-		inline void SetIntensity(float intensity) { m_intensity = intensity; }
-		inline const glm::vec3& GetColor() const { return m_color; }
-		inline const float& GetIntensity() const { return m_intensity; }
+		inline void SetColor(const glm::vec3& color)
+		{
+			m_color = color;
+		}
+		inline void SetIntensity(float intensity)
+		{
+			m_intensity = intensity;
+		}
+		inline const glm::vec3& GetColor() const
+		{
+			return m_color;
+		}
+		inline const float& GetIntensity() const
+		{
+			return m_intensity;
+		}
 
 	protected:
-		glm::vec3 m_color = { 1.0f, 1.0f, 1.0f };
+		glm::vec3 m_color = {1.0f, 1.0f, 1.0f};
 		PROPERTY(m_color, ColorTag());
 
 		float m_intensity = 1.0f;

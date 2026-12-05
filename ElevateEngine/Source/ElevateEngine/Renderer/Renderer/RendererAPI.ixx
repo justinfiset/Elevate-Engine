@@ -15,10 +15,10 @@ export namespace Elevate
 		Points,
 		Lines,
 		LineStrip,
-		LineLoop,      // OpenGL only
+		LineLoop, // OpenGL only
 		Triangles,
 		TriangleStrip,
-		TriangleFan,   // OpenGL only
+		TriangleFan, // OpenGL only
 		Patches
 	};
 
@@ -52,7 +52,10 @@ export namespace Elevate
 		virtual void SetDepthFunction(DepthFunction depthFunc) const = 0;
 		virtual void SetPolygonOffset(bool enabled, float factor, float units) const = 0;
 
-		static GraphicAPI GetAPI() { return s_ActiveAPI; }
+		static GraphicAPI GetAPI()
+		{
+			return s_ActiveAPI;
+		}
 
 	private:
 		static GraphicAPI s_ActiveAPI;

@@ -19,8 +19,8 @@ export namespace Elevate
 namespace Elevate
 {
 	BEGIN_ENUM(SceneType)
-		ENUM_VALUE(RuntimeScene)
-		ENUM_VALUE(EditorScene)
-		ENUM_VALUE(DebugScene)
-		END_ENUM(SceneType);
+	ENUM_VALUE(RuntimeScene)
+	ENUM_VALUE(EditorScene)
+	ENUM_VALUE(DebugScene)
+	END_ENUM(SceneType);
 }

@@ -8,7 +8,7 @@ module;
 
 module Elevate.Renderer.Camera;
 
-import Elevate.Foundations.CoreLogger;	
+import Elevate.Foundations.CoreLogger;
 
 import Elevate.Core.Transform;
 import Elevate.Core.Window;
@@ -124,14 +124,14 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners(float nearScal
 	const float farNdcZ = ndcZForViewDepth(farViewDepth);
 
 	std::array<glm::vec3, 8> ndcCorners;
-	ndcCorners[0] = { -1.f, -1.f, nearNdcZ };
-	ndcCorners[1] = { 1.f, -1.f, nearNdcZ };
-	ndcCorners[2] = { 1.f,  1.f, nearNdcZ };
-	ndcCorners[3] = { -1.f,  1.f, nearNdcZ };
-	ndcCorners[4] = { -1.f, -1.f, farNdcZ };
-	ndcCorners[5] = { 1.f, -1.f, farNdcZ };
-	ndcCorners[6] = { 1.f,  1.f, farNdcZ };
-	ndcCorners[7] = { -1.f,  1.f, farNdcZ };
+	ndcCorners[0] = {-1.f, -1.f, nearNdcZ};
+	ndcCorners[1] = {1.f, -1.f, nearNdcZ};
+	ndcCorners[2] = {1.f, 1.f, nearNdcZ};
+	ndcCorners[3] = {-1.f, 1.f, nearNdcZ};
+	ndcCorners[4] = {-1.f, -1.f, farNdcZ};
+	ndcCorners[5] = {1.f, -1.f, farNdcZ};
+	ndcCorners[6] = {1.f, 1.f, farNdcZ};
+	ndcCorners[7] = {-1.f, 1.f, farNdcZ};
 
 	for (std::size_t i = 0; i < ndcCorners.size(); ++i)
 	{
@@ -164,14 +164,10 @@ void Elevate::Camera::RenderWhenSelected()
 
 void Elevate::Camera::Render()
 {
-	m_projectionWatcher.HasChanged(m_projectionMode, [this](auto, auto)
-		{
-			CreateProjection();
-		});
+	m_projectionWatcher.HasChanged(m_projectionMode, [this](auto, auto) { CreateProjection(); });
 
 	bool isSelected = Editor::Selection::IsSelected(gameObject);
-	glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f)
-		: glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f) : glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 	EditorRenderer::DrawBillboard(gameObject->GetGlobalPosition(), GetEditorIcon(), 0.5f, colorMod);
 }
 
@@ -184,19 +180,19 @@ void Elevate::Camera::DrawDebugFrustum()
 	// Draw the lines from the near corners to the far corners
 	for (int i = 0; i < 4; i++)
 	{
-		DebugRenderer::AddDebugLine({ corners[i], corners[i + 4], color });
+		DebugRenderer::AddDebugLine({corners[i], corners[i + 4], color});
 	}
 
 	// Draw near plane
-	DebugRenderer::AddDebugLine({ corners[0], corners[1], color });
-	DebugRenderer::AddDebugLine({ corners[1], corners[2], color });
-	DebugRenderer::AddDebugLine({ corners[2], corners[3], color });
-	DebugRenderer::AddDebugLine({ corners[3], corners[0], color });
+	DebugRenderer::AddDebugLine({corners[0], corners[1], color});
+	DebugRenderer::AddDebugLine({corners[1], corners[2], color});
+	DebugRenderer::AddDebugLine({corners[2], corners[3], color});
+	DebugRenderer::AddDebugLine({corners[3], corners[0], color});
 
 	// Draw far plane
-	DebugRenderer::AddDebugLine({ corners[4], corners[5], color });
-	DebugRenderer::AddDebugLine({ corners[5], corners[6], color });
-	DebugRenderer::AddDebugLine({ corners[6], corners[7], color });
-	DebugRenderer::AddDebugLine({ corners[7], corners[4], color });
+	DebugRenderer::AddDebugLine({corners[4], corners[5], color});
+	DebugRenderer::AddDebugLine({corners[5], corners[6], color});
+	DebugRenderer::AddDebugLine({corners[6], corners[7], color});
+	DebugRenderer::AddDebugLine({corners[7], corners[4], color});
 }
 #endif

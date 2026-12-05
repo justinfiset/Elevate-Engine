@@ -52,32 +52,25 @@ export namespace Elevate
 			auto materialPreviewCamera = GameObject::Create(std::string(k_cameraName), sharedThis);
 			// Preview cameras must not replace the scene's runtime camera in
 			// CameraManager. They only render into their own 256x256 target.
-			m_camera = &materialPreviewCamera->AddComponent<Camera>(
-				CameraProjectionMode::Perspective,
-				false
-			);
-			materialPreviewCamera->SetPosition({ 0.0f, distance * std::sin(pitch), distance * std::cos(pitch) });
-			materialPreviewCamera->SetRotation({ -k_pitchDeg, 0.0f, 0.0f });
+			m_camera = &materialPreviewCamera->AddComponent<Camera>(CameraProjectionMode::Perspective, false);
+			materialPreviewCamera->SetPosition({0.0f, distance * std::sin(pitch), distance * std::cos(pitch)});
+			materialPreviewCamera->SetRotation({-k_pitchDeg, 0.0f, 0.0f});
 
 			const float lp = glm::radians(k_lightPitchDeg);
 			const float ly = glm::radians(k_lightYawDeg);
 
-			const glm::vec3 lightPos = glm::vec3(
-				std::cos(lp) * std::sin(ly),
-				-std::sin(lp),
-				std::cos(lp) * std::cos(ly)
-			) * k_lightDistance;
+			const glm::vec3 lightPos = glm::vec3(std::cos(lp) * std::sin(ly), -std::sin(lp), std::cos(lp) * std::cos(ly)) * k_lightDistance;
 
 			auto dirLightObj = GameObject::Create(std::string(k_dirLightName), sharedThis);
 			auto& dirLight = dirLightObj->AddComponent<DirectionalLight>(glm::vec3(1.0f, 1.0f, 1.0f));
 			dirLight.SetIntensity(0.5f);
 			dirLightObj->SetPosition(lightPos);
-			dirLightObj->SetRotation({ k_lightPitchDeg, k_lightYawDeg, 0.0f });
+			dirLightObj->SetRotation({k_lightPitchDeg, k_lightYawDeg, 0.0f});
 
 			auto ground = GameObject::Create(std::string(k_groundName), sharedThis);
 			ground->AddComponent<Model>(PrimitiveType::Plane);
-			ground->SetPosition({ 0.0f, -k_radius, 0.0f });
-			ground->SetScale({ k_groundSize, 1.0f, k_groundSize });
+			ground->SetPosition({0.0f, -k_radius, 0.0f});
+			ground->SetScale({k_groundSize, 1.0f, k_groundSize});
 		}
 
 		void SetPreviewMaterial(const std::shared_ptr<Material>& material)

@@ -6,7 +6,8 @@
 import Elevate.Input;
 #endif
 
-namespace Elevate {
+namespace Elevate
+{
 	class GlfwInput : public Input
 	{
 	protected:
@@ -16,4 +17,3 @@ namespace Elevate {
 		virtual GamepadSnapshot GetGamepadImpl(int joystickIndex) override;
 	};
 }
-

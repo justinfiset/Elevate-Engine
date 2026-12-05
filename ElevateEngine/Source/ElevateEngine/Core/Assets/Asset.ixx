@@ -24,8 +24,12 @@ export namespace Elevate
 		std::string GetName() const override;
 		void SetName(const std::string& name) override;
 
-		virtual void OnLoad() {}
-		virtual void OnUnbind() {}
+		virtual void OnLoad()
+		{
+		}
+		virtual void OnUnbind()
+		{
+		}
 
 		std::uint64_t GetRevision() const
 		{

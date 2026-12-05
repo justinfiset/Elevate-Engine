@@ -40,12 +40,8 @@ namespace Sandbox
 			// GameObject::Create() zeroes the transform before the scene sets
 			// the authored position. Never capture that transient value as the
 			// recovery point.
-			const bool saneInitialPosition =
-				std::isfinite(initialPosition.x)
-				&& std::isfinite(initialPosition.y)
-				&& std::isfinite(initialPosition.z)
-				&& initialPosition.y > m_minY - 0.5f
-				&& initialPosition.y < 100.0f;
+			const bool saneInitialPosition = std::isfinite(initialPosition.x) && std::isfinite(initialPosition.y) && std::isfinite(initialPosition.z) &&
+											 initialPosition.y > m_minY - 0.5f && initialPosition.y < 100.0f;
 
 			if (saneInitialPosition)
 			{
@@ -116,17 +112,17 @@ namespace Sandbox
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 
 		glm::vec2 moveInput(0.0f);
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::W)) moveInput.y += 1.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::S)) moveInput.y -= 1.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::D)) moveInput.x += 1.0f;
-		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::A)) moveInput.x -= 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::W))
+			moveInput.y += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::S))
+			moveInput.y -= 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::D))
+			moveInput.x += 1.0f;
+		if (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::A))
+			moveInput.x -= 1.0f;
 		if (gamepad.connected)
 		{
-			const glm::vec2 stick = gamepad.GetStick(
-				Elevate::GamepadAxis::LeftX,
-				Elevate::GamepadAxis::LeftY,
-				m_analogDeadZone
-			);
+			const glm::vec2 stick = gamepad.GetStick(Elevate::GamepadAxis::LeftX, Elevate::GamepadAxis::LeftY, m_analogDeadZone);
 			// Stick Y is negative when pushed forward
 			moveInput.x += stick.x;
 			moveInput.y -= stick.y;
@@ -160,18 +156,14 @@ namespace Sandbox
 			moveDirection = direction * inputMagnitude;
 		}
 
-		m_isCrouching =
-			(keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::C))
-			|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftControl))
-			|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightControl))
-			|| (gamepad.connected && gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::B)]);
+		m_isCrouching = (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::C)) ||
+						(keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftControl)) ||
+						(keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightControl)) ||
+						(gamepad.connected && gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::B)]);
 
-		const bool sprinting =
-			!m_isCrouching
-			&& ((keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftShift))
-				|| (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightShift))
-				|| (gamepad.connected
-					&& gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::LeftThumb)]));
+		const bool sprinting = !m_isCrouching && ((keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::LeftShift)) ||
+													 (keyboardInputEnabled && Elevate::Input::IsKeyPressed(Elevate::KeyCode::RightShift)) ||
+													 (gamepad.connected && gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::LeftThumb)]));
 
 		float speed = m_moveSpeed;
 		if (m_isCrouching)
@@ -200,8 +192,7 @@ namespace Sandbox
 			smoothingTime = m_groundFrictionTime;
 		}
 
-		const float moveBlend =
-			1.0f - glm::exp(-deltaTime / glm::max(smoothingTime, 0.001f));
+		const float moveBlend = 1.0f - glm::exp(-deltaTime / glm::max(smoothingTime, 0.001f));
 
 		m_horizontalVelocity = glm::mix(m_horizontalVelocity, targetVelocity, moveBlend);
 
@@ -210,46 +201,38 @@ namespace Sandbox
 		// Keep the character inside the showcase gym instead of teleporting
 		// to the origin when a query returns an unexpected value.
 		auto sanitizePosition = [&](glm::vec3& value)
+		{
+			const bool finite = std::isfinite(value.x) && std::isfinite(value.y) && std::isfinite(value.z);
+
+			if (!finite)
 			{
-				const bool finite = std::isfinite(value.x)
-					&& std::isfinite(value.y)
-					&& std::isfinite(value.z);
+				value = m_spawnPosition;
+				return;
+			}
 
-				if (!finite)
-				{
-					value = m_spawnPosition;
-					return;
-				}
-
-				value.x = glm::clamp(value.x, -50.0f, 50.0f);
-				value.z = glm::clamp(value.z, -50.0f, 50.0f);
-				value.y = glm::clamp(value.y, -50.0f, 50.0f);
-			};
+			value.x = glm::clamp(value.x, -50.0f, 50.0f);
+			value.z = glm::clamp(value.z, -50.0f, 50.0f);
+			value.y = glm::clamp(value.y, -50.0f, 50.0f);
+		};
 
 		sanitizePosition(position);
 
 		const float targetEyeHeight = m_isCrouching ? m_crouchEyeHeight : m_eyeHeight;
-		const float heightBlend =
-			1.0f - glm::exp(-deltaTime / glm::max(m_crouchSmoothing, 0.001f));
+		const float heightBlend = 1.0f - glm::exp(-deltaTime / glm::max(m_crouchSmoothing, 0.001f));
 
 		m_currentEyeHeight = glm::mix(m_currentEyeHeight, targetEyeHeight, heightBlend);
 
 		// Forgive jumps just after leaving an edge and just before landing.
 		// Requiring m_isGrounded on the exact press frame is what makes a game
 		// feel like it is ignoring the jump button.
-		m_coyoteTimer = m_isGrounded
-			? m_coyoteTime
-			: glm::max(0.0f, m_coyoteTimer - deltaTime);
+		m_coyoteTimer = m_isGrounded ? m_coyoteTime : glm::max(0.0f, m_coyoteTimer - deltaTime);
 
-		const bool gamepadJumpDown = gamepad.connected
-			&& gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::A)];
+		const bool gamepadJumpDown = gamepad.connected && gamepad.buttons[static_cast<std::size_t>(Elevate::GamepadButton::A)];
 		const bool gamepadJumpPressed = gamepadJumpDown && !m_wasGamepadJumpDown;
-		const bool keyboardJumpHeld = keyboardInputEnabled
-			&& (Elevate::Input::IsKeyDown(Elevate::KeyCode::Space)
-				|| Elevate::Input::IsKeyPressed(Elevate::KeyCode::Space));
+		const bool keyboardJumpHeld =
+			keyboardInputEnabled && (Elevate::Input::IsKeyDown(Elevate::KeyCode::Space) || Elevate::Input::IsKeyPressed(Elevate::KeyCode::Space));
 		const bool jumpHeld = keyboardJumpHeld || gamepadJumpDown;
-		const bool jumpDown = (keyboardInputEnabled && Elevate::Input::IsKeyDown(Elevate::KeyCode::Space))
-			|| gamepadJumpPressed;
+		const bool jumpDown = (keyboardInputEnabled && Elevate::Input::IsKeyDown(Elevate::KeyCode::Space)) || gamepadJumpPressed;
 		const bool jumpReleased = m_wasJumpHeld && !jumpHeld;
 		if (!m_isCrouching && jumpDown)
 		{
@@ -275,49 +258,27 @@ namespace Sandbox
 			m_verticalVelocity *= m_jumpCutMultiplier;
 		}
 
-		const Elevate::IPhysicsRigidbody* selfRigidbody =
-			gameObject->GetComponent<Elevate::Rigidbody>();
+		const Elevate::IPhysicsRigidbody* selfRigidbody = gameObject->GetComponent<Elevate::Rigidbody>();
 
-		auto sweepCapsule = [&](
-			const glm::vec3& rootPosition,
-			const glm::vec3& direction,
-			float distance,
-			Elevate::PhysicsHit& hit,
-			const Elevate::IPhysicsRigidbody* ignoredBody = nullptr,
-			const Elevate::IPhysicsRigidbody* ignoredBody2 = nullptr,
-			float minNormalY = -2.0f,
-			float maxNormalY = 2.0f)
+		auto sweepCapsule = [&](const glm::vec3& rootPosition, const glm::vec3& direction, float distance, Elevate::PhysicsHit& hit,
+								const Elevate::IPhysicsRigidbody* ignoredBody = nullptr, const Elevate::IPhysicsRigidbody* ignoredBody2 = nullptr,
+								float minNormalY = -2.0f, float maxNormalY = 2.0f)
+		{
+			const bool didHit =
+				Elevate::PhysicsSystem::Get().SweepCapsule(rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f), glm::quat(1.0f, 0.0f, 0.0f, 0.0f),
+					m_capsuleRadius, m_capsuleHalfHeight, direction, distance, hit, selfRigidbody, ignoredBody, ignoredBody2, minNormalY, maxNormalY);
+
+			if (didHit)
 			{
-				const bool didHit = Elevate::PhysicsSystem::Get().SweepCapsule(
-					rootPosition + glm::vec3(0.0f, GetCapsuleCenterY(), 0.0f),
-					glm::quat(1.0f, 0.0f, 0.0f, 0.0f),
-					m_capsuleRadius,
-					m_capsuleHalfHeight,
-					direction,
-					distance,
-					hit,
-					selfRigidbody,
-					ignoredBody,
-					ignoredBody2,
-					minNormalY,
-					maxNormalY
-				);
+				hit.distance = std::isfinite(hit.distance) ? glm::clamp(hit.distance, 0.0f, distance) : 0.0f;
+			}
 
-				if (didHit)
-				{
-					hit.distance = std::isfinite(hit.distance)
-						? glm::clamp(hit.distance, 0.0f, distance)
-						: 0.0f;
-				}
-
-				return didHit;
-			};
+			return didHit;
+		};
 
 		const glm::vec3 horizontalDelta = m_horizontalVelocity * deltaTime;
 		const float horizontalDistance = glm::length(horizontalDelta);
-		const float maxSlopeCos = glm::cos(
-			glm::radians(glm::clamp(m_maxSlopeAngle, 0.0f, 89.0f))
-		);
+		const float maxSlopeCos = glm::cos(glm::radians(glm::clamp(m_maxSlopeAngle, 0.0f, 89.0f)));
 
 		// Bodies hit by the horizontal sweeps are excluded from the following
 		// ground/slide sweeps. Otherwise a wall beside the capsule can be
@@ -333,17 +294,10 @@ namespace Sandbox
 			// ground otherwise produces a floor hit that can mask walls and
 			// cancel horizontal movement while grounded.
 			glm::vec3 sweepOrigin = position;
-			sweepOrigin.y += m_isGrounded
-				? m_skinWidth + m_groundSnapDistance
-				: m_skinWidth;
+			sweepOrigin.y += m_isGrounded ? m_skinWidth + m_groundSnapDistance : m_skinWidth;
 
 			Elevate::PhysicsHit hit;
-			const bool hitWall = sweepCapsule(
-				sweepOrigin,
-				direction,
-				horizontalDistance,
-				hit
-			) && hit.normal.y < maxSlopeCos;
+			const bool hitWall = sweepCapsule(sweepOrigin, direction, horizontalDistance, hit) && hit.normal.y < maxSlopeCos;
 
 			if (hitWall)
 			{
@@ -364,12 +318,8 @@ namespace Sandbox
 				// Retry the unused part of the frame along the wall tangent.
 				// Without this, holding W into a wall and adding A/D produces a
 				// zero-distance first hit every frame and no visible movement.
-				const float remainingDistance = glm::max(
-					0.0f,
-					horizontalDistance - allowedDistance
-				);
-				const glm::vec3 slideDelta = horizontalDelta
-					- hit.normal * glm::dot(horizontalDelta, hit.normal);
+				const float remainingDistance = glm::max(0.0f, horizontalDistance - allowedDistance);
+				const glm::vec3 slideDelta = horizontalDelta - hit.normal * glm::dot(horizontalDelta, hit.normal);
 				const float slideDistance = glm::length(slideDelta);
 
 				if (remainingDistance > 0.0001f && slideDistance > 0.0001f)
@@ -386,19 +336,13 @@ namespace Sandbox
 					// tangential movement is cancelled every frame.
 					slideOrigin.y = sweepOrigin.y;
 
-					const bool slideBlocked = sweepCapsule(
-						slideOrigin,
-						slideDirection,
-						maxSlideDistance,
-						slideHit,
-						blockedBody
-					) && slideHit.normal.y < maxSlopeCos;
+					const bool slideBlocked =
+						sweepCapsule(slideOrigin, slideDirection, maxSlideDistance, slideHit, blockedBody) && slideHit.normal.y < maxSlopeCos;
 
 					if (slideBlocked)
 					{
 						blockedBody2 = slideHit.rigidbody;
-						position += slideDirection
-							* glm::max(0.0f, slideHit.distance - m_skinWidth);
+						position += slideDirection * glm::max(0.0f, slideHit.distance - m_skinWidth);
 					}
 					else
 					{
@@ -433,19 +377,10 @@ namespace Sandbox
 			m_verticalVelocity = glm::max(m_verticalVelocity, -50.0f);
 
 			const float fallDistance = glm::max(0.0f, -m_verticalVelocity * deltaTime);
-			const float probeDistance = fallDistance + m_skinWidth
-				+ (m_isGrounded ? m_groundSnapDistance : 0.0f);
+			const float probeDistance = fallDistance + m_skinWidth + (m_isGrounded ? m_groundSnapDistance : 0.0f);
 
 			Elevate::PhysicsHit hit;
-			if (sweepCapsule(
-				position,
-				glm::vec3(0.0f, -1.0f, 0.0f),
-				probeDistance,
-				hit,
-				blockedBody,
-				blockedBody2,
-				maxSlopeCos
-			))
+			if (sweepCapsule(position, glm::vec3(0.0f, -1.0f, 0.0f), probeDistance, hit, blockedBody, blockedBody2, maxSlopeCos))
 			{
 				// The sweep already measured the exact free distance to the
 				// surface. Using that avoids relying on Jolt's contact point,
@@ -471,16 +406,7 @@ namespace Sandbox
 			if (riseDistance > 0.0001f)
 			{
 				Elevate::PhysicsHit hit;
-				if (sweepCapsule(
-					position,
-					glm::vec3(0.0f, 1.0f, 0.0f),
-					riseDistance + m_skinWidth,
-					hit,
-					blockedBody,
-					blockedBody2,
-					-2.0f,
-					-maxSlopeCos
-				))
+				if (sweepCapsule(position, glm::vec3(0.0f, 1.0f, 0.0f), riseDistance + m_skinWidth, hit, blockedBody, blockedBody2, -2.0f, -maxSlopeCos))
 				{
 					// Only a ceiling normal can stop the jump. Without the
 					// upper normal bound, a nearby wall contact is reported as
@@ -523,15 +449,10 @@ namespace Sandbox
 		// remains fixed for stable movement and jump resolution.
 		if (viewTransform != &bodyTransform)
 		{
-			const float horizontalSpeed = glm::length(glm::vec2(
-				m_horizontalVelocity.x,
-				m_horizontalVelocity.z
-			));
+			const float horizontalSpeed = glm::length(glm::vec2(m_horizontalVelocity.x, m_horizontalVelocity.z));
 			const float movementAmount = glm::clamp(horizontalSpeed / glm::max(speed, 0.001f), 0.0f, 1.0f);
 			const bool bobbing = m_isGrounded && movementAmount > 0.02f;
-			const float cyclesPerSecond = m_isCrouching
-				? 1.15f
-				: (sprinting ? 2.25f : 1.75f);
+			const float cyclesPerSecond = m_isCrouching ? 1.15f : (sprinting ? 2.25f : 1.75f);
 			if (bobbing)
 			{
 				m_headBobPhase += deltaTime * cyclesPerSecond * 6.28318530718f;
@@ -541,12 +462,8 @@ namespace Sandbox
 				}
 			}
 
-			const float bobAmplitude = m_isCrouching
-				? 0.012f
-				: (sprinting ? 0.035f : 0.024f);
-			const float targetHeadBob = bobbing
-				? glm::cos(m_headBobPhase * 2.0f) * bobAmplitude * movementAmount
-				: 0.0f;
+			const float bobAmplitude = m_isCrouching ? 0.012f : (sprinting ? 0.035f : 0.024f);
+			const float targetHeadBob = bobbing ? glm::cos(m_headBobPhase * 2.0f) * bobAmplitude * movementAmount : 0.0f;
 			const float bobBlend = 1.0f - glm::exp(-deltaTime / (bobbing ? 0.075f : 0.12f));
 			m_currentHeadBob = glm::mix(m_currentHeadBob, targetHeadBob, bobBlend);
 

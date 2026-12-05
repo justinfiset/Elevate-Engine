@@ -18,20 +18,13 @@ namespace Elevate
 			double cssWidth = 0.0;
 			double cssHeight = 0.0;
 
-			if (emscripten_get_element_css_size("#canvas", &cssWidth, &cssHeight) != EMSCRIPTEN_RESULT_SUCCESS
-				|| cssWidth <= 0.0
-				|| cssHeight <= 0.0)
+			if (emscripten_get_element_css_size("#canvas", &cssWidth, &cssHeight) != EMSCRIPTEN_RESULT_SUCCESS || cssWidth <= 0.0 || cssHeight <= 0.0)
 			{
 				cssWidth = static_cast<double>(props.Width);
 				cssHeight = static_cast<double>(props.Height);
 			}
 
-			WindowProps webProps(
-				props.Title,
-				static_cast<unsigned int>(cssWidth),
-				static_cast<unsigned int>(cssHeight),
-				props.VSync
-			);
+			WindowProps webProps(props.Title, static_cast<unsigned int>(cssWidth), static_cast<unsigned int>(cssHeight), props.VSync);
 
 			GlfwWindow::Init(webProps);
 
@@ -50,15 +43,8 @@ namespace Elevate
 			int framebufferHeight = 0;
 			glfwGetFramebufferSize(window, &framebufferWidth, &framebufferHeight);
 
-			CoreLogger::Info(
-				"Web window initialized: CSS={}x{}, GLFW={}x{}, framebuffer={}x{}",
-				cssWidth,
-				cssHeight,
-				windowWidth,
-				windowHeight,
-				framebufferWidth,
-				framebufferHeight
-			);
+			CoreLogger::Info("Web window initialized: CSS={}x{}, GLFW={}x{}, framebuffer={}x{}", cssWidth, cssHeight, windowWidth, windowHeight,
+				framebufferWidth, framebufferHeight);
 		}
 	};
 }

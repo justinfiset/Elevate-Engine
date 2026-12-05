@@ -24,6 +24,7 @@ import Elevate.Editor.Types.EditorTypeTrait;
 import Elevate.Editor.Resources;
 #endif
 
+// clang-format off
 #define EE_REQUIRE_SEMICOLON static_assert(true, "")
 
 // todo : do not use macro in the future
@@ -382,3 +383,5 @@ private: \
     } generated_baseDeclaration; \
 public: \
     EE_REQUIRE_SEMICOLON
+
+// clang-format on

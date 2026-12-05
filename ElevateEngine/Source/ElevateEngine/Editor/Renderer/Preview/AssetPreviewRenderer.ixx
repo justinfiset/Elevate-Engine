@@ -19,7 +19,7 @@ export namespace Elevate
 
 		virtual std::unique_ptr<Framebuffer> CreatePreviewTarget(std::uint32_t size = 256)
 		{
-			return std::unique_ptr<Framebuffer>(Framebuffer::Create(size, size, { TextureFormat::RGBA }, false));
+			return std::unique_ptr<Framebuffer>(Framebuffer::Create(size, size, {TextureFormat::RGBA}, false));
 		}
 
 		virtual void Render(const std::shared_ptr<Asset>& asset, Framebuffer& framebuffer) = 0;

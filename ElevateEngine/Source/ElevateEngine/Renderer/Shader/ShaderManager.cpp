@@ -18,13 +18,15 @@ namespace Elevate
 	{
 		if (name == EE_DEFAULT_SHADER && GetShader(EE_DEFAULT_SHADER))
 		{
-			CoreLogger::Error("(ShaderManager::LoadShader) : You cannot create a shader with the name : default. This is reserved for the default shader for the whole engine.");
+			CoreLogger::Error("(ShaderManager::LoadShader) : You cannot create a shader with the name : default. This is reserved for the default shader for "
+							  "the whole engine.");
 			return nullptr;
 		}
 
 		if (name == EE_ERROR_SHADER && GetShader(EE_ERROR_SHADER))
 		{
-			CoreLogger::Error("(ShaderManager::LoadShader) : You cannot create a shader with the name : error. This is reserved for the default error shader for the whole engine.");
+			CoreLogger::Error("(ShaderManager::LoadShader) : You cannot create a shader with the name : error. This is reserved for the default error shader "
+							  "for the whole engine.");
 			return nullptr;
 		}
 
@@ -44,7 +46,8 @@ namespace Elevate
 		return LoadShader(name, Shader::CreateFromFiles(vertexSrcPath, fragSrcPath));
 	}
 
-	EEObjectPtr<Shader> ShaderManager::LoadShader(const std::string& name, const std::string& vertexSrcPath, const std::string& fragSrcPath, const std::string& customVertCode, const std::string& customFragCode)
+	EEObjectPtr<Shader> ShaderManager::LoadShader(const std::string& name, const std::string& vertexSrcPath, const std::string& fragSrcPath,
+		const std::string& customVertCode, const std::string& customFragCode)
 	{
 		return LoadShader(name, Shader::CreateFromFiles(vertexSrcPath, fragSrcPath, customVertCode, customFragCode));
 	}
@@ -68,11 +71,7 @@ namespace Elevate
 		std::string glslPointLightCountDefine = "#define NR_POINT_LIGHTS " + std::to_string(SceneLightingLimits::MaxPointLights) + "\n";
 		std::string glslSpotLightCountDefine = "#define NR_SPOT_LIGHTS " + std::to_string(SceneLightingLimits::MaxSpotLights) + "\n";
 		EEObjectPtr<Shader> defaultShader = Elevate::Shader::CreateFromFiles(
-			"engine://Shaders/DefaultLitShader.vert",
-			"engine://Shaders/DefaultLitShader.frag",
-			"",
-			glslPointLightCountDefine + glslSpotLightCountDefine
-		);
+			"engine://Shaders/DefaultLitShader.vert", "engine://Shaders/DefaultLitShader.frag", "", glslPointLightCountDefine + glslSpotLightCountDefine);
 
 		if (!defaultShader)
 		{

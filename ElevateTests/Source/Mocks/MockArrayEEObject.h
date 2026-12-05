@@ -9,29 +9,31 @@ using namespace Elevate;
 
 struct MockSubStruct
 {
-    BEGIN_STRUCT(MockSubStruct);
-    std::string itemName = "DefaultItem";
-    PROPERTY(itemName);
-    int itemID = 42;
-    PROPERTY(itemID);
-    END_STRUCT();
+	BEGIN_STRUCT(MockSubStruct);
+	std::string itemName = "DefaultItem";
+	PROPERTY(itemName);
+	int itemID = 42;
+	PROPERTY(itemID);
+	END_STRUCT();
 
-    MockSubStruct() = default;
-    MockSubStruct(std::string name, int id) : itemName(std::move(name)), itemID(id) {}
+	MockSubStruct() = default;
+	MockSubStruct(std::string name, int id) : itemName(std::move(name)), itemID(id)
+	{
+	}
 };
 
 class MockArrayEEObject : public EEObject
 {
 public:
-    using Super = EEObject;
+	using Super = EEObject;
 
-    BEGIN_OBJECT(MockArrayEEObject);
+	BEGIN_OBJECT(MockArrayEEObject);
 
-    std::vector<MockSubStruct> projectList;
-    PROPERTY(projectList);
+	std::vector<MockSubStruct> projectList;
+	PROPERTY(projectList);
 
-    END_OBJECT();
+	END_OBJECT();
 
-    MockArrayEEObject() = default;
-    virtual ~MockArrayEEObject() = default;
+	MockArrayEEObject() = default;
+	virtual ~MockArrayEEObject() = default;
 };

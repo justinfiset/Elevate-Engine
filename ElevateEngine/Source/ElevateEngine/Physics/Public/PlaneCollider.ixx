@@ -23,15 +23,19 @@ export namespace Elevate
 		PlaneCollider() = default;
 		// Plane dimensions span X/Z. PlaneShape stores half extents, matching
 		// BoxShape and the dimensions expected by Jolt's box-backed plane.
-		explicit PlaneCollider(const glm::vec3& size)
-			: m_Shape(glm::vec2(size.x, size.z) * 0.5f) {}
+		explicit PlaneCollider(const glm::vec3& size) : m_Shape(glm::vec2(size.x, size.z) * 0.5f)
+		{
+		}
 
 		const PlaneShape& GetShape() const
 		{
 			return m_Shape;
 		}
 
-		const PhysicsShape* GetPhysicsShape() const override { return &m_Shape; }
+		const PhysicsShape* GetPhysicsShape() const override
+		{
+			return &m_Shape;
+		}
 
 #ifdef EE_EDITOR_BUILD
 		void RenderWhenSelected() override;

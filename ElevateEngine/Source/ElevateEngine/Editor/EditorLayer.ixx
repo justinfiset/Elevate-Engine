@@ -25,6 +25,7 @@ import Elevate.Renderer.Shaders;
 import Elevate.Editor.Commands.Command;
 import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Camera;
+import Elevate.Editor.Settings;
 
 #ifdef EE_USES_WWISE
 import Elevate.Editor.Panels.Audio.WwiseBrowser;
@@ -40,6 +41,7 @@ export namespace Elevate::Editor
 		void InitUI();
 
 		virtual void OnAttach() override;
+		virtual void Cleanup() override;
 		// virtual void OnDetach() {}
 		virtual void OnUpdate() override;
 		virtual void OnRender() override;
@@ -47,13 +49,23 @@ export namespace Elevate::Editor
 		virtual void OnEvent(Event& event) override;
 
 		EditorCamera* GetCamera();
-		inline std::weak_ptr<Scene> GetScene() { return m_EditorScene; }
-		inline std::weak_ptr<EEObject> GetSelectedObject() { return m_SelectedObject; }
+		inline std::weak_ptr<Scene> GetScene()
+		{
+			return m_EditorScene;
+		}
+		inline std::weak_ptr<EEObject> GetSelectedObject()
+		{
+			return m_SelectedObject;
+		}
 		void SelectObject(const EEObjectPtr<EEObject>& newSelection);
 
-		inline static EditorLayer& Get() { return *s_Instance; }
+		inline static EditorLayer& Get()
+		{
+			return *s_Instance;
+		}
 
-		template <typename T> requires std::derived_from<T, EditorPanel>
+		template <typename T>
+			requires std::derived_from<T, EditorPanel>
 		static T& CreatePanel()
 		{
 			auto panel = std::make_unique<T>();
@@ -63,6 +75,9 @@ export namespace Elevate::Editor
 		}
 
 	private:
+		void RequestSaveSettings();
+		void RestoreUserSettings();
+
 		void RequestSaveScene(bool openAfterSave = false);
 		void RequestOpenScene();
 		void RequestOpenScene(const std::string& path);
@@ -77,6 +92,7 @@ export namespace Elevate::Editor
 
 		std::vector<std::unique_ptr<EditorPanel>> m_widgets;
 		EditorPanel* m_scenePanel;
+		EditorPanel* m_assetBrowserPanel;
 
 		std::shared_ptr<Texture> m_playTexture;
 		std::shared_ptr<Texture> m_pauseTexture;

@@ -15,25 +15,36 @@ export namespace Elevate
 	{
 	private:
 		std::shared_ptr<GameObject> m_object;
+
 	public:
 		AddGameobjectCommand(std::shared_ptr<GameObject> object) : m_object(object)
 		{
 		}
 
-		void Execute() override { /* TODO IMPLEMENT */ }
-		void Undo() override { /* TODO IMPLEMENT */ }
+		void Execute() override
+		{ /* TODO IMPLEMENT */
+		}
+		void Undo() override
+		{ /* TODO IMPLEMENT */
+		}
 	};
 
 	class DeleteGameobjectCommand : public Command
 	{
 	private:
 		std::weak_ptr<GameObject> m_object;
+
 	public:
 		DeleteGameobjectCommand(std::weak_ptr<GameObject> object) : m_object(object)
 		{
 		}
 
-		void Execute() override { m_object.lock()->Destroy(); }
-		void Undo() override { /* TODO IMPLEMENT */ }
+		void Execute() override
+		{
+			m_object.lock()->Destroy();
+		}
+		void Undo() override
+		{ /* TODO IMPLEMENT */
+		}
 	};
 }

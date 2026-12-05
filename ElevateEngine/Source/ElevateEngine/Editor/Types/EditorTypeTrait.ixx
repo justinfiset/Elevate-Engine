@@ -8,8 +8,8 @@ module;
 
 export module Elevate.Editor.Types.EditorTypeTrait;
 
-import Elevate.Core.Types.ITypeTrait;			// ITypeTrait
-import Elevate.Core.Reflection.ReflectionTags;	// FieldOption
+import Elevate.Core.Types.ITypeTrait;		   // ITypeTrait
+import Elevate.Core.Reflection.ReflectionTags; // FieldOption
 
 export namespace Elevate
 {
@@ -21,7 +21,7 @@ export namespace Elevate
 
 		EditorTypeTrait() = default;
 
-		template<typename T>
+		template <typename T>
 		EditorTypeTrait(std::type_identity<T>, const std::vector<FieldOption>& options)
 		{
 			for (auto& option : options)

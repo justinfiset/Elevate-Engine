@@ -51,14 +51,26 @@ export namespace Elevate
 	public:
 		using APIFactory = std::unique_ptr<RendererAPI> (*)();
 
-		static void SetAPIFactory(APIFactory factory) { s_apiFactory = factory; }
+		static void SetAPIFactory(APIFactory factory)
+		{
+			s_apiFactory = factory;
+		}
 		static std::unique_ptr<RendererAPI> CreateAPI();
 
-		inline static RendererAPI::GraphicAPI GetAPI() { return RendererAPI::GetAPI(); }
+		inline static RendererAPI::GraphicAPI GetAPI()
+		{
+			return RendererAPI::GetAPI();
+		}
 
 		static void Init(uint32_t width, uint32_t height);
-		static void SetScreenSpaceReflectionsEnabled(bool enabled) { s_ssrEnabled = enabled; }
-		static bool AreScreenSpaceReflectionsEnabled() { return s_ssrEnabled; }
+		static void SetScreenSpaceReflectionsEnabled(bool enabled)
+		{
+			s_ssrEnabled = enabled;
+		}
+		static bool AreScreenSpaceReflectionsEnabled()
+		{
+			return s_ssrEnabled;
+		}
 
 	private:
 		static void InitShadowRenderer();

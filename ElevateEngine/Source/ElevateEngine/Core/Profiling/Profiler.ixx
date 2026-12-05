@@ -67,7 +67,13 @@ export namespace Elevate
 	 */
 	struct ProfileTimer
 	{
-		ProfileTimer(const char* name) { Profiler::BeginSample(name); }
-		~ProfileTimer() { Profiler::EndSample(); }
+		ProfileTimer(const char* name)
+		{
+			Profiler::BeginSample(name);
+		}
+		~ProfileTimer()
+		{
+			Profiler::EndSample();
+		}
 	};
 }

@@ -20,8 +20,7 @@ export namespace Elevate
 
 	public:
 		SpotLight() = default;
-		SpotLight(float innerCone, float outerCone)
-			: m_innerCone(innerCone), m_outerCone(outerCone)
+		SpotLight(float innerCone, float outerCone) : m_innerCone(innerCone), m_outerCone(outerCone)
 		{
 		}
 

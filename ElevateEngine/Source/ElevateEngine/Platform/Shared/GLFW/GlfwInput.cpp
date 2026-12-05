@@ -49,7 +49,7 @@ glm::vec2 Elevate::GlfwInput::GetMousePositionImpl()
 	double xpos, ypos;
 	glfwGetCursorPos(window, &xpos, &ypos);
 
-	return { (float)xpos, (float)ypos };
+	return {(float)xpos, (float)ypos};
 }
 
 void Elevate::GlfwInput::SetCursorModeImpl(Elevate::CursorMode mode)

@@ -17,13 +17,7 @@ namespace Elevate
 	void CapsuleCollider::RenderWhenSelected()
 	{
 		const auto& transform = gameObject->GetTransform();
-		DebugRenderer::AddDebugCapsule(
-			GetWorldCenter(),
-			m_Shape.GetRadius(),
-			m_Shape.GetHalfHeight(),
-			s_OutlineColor,
-			transform.GetUp()
-		);
+		DebugRenderer::AddDebugCapsule(GetWorldCenter(), m_Shape.GetRadius(), m_Shape.GetHalfHeight(), s_OutlineColor, transform.GetUp());
 	}
 #endif
 }

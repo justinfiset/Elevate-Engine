@@ -166,7 +166,9 @@ namespace Elevate
 
 		for (GLint i = 0; i < count; i++)
 		{
-			GLsizei length; GLint size; GLenum type;
+			GLsizei length;
+			GLint size;
+			GLenum type;
 			glGetActiveUniform(m_RendererID, i, maxLen, &length, &size, &type, name.data());
 			std::string n(name.data(), length);
 			const GLint loc = glGetUniformLocation(m_RendererID, n.c_str());
@@ -325,7 +327,7 @@ namespace Elevate
 			GLenum type;
 			glGetActiveUniform(m_RendererID, i, maxNameLength, &length, &size, &type, nameBuffer.data());
 			std::string name(nameBuffer.data(), length);
-			elements.push_back({ GLTypeToEngineDataType(type), name });
+			elements.push_back({GLTypeToEngineDataType(type), name});
 		}
 
 		return BufferLayout(elements);

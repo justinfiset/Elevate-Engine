@@ -9,13 +9,12 @@ module;
 
 #ifdef EE_PLATFORM_WEB
 #include <emscripten/html5.h>
+
 #if defined(EMSCRIPTEN_USE_PORT_CONTRIB_GLFW3) && __has_include(<GLFW/emscripten_glfw3.h>)
 #include <GLFW/emscripten_glfw3.h>
 #else
 
-extern "C" int emscripten_glfw_make_canvas_resizable(GLFWwindow* window,
-	const char* canvasResizeSelector,
-	const char* handleSelector);
+extern "C" int emscripten_glfw_make_canvas_resizable(GLFWwindow* window, const char* canvasResizeSelector, const char* handleSelector);
 #endif // #ifdef EE_PLATFORM_WEB
 
 #endif
@@ -141,16 +140,19 @@ namespace Elevate
 		// Set GLFW callbacks
 		glfwSetWindowUserPointer(m_Window, &m_Data);
 
-		glfwSetWindowSizeCallback(m_Window, [](GLFWwindow* window, int width, int height)
+		glfwSetWindowSizeCallback(m_Window,
+			[](GLFWwindow* window, int width, int height)
 			{
 				void* userPtr = glfwGetWindowUserPointer(window);
 				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
 				dataPtr->Width = width;
 				dataPtr->Height = height;
 				WindowResizeEvent event(width, height);
-				dataPtr->EventCallback(event); });
+				dataPtr->EventCallback(event);
+			});
 
-		glfwSetFramebufferSizeCallback(m_Window, [](GLFWwindow* window, int width, int height)
+		glfwSetFramebufferSizeCallback(m_Window,
+			[](GLFWwindow* window, int width, int height)
 			{
 				void* userPtr = glfwGetWindowUserPointer(window);
 				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
@@ -159,23 +161,29 @@ namespace Elevate
 				dataPtr->FramebufferHeight = static_cast<unsigned int>(height);
 
 				FramebufferResizeEvent event(width, height);
-				dataPtr->EventCallback(event); });
+				dataPtr->EventCallback(event);
+			});
 
-		glfwSetWindowCloseCallback(m_Window, [](GLFWwindow* window)
+		glfwSetWindowCloseCallback(m_Window,
+			[](GLFWwindow* window)
 			{
 				void* userPtr = glfwGetWindowUserPointer(window);
 				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
 				WindowCloseEvent event;
-				dataPtr->EventCallback(event); });
+				dataPtr->EventCallback(event);
+			});
 
-		glfwSetWindowFocusCallback(m_Window, [](GLFWwindow* window, int focused)
+		glfwSetWindowFocusCallback(m_Window,
+			[](GLFWwindow* window, int focused)
 			{
 				void* userPtr = glfwGetWindowUserPointer(window);
 				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
 				WindowFocusEvent event(focused);
-				dataPtr->EventCallback(event); });
+				dataPtr->EventCallback(event);
+			});
 
-		glfwSetKeyCallback(m_Window, [](GLFWwindow* window, int key, int scancode, int action, int mods)
+		glfwSetKeyCallback(m_Window,
+			[](GLFWwindow* window, int key, int scancode, int action, int mods)
 			{
 				void* userPtr = glfwGetWindowUserPointer(window);
 				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
@@ -202,31 +210,38 @@ namespace Elevate
 					dataPtr->EventCallback(event);
 					break;
 				}
-				} });
+				}
+			});
 
-				glfwSetCharCallback(m_Window, [](GLFWwindow* window, unsigned int key)
-					{
-						void* userPtr = glfwGetWindowUserPointer(window);
-						WindowData* dataPtr = static_cast<WindowData*>(userPtr);
-						const auto keyCode = static_cast<Elevate::KeyCode>(key);
-						KeyTypedEvent event(keyCode);
-						dataPtr->EventCallback(event); });
+		glfwSetCharCallback(m_Window,
+			[](GLFWwindow* window, unsigned int key)
+			{
+				void* userPtr = glfwGetWindowUserPointer(window);
+				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
+				const auto keyCode = static_cast<Elevate::KeyCode>(key);
+				KeyTypedEvent event(keyCode);
+				dataPtr->EventCallback(event);
+			});
 
-				glfwSetMouseButtonCallback(m_Window, Elevate_MouseButtonCallback);
+		glfwSetMouseButtonCallback(m_Window, Elevate_MouseButtonCallback);
 
-				glfwSetScrollCallback(m_Window, [](GLFWwindow* window, double xOffset, double yOffset)
-					{
-						void* userPtr = glfwGetWindowUserPointer(window);
-						WindowData* dataPtr = static_cast<WindowData*>(userPtr);
-						MouseScrolledEvent event((float)xOffset, (float)yOffset);
-						dataPtr->EventCallback(event); });
+		glfwSetScrollCallback(m_Window,
+			[](GLFWwindow* window, double xOffset, double yOffset)
+			{
+				void* userPtr = glfwGetWindowUserPointer(window);
+				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
+				MouseScrolledEvent event((float)xOffset, (float)yOffset);
+				dataPtr->EventCallback(event);
+			});
 
-				glfwSetCursorPosCallback(m_Window, [](GLFWwindow* window, double xPos, double yPos)
-					{
-						void* userPtr = glfwGetWindowUserPointer(window);
-						WindowData* dataPtr = static_cast<WindowData*>(userPtr);
-						MouseMovedEvent event((float)xPos, (float)yPos);
-						dataPtr->EventCallback(event); });
+		glfwSetCursorPosCallback(m_Window,
+			[](GLFWwindow* window, double xPos, double yPos)
+			{
+				void* userPtr = glfwGetWindowUserPointer(window);
+				WindowData* dataPtr = static_cast<WindowData*>(userPtr);
+				MouseMovedEvent event((float)xPos, (float)yPos);
+				dataPtr->EventCallback(event);
+			});
 	}
 
 	void GlfwWindow::Shutdown()

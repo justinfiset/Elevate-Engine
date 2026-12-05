@@ -49,14 +49,14 @@ namespace Elevate
 		}
 
 		TextureMetadata meta = TextureMetadataBuilder()
-			.Name(name)
-			.Path("")
-			.size(width, height)
-			.Format(TextureFormat::RGB)
-			.Usage(TextureType::Diffuse)
-			.Source(TextureSource::Generated)
-			.State(TextureState::Loaded)
-			.Build();
+								   .Name(name)
+								   .Path("")
+								   .size(width, height)
+								   .Format(TextureFormat::RGB)
+								   .Usage(TextureType::Diffuse)
+								   .Source(TextureSource::Generated)
+								   .State(TextureState::Loaded)
+								   .Build();
 
 		return CreateFromData(reinterpret_cast<const std::byte*>(pixels.data()), meta);
 	}
@@ -80,14 +80,14 @@ namespace Elevate
 		}
 
 		TextureMetadata meta = TextureMetadataBuilder()
-			.Name(name)
-			.Path("")
-			.size(width, height)
-			.Format(TextureFormat::RGBA)
-			.Usage(TextureType::Diffuse)
-			.Source(TextureSource::Generated)
-			.State(TextureState::Loaded)
-			.Build();
+								   .Name(name)
+								   .Path("")
+								   .size(width, height)
+								   .Format(TextureFormat::RGBA)
+								   .Usage(TextureType::Diffuse)
+								   .Source(TextureSource::Generated)
+								   .State(TextureState::Loaded)
+								   .Build();
 
 		return CreateFromData(reinterpret_cast<const std::byte*>(pixels.data()), meta);
 	}

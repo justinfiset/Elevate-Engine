@@ -19,14 +19,19 @@ export namespace Elevate
 
 	public:
 		SphereCollider() = default;
-		explicit SphereCollider(float radius) : m_Shape(radius) {}
+		explicit SphereCollider(float radius) : m_Shape(radius)
+		{
+		}
 
 		const SphereShape& GetShape() const
 		{
 			return m_Shape;
 		}
 
-		const PhysicsShape* GetPhysicsShape() const override { return &m_Shape; }
+		const PhysicsShape* GetPhysicsShape() const override
+		{
+			return &m_Shape;
+		}
 
 #ifdef EE_EDITOR_BUILD
 		void RenderWhenSelected() override;

@@ -156,16 +156,14 @@ namespace Elevate
 
 			if (field.type == EngineDataType::Array)
 			{
-				prop.Value = PropertyContainer{ CaptureArray(field, path, depth + 1) };
+				prop.Value = PropertyContainer{CaptureArray(field, path, depth + 1)};
 			}
 			else if (!field.children.empty())
 			{
-				prop.Value = PropertyContainer{ CaptureChildren(field, path, depth + 1) };
+				prop.Value = PropertyContainer{CaptureChildren(field, path, depth + 1)};
 			}
-			else if (field.type == EngineDataType::None
-				|| field.type == EngineDataType::Array
-				|| field.type == EngineDataType::Custom
-				|| field.type == EngineDataType::Unknown)
+			else if (field.type == EngineDataType::None || field.type == EngineDataType::Array || field.type == EngineDataType::Custom ||
+					 field.type == EngineDataType::Unknown)
 			{
 				// Structural/unbound fields have no scalar codec by design.
 			}
@@ -175,8 +173,7 @@ namespace Elevate
 			}
 			else
 			{
-				CoreLogger::Warn("CaptureState: no codec for '{}' (type {}, children {})",
-					path, static_cast<int>(field.type), field.children.size());
+				CoreLogger::Warn("CaptureState: no codec for '{}' (type {}, children {})", path, static_cast<int>(field.type), field.children.size());
 			}
 
 			return prop;
@@ -187,16 +184,14 @@ namespace Elevate
 		// ------------------------------------------------------------------
 		const PropertyField* FindByPath(const PropertySet& set, const std::string& path)
 		{
-			auto it = std::find_if(set.begin(), set.end(),
-				[&path](const PropertyField& p) { return p.Path == path; });
+			auto it = std::find_if(set.begin(), set.end(), [&path](const PropertyField& p) { return p.Path == path; });
 
 			return it != set.end() ? &*it : nullptr;
 		}
 
 		void ApplyField(const TypeField& field, const PropertyField& prop, const std::string& path);
 
-		void ApplyFields(const std::vector<TypeField>& fields, const void* parentData,
-			const PropertySet& props, const std::string& parentPath)
+		void ApplyFields(const std::vector<TypeField>& fields, const void* parentData, const PropertySet& props, const std::string& parentPath)
 		{
 			for (const TypeField& field : fields)
 			{
@@ -264,10 +259,8 @@ namespace Elevate
 					CoreLogger::Warn("ApplyState: '{}' should hold a container", path);
 				}
 			}
-			else if (field.type == EngineDataType::None
-				|| field.type == EngineDataType::Array
-				|| field.type == EngineDataType::Custom
-				|| field.type == EngineDataType::Unknown)
+			else if (field.type == EngineDataType::None || field.type == EngineDataType::Array || field.type == EngineDataType::Custom ||
+					 field.type == EngineDataType::Unknown)
 			{
 				// Structural/unbound fields have no scalar codec by design.
 			}
@@ -280,8 +273,7 @@ namespace Elevate
 			}
 			else
 			{
-				CoreLogger::Warn("ApplyState: no codec for '{}' (type {}, children {})",
-					path, static_cast<int>(field.type), field.children.size());
+				CoreLogger::Warn("ApplyState: no codec for '{}' (type {}, children {})", path, static_cast<int>(field.type), field.children.size());
 			}
 		}
 	}

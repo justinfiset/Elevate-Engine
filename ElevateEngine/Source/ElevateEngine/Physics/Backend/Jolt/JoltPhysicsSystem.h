@@ -99,20 +99,9 @@ namespace Elevate::Jolt
 		void RemoveRigidbody(IPhysicsRigidbody* rigidbody) override;
 		void RebuildRigidbody(IPhysicsRigidbody* rigidbody) override;
 
-		bool SweepCapsule(
-			const glm::vec3& center,
-			const glm::quat& rotation,
-			float radius,
-			float halfHeight,
-			const glm::vec3& direction,
-			float distance,
-			PhysicsHit& outHit,
-			const IPhysicsRigidbody* ignoredBody = nullptr,
-			const IPhysicsRigidbody* ignoredBody2 = nullptr,
-			const IPhysicsRigidbody* ignoredBody3 = nullptr,
-			float minNormalY = -2.0f,
-			float maxNormalY = 2.0f
-		) override;
+		bool SweepCapsule(const glm::vec3& center, const glm::quat& rotation, float radius, float halfHeight, const glm::vec3& direction, float distance,
+			PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody = nullptr, const IPhysicsRigidbody* ignoredBody2 = nullptr,
+			const IPhysicsRigidbody* ignoredBody3 = nullptr, float minNormalY = -2.0f, float maxNormalY = 2.0f) override;
 
 	private:
 		/// <summary>

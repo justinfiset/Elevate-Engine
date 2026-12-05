@@ -21,6 +21,8 @@ import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Core.Events.KeyEvent;
 import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Guid;
+import Elevate.Foundations.Paths;
 import Elevate.Foundations.Files.FileDialog;
 // Renderer
 import Elevate.Renderer.Texture;
@@ -60,24 +62,22 @@ namespace Elevate::Editor
 	{
 		s_Instance = this;
 
-		AssetOpenSystem::RegisterHandler("eescene", [](const std::string& path)
+		AssetOpenSystem::RegisterHandler("eescene",
+			[](const std::string& path)
 			{
 				EditorLayer::Get().RequestOpenScene(path);
-				return true; });
+				return true;
+			});
 
-		CameraManager::SetEditorCameraProvider([]() -> Camera*
-			{ return EditorLayer::Get().GetCamera(); });
-		ScenePreviewRenderer::SetSceneManagerProvider([]() -> std::shared_ptr<SceneManager>
-			{ return Application::Get().GetServices().Resolve<SceneManager>(); });
+		CameraManager::SetEditorCameraProvider([]() -> Camera* { return EditorLayer::Get().GetCamera(); });
+		ScenePreviewRenderer::SetSceneManagerProvider(
+			[]() -> std::shared_ptr<SceneManager> { return Application::Get().GetServices().Resolve<SceneManager>(); });
 		m_playTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Play);
 		m_pauseTexture = Texture::CreateFromFile(Resources::Icons::Light::Pause);
 		m_stopTexture = Texture::CreateFromFile(Resources::Icons::Light::Stop);
 		m_coloredStopTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Stop);
 
-		ShaderManager::LoadShader(
-			"editor/billboard",
-			"editor://Shaders/Billboard.vert",
-			"editor://Shaders/Billboard.frag");
+		ShaderManager::LoadShader("editor/billboard", "editor://Shaders/Billboard.vert", "editor://Shaders/Billboard.frag");
 
 		InitUI();
 	}
@@ -88,7 +88,7 @@ namespace Elevate::Editor
 		CreatePanel<HierarchyPanel>();
 		m_scenePanel = &CreatePanel<ScenePanel>();
 		CreatePanel<AnalyserPanel>();
-		CreatePanel<AssetBrowserPanel>();
+		m_assetBrowserPanel = &CreatePanel<AssetBrowserPanel>();
 		CreatePanel<StatisticsPanel>();
 		CreatePanel<ProfilerPanel>();
 
@@ -102,8 +102,7 @@ namespace Elevate::Editor
 		std::string EnsureSceneExtension(std::string path)
 		{
 			const std::string extension = ".eescene";
-			if (path.size() >= extension.size() &&
-				path.compare(path.size() - extension.size(), extension.size(), extension) == 0)
+			if (path.size() >= extension.size() && path.compare(path.size() - extension.size(), extension.size(), extension) == 0)
 			{
 				return path;
 			}
@@ -114,10 +113,8 @@ namespace Elevate::Editor
 		void PushAccentButtonColors(const ImVec4& color)
 		{
 			ImGui::PushStyleColor(ImGuiCol_Button, color);
-			ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
-				ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
-			ImGui::PushStyleColor(ImGuiCol_ButtonActive,
-				ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
 		}
 
 		void PopAccentButtonColors()
@@ -129,9 +126,61 @@ namespace Elevate::Editor
 		{
 			const float spacing = ImGui::GetStyle().ItemSpacing.x;
 			const float available = ImGui::GetContentRegionAvail().x;
-			const float width =
-				(available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
+			const float width = (available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
 			return width > 1.0f ? width : 1.0f;
+		}
+	}
+
+	void EditorLayer::RequestSaveSettings()
+	{
+		auto store = Application::Get().GetServices().Resolve<Settings::SettingStore>();
+		auto* userSettings = store->GetUserSettings();
+
+		if (m_assetBrowserPanel)
+		{
+			auto* browser = static_cast<AssetBrowserPanel*>(m_assetBrowserPanel);
+			userSettings->ContentBrowser.LastOpenedFolder = browser->GetCurrentPath().string();
+		}
+
+		if (m_sceneManager && !m_currentScenePath.empty())
+		{
+			if (const std::shared_ptr<Scene> currentScene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+			{
+				userSettings->Scene.LastOpenedScene = currentScene->GetGuid();
+			}
+		}
+
+		store->SaveSettings();
+	}
+
+	void EditorLayer::RestoreUserSettings()
+	{
+		auto store = Application::Get().GetServices().Resolve<Settings::SettingStore>();
+		const auto* userSettings = store->GetUserSettings();
+
+		if (m_assetBrowserPanel)
+		{
+			auto* browser = static_cast<AssetBrowserPanel*>(m_assetBrowserPanel);
+			browser->SetCurrentPath(userSettings->ContentBrowser.LastOpenedFolder);
+		}
+
+		const Guid lastSceneGuid = userSettings->Scene.LastOpenedScene;
+		if (!lastSceneGuid.IsValid())
+		{
+			return;
+		}
+
+		const std::string scenePath = SceneSerializer::FindSceneFileByGuid(lastSceneGuid, Paths::Content().string());
+		if (scenePath.empty())
+		{
+			CoreLogger::Warn("Editor: could not find the last opened scene '{}'.", lastSceneGuid.ToString());
+			return;
+		}
+
+		if (LoadSceneFromFile(scenePath))
+		{
+			AssetBrowserPanel::RequestRefresh();
+			CoreLogger::Info("Editor: reopened the last scene '{}'.", scenePath);
 		}
 	}
 
@@ -150,11 +199,7 @@ namespace Elevate::Editor
 		}
 
 		m_pendingSceneSave = true;
-		FileDialog::RequestSaveFile(
-			"Save scene",
-			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
-			{ "*.eescene" },
-			"Elevate Scene (*.eescene)");
+		FileDialog::RequestSaveFile("Save scene", m_currentScenePath.empty() ? "content://" : m_currentScenePath, {"*.eescene"}, "Elevate Scene (*.eescene)");
 	}
 
 	void EditorLayer::RequestOpenScene()
@@ -162,11 +207,7 @@ namespace Elevate::Editor
 		m_pendingSceneSave = false;
 		m_sceneToOpenAfterSave.clear();
 		FileDialog::RequestOpenFile(
-			"Open scene",
-			m_currentScenePath.empty() ? "content://" : m_currentScenePath,
-			{ "*.eescene" },
-			"Elevate Scene (*.eescene)",
-			false);
+			"Open scene", m_currentScenePath.empty() ? "content://" : m_currentScenePath, {"*.eescene"}, "Elevate Scene (*.eescene)", false);
 	}
 
 	void EditorLayer::RequestOpenScene(const std::string& path)
@@ -200,6 +241,7 @@ namespace Elevate::Editor
 
 		m_currentScenePath = path;
 		AssetBrowserPanel::RequestRefresh();
+		RequestSaveSettings();
 		return true;
 	}
 
@@ -226,6 +268,7 @@ namespace Elevate::Editor
 		}
 
 		m_currentScenePath = path;
+		RequestSaveSettings();
 		return true;
 	}
 
@@ -278,8 +321,7 @@ namespace Elevate::Editor
 		const float buttonWidth = SplitModalButtonWidth(3);
 
 		PushAccentButtonColors(ImVec4(0.16f, 0.55f, 0.28f, 1.0f));
-		const bool saveAndOpen = ImGui::Button("Save & Open", ImVec2(buttonWidth, 0)) ||
-			ImGui::IsKeyPressed(ImGuiKey_Enter);
+		const bool saveAndOpen = ImGui::Button("Save & Open", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter);
 		PopAccentButtonColors();
 
 		if (saveAndOpen)
@@ -315,8 +357,7 @@ namespace Elevate::Editor
 
 		ImGui::SameLine();
 		PushAccentButtonColors(ImVec4(0.22f, 0.24f, 0.27f, 1.0f));
-		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) ||
-			ImGui::IsKeyPressed(ImGuiKey_Escape);
+		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape);
 		PopAccentButtonColors();
 
 		if (cancel)
@@ -332,6 +373,7 @@ namespace Elevate::Editor
 	{
 		SetDarkTheme();
 
+		Application::Get().GetServices().Resolve<Settings::SettingStore>()->LoadSettings();
 		m_sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
 		m_EditorScene = m_sceneManager->CreateScene("Editor", SceneType::EditorScene);
 
@@ -340,13 +382,11 @@ namespace Elevate::Editor
 		m_CameraObject->AddComponent<EditorCamera>(60.0f);
 
 		// Setup the grid shader ///////////////////////////
-		m_GridShader = Shader::CreateFromFiles(
-			"editor://Shaders/grid.vert",
-			"editor://Shaders/grid.frag");
+		m_GridShader = Shader::CreateFromFiles("editor://Shaders/grid.vert", "editor://Shaders/grid.frag");
 
 		MaterialPtr gridMaterial = MaterialRegistry::LoadMaterial(m_GridShader);
-		gridMaterial->Set<glm::vec4>("lineColor", { 0.9, 0.9, 0.9, 0.5 });
-		gridMaterial->Set<glm::vec4>("backgroundColor", { 0.6, 0.6, 0.6, 0.025 });
+		gridMaterial->Set<glm::vec4>("lineColor", {0.9, 0.9, 0.9, 0.5});
+		gridMaterial->Set<glm::vec4>("backgroundColor", {0.6, 0.6, 0.6, 0.025});
 		//////////////////////////////////////////////
 
 		// Grid
@@ -361,7 +401,14 @@ namespace Elevate::Editor
 		gridMaterial->SetRenderState(gridState);
 		gridMaterial->SetBucket(RenderBucketType::Editor);
 		gridModel.SetMaterial(gridMaterial);
-		m_GridObject->SetScale({ 50, 50, 50 });
+		m_GridObject->SetScale({50, 50, 50});
+
+		RestoreUserSettings();
+	}
+
+	void EditorLayer::Cleanup()
+	{
+		RequestSaveSettings();
 	}
 
 	void EditorLayer::OnUpdate()
@@ -383,7 +430,7 @@ namespace Elevate::Editor
 		// todo use materials instead
 		Renderer::BindShader(m_GridShader);
 		m_GridShader->SetProjectionViewMatrix(GetCamera()->GenViewProjectionMatrix());
-		m_GridObject->SetPosition({ camPos.x, 0, camPos.z });
+		m_GridObject->SetPosition({camPos.x, 0, camPos.z});
 
 		m_EditorScene->RenderScene();
 
@@ -412,10 +459,14 @@ namespace Elevate::Editor
 				// TODO IMPL. FEATURES
 				// TODO handle projects
 				if (ImGui::MenuItem("New project"))
-				{ /* Action pour cr�er une nouvelle sc�ne */
+				{
+					RequestSaveSettings();
+					// todo implement
 				}
 				if (ImGui::MenuItem("Open project"))
-				{ /* Action pour ouvrir un fichier */
+				{
+					RequestSaveSettings();
+					// todo implement
 				}
 				if (ImGui::MenuItem("Save scene"))
 				{
@@ -427,6 +478,7 @@ namespace Elevate::Editor
 				}
 				if (ImGui::MenuItem("Exit"))
 				{
+					RequestSaveSettings();
 					exit(0);
 				}
 				ImGui::EndMenu();
@@ -444,7 +496,7 @@ namespace Elevate::Editor
 				ImGui::EndMenu();
 			}
 
-			if (ImGui::BeginMenu("Objects"))
+			if (ImGui::BeginMenu("Create"))
 			{
 				// TODO: CONVERT TO COMMANDS
 				if (ImGui::MenuItem("Cube"))
@@ -524,9 +576,8 @@ namespace Elevate::Editor
 		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, viewport->Size.y - ImGui::GetFrameHeight() - toolbarHeight));
 		ImGui::SetNextWindowViewport(viewport->ID);
 
-		ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse |
-			ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoBringToFrontOnFocus |
-			ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
+		ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove |
+										ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus | ImGuiWindowFlags_NoBackground;
 
 		ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0)); // Prevent a weird black stripe arround the dockspace
 		ImGui::Begin("DockSpaceWindow", nullptr, window_flags);
@@ -539,8 +590,8 @@ namespace Elevate::Editor
 
 		ImGui::SetNextWindowPos(viewport->Pos + ImVec2(0, ImGui::GetFrameHeight()));
 		ImGui::SetNextWindowSize(ImVec2(viewport->Size.x, toolbarHeight));
-		ImGuiWindowFlags toolbarFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-			ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoDocking;
+		ImGuiWindowFlags toolbarFlags =
+			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoDocking;
 
 		ImGui::Begin("Toolbar", nullptr, toolbarFlags);
 
@@ -597,8 +648,7 @@ namespace Elevate::Editor
 				}
 			}
 
-			const bool controlHeld = Input::IsKeyPressed(KeyCode::LeftControl) ||
-				Input::IsKeyPressed(KeyCode::RightControl);
+			const bool controlHeld = Input::IsKeyPressed(KeyCode::LeftControl) || Input::IsKeyPressed(KeyCode::RightControl);
 
 			if (controlHeld)
 			{
@@ -612,9 +662,6 @@ namespace Elevate::Editor
 				}
 				else if (ke.GetKeyCode() == KeyCode::S)
 				{
-					// Saving is an editor-only operation. During Play/Paused we
-					// consume the shortcut so it neither saves nor reaches game
-					// layers as a movement key.
 					if (Application::GetGameState() == GameContextState::EditorMode)
 					{
 						if (m_currentScenePath.empty())
@@ -630,6 +677,14 @@ namespace Elevate::Editor
 					event.Handled = true;
 				}
 			}
+			break;
+		}
+		case EventType::WindowClose:
+		{
+			// Persist the editor state while every panel is still alive. This
+			// runs before Application::Exit(), so a later abrupt teardown cannot
+			// lose the last browsed folder or scene.
+			RequestSaveSettings();
 			break;
 		}
 		default:

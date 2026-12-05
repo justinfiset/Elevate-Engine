@@ -23,10 +23,15 @@ namespace Elevate
 		void BlitColorTo(const Framebuffer& target) const override;
 		void BlitDepthTo(const Framebuffer& target) const override;
 
-		inline uint32_t GetFrameBufferId() const override { return m_frameBufferId; }
+		inline uint32_t GetFrameBufferId() const override
+		{
+			return m_frameBufferId;
+		}
+
 	private:
 		bool CheckCompleteness() const;
 		const char* GetFramebufferStatusString(uint32_t status) const;
+
 	private:
 		// IDs
 		uint32_t m_frameBufferId = 0;

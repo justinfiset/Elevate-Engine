@@ -27,14 +27,7 @@ namespace Elevate::Editor
 		// Aspect Ratio Selection
 		int m_AspectRatioValue = 3;
 
-		const glm::ivec2 s_AspectRatioSettings[5] =
-		{
-			{ 3, 2 },
-			{ 4, 3 },
-			{ 5, 4 },
-			{ 16, 9 },
-			{ 16, 10 }
-		};
+		const glm::ivec2 s_AspectRatioSettings[5] = {{3, 2}, {4, 3}, {5, 4}, {16, 9}, {16, 10}};
 	};
 }
 

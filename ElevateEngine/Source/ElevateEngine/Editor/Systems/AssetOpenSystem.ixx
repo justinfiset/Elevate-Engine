@@ -57,8 +57,7 @@ export namespace Elevate::Editor
 				extension.erase(extension.begin());
 			}
 
-			std::transform(extension.begin(), extension.end(), extension.begin(),
-				[](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+			std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
 			return extension;
 		}
 

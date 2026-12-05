@@ -132,6 +132,12 @@ function(ee_common_settings target)
   # targets opt in here. FILE_SET CXX_MODULES sources are always scanned.
   set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON)
   ee_setup_outputs(${target})
+
+  # Formatting runs before compilation so sources are always clean in the
+  # working tree by the time a build finishes.
+  if(EE_FORMAT_ON_BUILD AND TARGET format)
+    add_dependencies(${target} format)
+  endif()
 endfunction()
 
 function(ee_safe_project_name name output)

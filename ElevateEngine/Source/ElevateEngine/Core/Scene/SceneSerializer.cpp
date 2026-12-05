@@ -2,6 +2,7 @@ module;
 
 #include <cstdint>
 #include <fstream>
+#include <filesystem>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -33,6 +34,8 @@ import Elevate.Foundations.Guid;
 import Elevate.Serialization.JsonSerializer;
 import Elevate.Serialization.PropertyField;
 
+namespace fs = std::filesystem;
+
 namespace Elevate
 {
 	namespace
@@ -55,14 +58,15 @@ namespace Elevate
 			Guid ObjectGuid;
 			std::string Name;
 			std::string ParentGuid;
-			glm::vec3 Position{ 0.0f };
-			glm::quat Rotation{ 1.0f, 0.0f, 0.0f, 0.0f };
-			glm::vec3 Scale{ 1.0f };
+			glm::vec3 Position{0.0f};
+			glm::quat Rotation{1.0f, 0.0f, 0.0f, 0.0f};
+			glm::vec3 Scale{1.0f};
 			std::vector<ComponentRecord> Components;
 		};
 
 		struct SceneRecord
 		{
+			Guid SceneGuid;
 			std::string Name;
 			std::vector<ObjectRecord> Objects;
 			std::optional<EditorViewRecord> EditorView;
@@ -114,11 +118,7 @@ namespace Elevate
 					return false;
 			}
 
-			out = glm::vec3(
-				static_cast<float>(value[0].GetDouble()),
-				static_cast<float>(value[1].GetDouble()),
-				static_cast<float>(value[2].GetDouble())
-			);
+			out = glm::vec3(static_cast<float>(value[0].GetDouble()), static_cast<float>(value[1].GetDouble()), static_cast<float>(value[2].GetDouble()));
 			return true;
 		}
 
@@ -134,12 +134,8 @@ namespace Elevate
 			}
 
 			// glm stores quaternions as (w, x, y, z); the file uses (x, y, z, w).
-			out = glm::quat(
-				static_cast<float>(value[3].GetDouble()),
-				static_cast<float>(value[0].GetDouble()),
-				static_cast<float>(value[1].GetDouble()),
-				static_cast<float>(value[2].GetDouble())
-			);
+			out = glm::quat(static_cast<float>(value[3].GetDouble()), static_cast<float>(value[0].GetDouble()), static_cast<float>(value[1].GetDouble()),
+				static_cast<float>(value[2].GetDouble()));
 			return true;
 		}
 
@@ -184,10 +180,7 @@ namespace Elevate
 		}
 
 		void CaptureObjectTree(
-			const EEObjectPtr<GameObject>& object,
-			const std::string& parentGuid,
-			std::vector<ObjectRecord>& objects,
-			std::unordered_set<Guid>& visited)
+			const EEObjectPtr<GameObject>& object, const std::string& parentGuid, std::vector<ObjectRecord>& objects, std::unordered_set<Guid>& visited)
 		{
 			if (!object)
 				return;
@@ -256,10 +249,7 @@ namespace Elevate
 			}
 		}
 
-		void FixupObjectPointers(
-			const std::vector<TypeField>& fields,
-			const void* parentData,
-			const GuidObjectMap& objects)
+		void FixupObjectPointers(const std::vector<TypeField>& fields, const void* parentData, const GuidObjectMap& objects)
 		{
 			for (const TypeField& field : fields)
 			{
@@ -276,9 +266,7 @@ namespace Elevate
 					if (found != objects.end())
 						objectPtr->SetObject(found->second);
 				}
-				else if (field.type == EngineDataType::Array &&
-					field.elementType == EngineDataType::ObjectPtr &&
-					field.GetArraySize && field.GetElementAddress)
+				else if (field.type == EngineDataType::Array && field.elementType == EngineDataType::ObjectPtr && field.GetArraySize && field.GetElementAddress)
 				{
 					const size_t count = field.GetArraySize(data);
 					for (size_t i = 0; i < count; ++i)
@@ -321,6 +309,12 @@ namespace Elevate
 
 			ReadStringMember(document, "name", out.Name);
 
+			std::string sceneGuidString;
+			if (ReadStringMember(document, "guid", sceneGuidString))
+			{
+				out.SceneGuid = Guid::FromString(sceneGuidString);
+			}
+
 			const auto objects = document.FindMember("objects");
 			if (objects == document.MemberEnd() || !objects->value.IsArray())
 			{
@@ -361,8 +355,7 @@ namespace Elevate
 				ReadStringMember(objectValue, "name", record.Name);
 				ReadStringMember(objectValue, "parent", record.ParentGuid);
 
-				if (!ReadMemberVec3(objectValue, "position", record.Position) ||
-					!ReadMemberQuat(objectValue, "rotation", record.Rotation) ||
+				if (!ReadMemberVec3(objectValue, "position", record.Position) || !ReadMemberQuat(objectValue, "rotation", record.Rotation) ||
 					!ReadMemberVec3(objectValue, "scale", record.Scale))
 				{
 					CoreLogger::Error("SceneSerializer: object '{}' has an invalid transform.", record.Name);
@@ -416,6 +409,7 @@ namespace Elevate
 
 		AddStringMember(document, "format", SceneFormatId, allocator);
 		document.AddMember("version", SceneFormatVersion, allocator);
+		AddStringMember(document, "guid", scene.GetGuid().ToString(), allocator);
 		AddStringMember(document, "name", scene.GetName(), allocator);
 		AddStringMember(document, "type", std::to_string(static_cast<int>(scene.GetType())), allocator);
 
@@ -530,6 +524,19 @@ namespace Elevate
 			return false;
 		}
 
+		bool sceneGuidNeedsPersist = false;
+		if (record.SceneGuid.IsValid())
+		{
+			scene.SetGuid(record.SceneGuid);
+		}
+		else
+		{
+			// Legacy scene files did not store a scene guid. Give the scene a new
+			// persistent identity and rewrite the file so it can be found again.
+			scene.SetGuid(Guid::New());
+			sceneGuidNeedsPersist = true;
+		}
+
 		const std::shared_ptr<Scene> scenePtr = std::static_pointer_cast<Scene>(scene.shared_from_this());
 		if (!record.Name.empty())
 		{
@@ -599,9 +606,7 @@ namespace Elevate
 				// A dependency (for example a collider creating its rigidbody)
 				// may already have created this component. Reuse it instead of
 				// triggering AddComponent's duplicate-component error.
-				Component* component = trait->getter
-					? static_cast<Component*>(trait->getter(gameObject))
-					: nullptr;
+				Component* component = trait->getter ? static_cast<Component*>(trait->getter(gameObject)) : nullptr;
 
 				if (!component)
 					component = static_cast<Component*>(trait->factory(gameObject));
@@ -640,14 +645,79 @@ namespace Elevate
 		if (view != document.MemberEnd() && view->value.IsObject())
 		{
 			EditorViewRecord v;
-			if (ReadMemberVec3(view->value, "position", v.Position) &&
-				ReadMemberQuat(view->value, "rotation", v.Rotation))
+			if (ReadMemberVec3(view->value, "position", v.Position) && ReadMemberQuat(view->value, "rotation", v.Rotation))
 			{
 				*outView = v;
 			}
 		}
 
+		if (sceneGuidNeedsPersist)
+		{
+			const EditorViewRecord* viewPtr = (outView && outView->has_value()) ? &outView->value() : nullptr;
+			if (!SaveToFile(path, scene, viewPtr))
+			{
+				CoreLogger::Warn("SceneSerializer: failed to persist the scene guid for '{}'.", path);
+			}
+		}
+
 		CoreLogger::Info("SceneSerializer: loaded {} objects from '{}'.", record.Objects.size(), path);
 		return true;
+	}
+
+	std::string SceneSerializer::FindSceneFileByGuid(const Guid& guid, const std::string& searchRoot)
+	{
+		if (!guid.IsValid())
+		{
+			return {};
+		}
+
+		std::error_code ec;
+		const fs::path root(searchRoot);
+		if (!fs::exists(root, ec) || !fs::is_directory(root, ec))
+		{
+			return {};
+		}
+
+		try
+		{
+			for (const auto& entry : fs::recursive_directory_iterator(root, fs::directory_options::skip_permission_denied))
+			{
+				if (!entry.is_regular_file())
+				{
+					continue;
+				}
+
+				if (entry.path().extension() != ".eescene")
+				{
+					continue;
+				}
+
+				std::ifstream file(entry.path(), std::ios::binary);
+				if (!file.is_open())
+				{
+					continue;
+				}
+
+				const std::string contents((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+				rapidjson::Document document;
+				document.Parse(contents.c_str());
+				if (document.HasParseError() || !document.IsObject())
+				{
+					continue;
+				}
+
+				std::string guidString;
+				if (ReadStringMember(document, "guid", guidString) && Guid::FromString(guidString) == guid)
+				{
+					return entry.path().string();
+				}
+			}
+		}
+		catch (const fs::filesystem_error& e)
+		{
+			CoreLogger::Warn("SceneSerializer: could not scan '{}' for scenes: {}", root.string(), e.what());
+		}
+
+		return {};
 	}
 }

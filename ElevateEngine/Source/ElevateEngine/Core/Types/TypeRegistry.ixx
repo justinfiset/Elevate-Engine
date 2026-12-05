@@ -21,6 +21,7 @@ export module Elevate.Core.Types.TypeRegistry;
 
 import Elevate.Foundations.Data;
 import Elevate.Foundations.Enums;
+import Elevate.Foundations.Guid;
 
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
@@ -36,27 +37,41 @@ import Elevate.Editor.Types.EditorTypeTrait;
 
 export namespace Elevate
 {
-	template<typename T, typename = void>
-	struct has_super : std::false_type {};
-	template<typename T>
-	struct has_super<T, std::void_t<typename T::Super>> : std::true_type {};
-
-	template<typename T>
-	inline constexpr bool reflection_stop_v = false;
-
-	template<typename T, typename = void>
-	struct has_class_entry : std::false_type {};
-	template<typename T>
-	struct has_class_entry<T, std::void_t<decltype(T::generated_classEntry)>> : std::true_type {};
-
-	template<typename T, bool = has_super<T>::value>
-	struct ParentFieldsHelper {
-		static std::vector<TypeField> Get() { return {}; }
+	template <typename T, typename = void>
+	struct has_super : std::false_type
+	{
+	};
+	template <typename T>
+	struct has_super<T, std::void_t<typename T::Super>> : std::true_type
+	{
 	};
 
-	template<typename T>
-	struct ParentFieldsHelper<T, true> {
-		static std::vector<TypeField> Get() {
+	template <typename T>
+	inline constexpr bool reflection_stop_v = false;
+
+	template <typename T, typename = void>
+	struct has_class_entry : std::false_type
+	{
+	};
+	template <typename T>
+	struct has_class_entry<T, std::void_t<decltype(T::generated_classEntry)>> : std::true_type
+	{
+	};
+
+	template <typename T, bool = has_super<T>::value>
+	struct ParentFieldsHelper
+	{
+		static std::vector<TypeField> Get()
+		{
+			return {};
+		}
+	};
+
+	template <typename T>
+	struct ParentFieldsHelper<T, true>
+	{
+		static std::vector<TypeField> Get()
+		{
 			using Super = typename T::Super;
 			if constexpr (has_class_entry<Super>::value && !reflection_stop_v<Super>)
 				return Super::generated_classEntry.ClassFieldStack;
@@ -65,7 +80,8 @@ export namespace Elevate
 		}
 	};
 
-	struct FieldMeta {
+	struct FieldMeta
+	{
 		bool flatten = false;
 		std::string displayName = "";
 		std::string tooltip;
@@ -74,70 +90,134 @@ export namespace Elevate
 		std::string IconPath;
 	};
 
-	template<typename T>
-	struct is_engine_array : std::false_type {};
-	template<typename T, typename Alloc>
-	struct is_engine_array<std::vector<T, Alloc>> : std::true_type {};
-	template<typename T, typename Alloc>
-	struct is_engine_array<std::set<T, Alloc>> : std::true_type {};
-	template<typename T>
+	template <typename T>
+	struct is_engine_array : std::false_type
+	{
+	};
+	template <typename T, typename Alloc>
+	struct is_engine_array<std::vector<T, Alloc>> : std::true_type
+	{
+	};
+	template <typename T, typename Alloc>
+	struct is_engine_array<std::set<T, Alloc>> : std::true_type
+	{
+	};
+	template <typename T>
 	inline constexpr bool is_engine_array_v = is_engine_array<T>::value;
 
-	template<typename T>
-	struct is_ee_object_ptr : std::false_type {};
-	template<typename T>
-	struct is_ee_object_ptr<EEObjectPtr<T>> : std::true_type {};
-	template<typename T>
+	template <typename T>
+	struct is_ee_object_ptr : std::false_type
+	{
+	};
+	template <typename T>
+	struct is_ee_object_ptr<EEObjectPtr<T>> : std::true_type
+	{
+	};
+	template <typename T>
 	inline constexpr bool is_ee_object_ptr_v = is_ee_object_ptr<T>::value;
-	template<typename T>
-	struct ee_ptr_target { using type = void; };
-	template<typename T>
-	struct ee_ptr_target<EEObjectPtr<T>> { using type = T; };
-	template<typename T>
+	template <typename T>
+	struct ee_ptr_target
+	{
+		using type = void;
+	};
+	template <typename T>
+	struct ee_ptr_target<EEObjectPtr<T>>
+	{
+		using type = T;
+	};
+	template <typename T>
 	using ee_ptr_target_t = typename ee_ptr_target<T>::type;
 
-	template<typename T>
-	struct is_unique_ptr : std::false_type {};
-	template<typename T>
-	struct is_unique_ptr<std::unique_ptr<T>> : std::true_type {};
-	template<typename T>
+	template <typename T>
+	struct is_unique_ptr : std::false_type
+	{
+	};
+	template <typename T>
+	struct is_unique_ptr<std::unique_ptr<T>> : std::true_type
+	{
+	};
+	template <typename T>
 	inline constexpr bool is_unique_ptr_v = is_unique_ptr<T>::value;
-	template<typename T>
-	struct unique_ptr_target { using type = void; };
-	template<typename T>
-	struct unique_ptr_target<std::unique_ptr<T>> { using type = T; };
-	template<typename T>
+	template <typename T>
+	struct unique_ptr_target
+	{
+		using type = void;
+	};
+	template <typename T>
+	struct unique_ptr_target<std::unique_ptr<T>>
+	{
+		using type = T;
+	};
+	template <typename T>
 	using unique_ptr_target_t = typename unique_ptr_target<T>::type;
 
-	template<typename T, typename = void>
+	template <typename T, typename = void>
 	struct EngineDataTypeTrait
 	{
 		static constexpr EngineDataType value = EngineDataType::Custom;
 	};
 
-	template<> struct EngineDataTypeTrait<bool> { static constexpr EngineDataType value = EngineDataType::Bool; };
-	template<> struct EngineDataTypeTrait<float> { static constexpr EngineDataType value = EngineDataType::Float; };
-	template<> struct EngineDataTypeTrait<double> { static constexpr EngineDataType value = EngineDataType::Double; };
-	template<> struct EngineDataTypeTrait<int> { static constexpr EngineDataType value = EngineDataType::Int; };
-	template<> struct EngineDataTypeTrait<glm::vec2> { static constexpr EngineDataType value = EngineDataType::Float2; };
-	template<> struct EngineDataTypeTrait<glm::vec3> { static constexpr EngineDataType value = EngineDataType::Float3; };
-	template<> struct EngineDataTypeTrait<glm::vec4> { static constexpr EngineDataType value = EngineDataType::Float4; };
-	template<> struct EngineDataTypeTrait<std::string> { static constexpr EngineDataType value = EngineDataType::String; };
-	template<typename T> struct EngineDataTypeTrait<T, std::enable_if_t<is_engine_array_v<T>>>
+	template <>
+	struct EngineDataTypeTrait<bool>
+	{
+		static constexpr EngineDataType value = EngineDataType::Bool;
+	};
+	template <>
+	struct EngineDataTypeTrait<float>
+	{
+		static constexpr EngineDataType value = EngineDataType::Float;
+	};
+	template <>
+	struct EngineDataTypeTrait<double>
+	{
+		static constexpr EngineDataType value = EngineDataType::Double;
+	};
+	template <>
+	struct EngineDataTypeTrait<int>
+	{
+		static constexpr EngineDataType value = EngineDataType::Int;
+	};
+	template <>
+	struct EngineDataTypeTrait<glm::vec2>
+	{
+		static constexpr EngineDataType value = EngineDataType::Float2;
+	};
+	template <>
+	struct EngineDataTypeTrait<glm::vec3>
+	{
+		static constexpr EngineDataType value = EngineDataType::Float3;
+	};
+	template <>
+	struct EngineDataTypeTrait<glm::vec4>
+	{
+		static constexpr EngineDataType value = EngineDataType::Float4;
+	};
+	template <>
+	struct EngineDataTypeTrait<std::string>
+	{
+		static constexpr EngineDataType value = EngineDataType::String;
+	};
+	template <>
+	struct EngineDataTypeTrait<Guid>
+	{
+		static constexpr EngineDataType value = EngineDataType::GUID;
+	};
+	template <typename T>
+	struct EngineDataTypeTrait<T, std::enable_if_t<is_engine_array_v<T>>>
 	{
 		static constexpr EngineDataType value = EngineDataType::Array;
 	};
-	template<typename T>
+	template <typename T>
 	struct EngineDataTypeTrait<T, std::enable_if_t<is_ee_object_ptr_v<T>>>
 	{
 		static constexpr EngineDataType value = EngineDataType::ObjectPtr;
 	};
-	template<typename T>
+	template <typename T>
 	struct EngineDataTypeTrait<T, std::enable_if_t<std::is_enum_v<T>>>
 	{
 		static constexpr EngineDataType value = EngineDataType::Enum;
 	};
-	template<typename T>
+	template <typename T>
 	struct EngineDataTypeTrait<T, std::enable_if_t<is_unique_ptr_v<T>>>
 	{
 		static constexpr EngineDataType value = EngineDataType::Custom;
@@ -145,29 +225,33 @@ export namespace Elevate
 
 	using ObjectFactory = std::function<std::shared_ptr<EEObject>()>;
 
-	template<typename T>
+	template <typename T>
 	struct EnumRegistrar
 	{
-		static void Ensure() {}
+		static void Ensure()
+		{
+		}
 	};
 
-	class TypeRegistry {
+	class TypeRegistry
+	{
 	public:
-		template<typename T>
-		static auto GetParentFieldsIfPossible(const T* obj) -> std::vector<TypeField> {
+		template <typename T>
+		static auto GetParentFieldsIfPossible(const T* obj) -> std::vector<TypeField>
+		{
 			return ParentFieldsHelper<T>::Get(obj);
 		}
 
 		struct Entry
 		{
 			std::string name;
-			std::type_index type{ typeid(void) };
+			std::type_index type{typeid(void)};
 			std::map<std::type_index, std::shared_ptr<ITypeTrait>> traits;
 			ObjectFactory factory = nullptr;
 
 			Entry() = default;
-			Entry(const std::string& name, std::type_index& type)
-				: name(name), type(type) {
+			Entry(const std::string& name, std::type_index& type) : name(name), type(type)
+			{
 			}
 
 			/**
@@ -175,7 +259,7 @@ export namespace Elevate
 			 *
 			 * @return the Trait typed asked.
 			 */
-			template<typename T>
+			template <typename T>
 			T* GetTrait() const
 			{
 				auto it = traits.find(typeid(T));
@@ -183,7 +267,7 @@ export namespace Elevate
 			}
 		};
 
-		template<typename T, typename Trait, typename... Args>
+		template <typename T, typename Trait, typename... Args>
 		static void AddTrait(Args&&... args)
 		{
 			auto& entry = GetEntry<T>();
@@ -211,7 +295,7 @@ export namespace Elevate
 			return GetEntries()[id];
 		}
 
-		template<typename T>
+		template <typename T>
 		static Entry& GetEntry()
 		{
 			return GetEntry(typeid(T));
@@ -219,12 +303,14 @@ export namespace Elevate
 
 		static std::string GetName(const std::type_info& type);
 
-		static std::vector<std::string>& ClassPaths() {
+		static std::vector<std::string>& ClassPaths()
+		{
 			static std::vector<std::string> paths;
 			return paths;
 		}
 
-		static std::vector<std::string>& CompilationClassStack() {
+		static std::vector<std::string>& CompilationClassStack()
+		{
 			static std::vector<std::string> stack;
 			return stack;
 		}
@@ -235,7 +321,7 @@ export namespace Elevate
 			return stack;
 		}
 
-		template<typename T>
+		template <typename T>
 		static constexpr EngineDataType DeduceEngineDataType()
 		{
 			return EngineDataTypeTrait<std::decay_t<T>>::value;
@@ -252,7 +338,7 @@ export namespace Elevate
 			return Elevate::GetReflectedTypes();
 		}
 
-		template<typename T>
+		template <typename T>
 		static void Register(const std::string& name, const std::vector<FieldOption>& options)
 		{
 			// Register in the type_index -> Entry relation map
@@ -266,10 +352,7 @@ export namespace Elevate
 
 			if constexpr (std::is_base_of_v<EEObject, T> && !std::is_abstract_v<T> && std::is_default_constructible_v<T>)
 			{
-				entry.factory = []() -> std::shared_ptr<EEObject>
-					{
-						return std::make_shared<T>();
-					};
+				entry.factory = []() -> std::shared_ptr<EEObject> { return std::make_shared<T>(); };
 			}
 
 #ifdef EE_EDITOR_BUILD
@@ -278,32 +361,43 @@ export namespace Elevate
 #endif
 		}
 
-		template<typename Class, typename FieldType>
+		template <typename Class, typename FieldType>
 		static void AddPropertyDirect(
-			FieldType Class::* member,
-			const std::string& name,
-			std::initializer_list<FieldOption> options,
-			std::vector<TypeField>& targetStack
-		) {
+			FieldType Class::* member, const std::string& name, std::initializer_list<FieldOption> options, std::vector<TypeField>& targetStack)
+		{
 			using CleanedFieldT = std::decay_t<FieldType>;
 			constexpr EngineDataType type = DeduceEngineDataType<CleanedFieldT>();
 
 			FieldMeta meta;
 			std::string cleanedName = GetCleanedName(name);
 			meta.displayName = cleanedName;
-			for (auto&& opt : options) {
-				if (std::holds_alternative<FlattenTag>(opt)) { meta.flatten = true; }
-				else if (std::holds_alternative<DisplayNameTag>(opt)) { meta.displayName = std::get<DisplayNameTag>(opt).value; }
-				else if (std::holds_alternative<TooltipTag>(opt)) { meta.tooltip = std::get<TooltipTag>(opt).text; }
-				else if (std::holds_alternative<ReadOnlyTag>(opt)) { meta.readOnly = true; }
-				else if (std::holds_alternative<ColorTag>(opt)) { meta.isColor = true; }
+			for (auto&& opt : options)
+			{
+				if (std::holds_alternative<FlattenTag>(opt))
+				{
+					meta.flatten = true;
+				}
+				else if (std::holds_alternative<DisplayNameTag>(opt))
+				{
+					meta.displayName = std::get<DisplayNameTag>(opt).value;
+				}
+				else if (std::holds_alternative<TooltipTag>(opt))
+				{
+					meta.tooltip = std::get<TooltipTag>(opt).text;
+				}
+				else if (std::holds_alternative<ReadOnlyTag>(opt))
+				{
+					meta.readOnly = true;
+				}
+				else if (std::holds_alternative<ColorTag>(opt))
+				{
+					meta.isColor = true;
+				}
 			}
 
 			alignas(Class) char dummyBuffer[sizeof(Class)];
 			Class* dummyObj = reinterpret_cast<Class*>(dummyBuffer);
-			size_t offset = static_cast<size_t>(
-				reinterpret_cast<const char*>(&(dummyObj->*member)) - dummyBuffer
-				);
+			size_t offset = static_cast<size_t>(reinterpret_cast<const char*>(&(dummyObj->*member)) - dummyBuffer);
 
 			TypeField field;
 
@@ -330,24 +424,31 @@ export namespace Elevate
 					}
 				}
 
-				field.GetArraySize = [](const void* vecPtr) -> size_t {
-					if (!vecPtr) return 0;
+				field.GetArraySize = [](const void* vecPtr) -> size_t
+				{
+					if (!vecPtr)
+						return 0;
 					const auto* vec = static_cast<const CleanedFieldT*>(vecPtr);
 					return vec->size();
-					};
+				};
 
-				field.GetElementAddress = [](const void* vecPtr, size_t index) -> const void* {
-					if (!vecPtr) return nullptr;
+				field.GetElementAddress = [](const void* vecPtr, size_t index) -> const void*
+				{
+					if (!vecPtr)
+						return nullptr;
 					const auto* vec = static_cast<const CleanedFieldT*>(vecPtr);
-					if (index >= vec->size()) return nullptr;
+					if (index >= vec->size())
+						return nullptr;
 					return static_cast<const void*>(&(*vec)[index]);
-					};
+				};
 
-				field.ResizeArray = [](void* vecPtr, size_t newSize) {
-					if (!vecPtr) return;
+				field.ResizeArray = [](void* vecPtr, size_t newSize)
+				{
+					if (!vecPtr)
+						return;
 					auto* vec = static_cast<CleanedFieldT*>(vecPtr);
 					vec->resize(newSize);
-					};
+				};
 			}
 			else if constexpr (is_ee_object_ptr_v<CleanedFieldT>)
 			{
@@ -371,22 +472,19 @@ export namespace Elevate
 				field = TypeField(name, EngineDataType::Custom, offset, meta.displayName, subFields);
 				field.targetTypeKey = GetTypeKey<TargetT>();
 
-				field.GetPointee = [](const void* ptr) -> const void*
-					{
-						return static_cast<const CleanedFieldT*>(ptr)->get();
-					};
+				field.GetPointee = [](const void* ptr) -> const void* { return static_cast<const CleanedFieldT*>(ptr)->get(); };
 
 				field.GetPointeeTypeIndex = [](const void* ptr) -> std::type_index
+				{
+					const auto* pointee = static_cast<const CleanedFieldT*>(ptr)->get();
+
+					if (!pointee)
 					{
-						const auto* pointee = static_cast<const CleanedFieldT*>(ptr)->get();
+						return typeid(void);
+					}
 
-						if (!pointee)
-						{
-							return typeid(void);
-						}
-
-						return pointee->GetTypeIndex();
-					};
+					return pointee->GetTypeIndex();
+				};
 			}
 			else if (type == EngineDataType::Enum)
 			{
@@ -402,7 +500,8 @@ export namespace Elevate
 
 				std::vector<TypeField> subFields;
 				auto it = customFields.find(ti);
-				if (it != customFields.end()) {
+				if (it != customFields.end())
+				{
 					subFields = it->second;
 				}
 
@@ -435,14 +534,14 @@ export namespace Elevate
 			std::vector<EnumValue> Values;
 		};
 
-		template<typename T>
+		template <typename T>
 		static const char* GetTypeKey()
 		{
 			static const char key{};
 			return &key;
 		}
 
-		template<typename T>
+		template <typename T>
 		static void RegisterEnum(const char* name, std::initializer_list<EnumValue> values)
 		{
 			static_assert(std::is_enum_v<T>);
@@ -478,7 +577,7 @@ export namespace Elevate
 			return nullptr;
 		}
 
-		template<typename T>
+		template <typename T>
 		static const EnumInfo* GetEnum()
 		{
 			return GetEnum(typeid(T));

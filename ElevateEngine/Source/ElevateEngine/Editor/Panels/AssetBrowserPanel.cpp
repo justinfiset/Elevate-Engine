@@ -53,6 +53,46 @@ import Elevate.Editor.Systems.AssetOpenSystem;
 
 namespace fs = std::filesystem;
 
+namespace
+{
+	fs::path GetContentRoot()
+	{
+		std::error_code ec;
+		const fs::path root = fs::weakly_canonical(Elevate::Paths::Content(), ec);
+		if (!ec)
+		{
+			return root;
+		}
+
+		return fs::absolute(Elevate::Paths::Content(), ec).lexically_normal();
+	}
+
+	fs::path CanonicalizePath(const fs::path& path)
+	{
+		std::error_code ec;
+		const fs::path canonical = fs::weakly_canonical(path, ec);
+		return ec ? fs::absolute(path, ec).lexically_normal() : canonical;
+	}
+
+	bool IsInsideContentRoot(const fs::path& path, const fs::path& root)
+	{
+		std::error_code ec;
+		const fs::path canonical = fs::weakly_canonical(path, ec);
+		if (ec)
+		{
+			return false;
+		}
+
+		const fs::path relative = canonical.lexically_relative(root);
+		if (relative.empty())
+		{
+			return false;
+		}
+
+		return *relative.begin() != fs::path("..");
+	}
+}
+
 namespace Elevate::Editor
 {
 	static fs::path ResolveRenamePath(const fs::path& oldPath, const std::string& typedName)
@@ -68,10 +108,8 @@ namespace Elevate::Editor
 	static void PushAccentButtonColors(const ImVec4& color)
 	{
 		ImGui::PushStyleColor(ImGuiCol_Button, color);
-		ImGui::PushStyleColor(ImGuiCol_ButtonHovered,
-			ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
-		ImGui::PushStyleColor(ImGuiCol_ButtonActive,
-			ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
+		ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(color.x + 0.08f, color.y + 0.08f, color.z + 0.08f, color.w));
+		ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(color.x + 0.16f, color.y + 0.16f, color.z + 0.16f, color.w));
 	}
 
 	static void PopAccentButtonColors()
@@ -83,8 +121,7 @@ namespace Elevate::Editor
 	{
 		const float spacing = ImGui::GetStyle().ItemSpacing.x;
 		const float available = ImGui::GetContentRegionAvail().x;
-		const float width =
-			(available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
+		const float width = (available - spacing * static_cast<float>(buttonCount - 1)) / static_cast<float>(buttonCount);
 		return width > 1.0f ? width : 1.0f;
 	}
 
@@ -99,7 +136,7 @@ namespace Elevate::Editor
 		const std::string stem = desired.stem().string();
 		const std::string ext = desired.extension().string();
 
-		for (int i = 1; ; i++)
+		for (int i = 1;; i++)
 		{
 			fs::path candidate = dir / (stem + " (" + std::to_string(i) + ")" + ext);
 			if (!fs::exists(candidate))
@@ -117,14 +154,11 @@ namespace Elevate::Editor
 		LoadExtensionsMeta();
 		m_folderTexture = Texture::CreateFromFile(m_FileMetadata["DIRECTORY"].iconPath);
 
-		m_CurrentPath = Paths::Content().lexically_normal();
+		m_CurrentPath = GetContentRoot();
 		m_shouldUpdate = true;
 
-		TextureMetadata texMeta = TextureMetadataBuilder()
-			.Filter(TextureFilter::Linear, TextureFilter::Linear)
-			.Mipmaps(false)
-			.Usage(TextureType::Diffuse)
-			.Build();
+		TextureMetadata texMeta =
+			TextureMetadataBuilder().Filter(TextureFilter::Linear, TextureFilter::Linear).Mipmaps(false).Usage(TextureType::Diffuse).Build();
 
 		m_newFolderTexture = Texture::CreateFromFile(Resources::Icons::Light::NewFolder, texMeta);
 		m_deleteTexture = Texture::CreateFromFile(Resources::Icons::Light::Delete, texMeta);
@@ -219,7 +253,11 @@ namespace Elevate::Editor
 
 		int index = 0;
 
-		if (m_CurrentPath != Paths::Content().lexically_normal() && m_CurrentPath.has_parent_path())
+		const fs::path contentRoot = GetContentRoot();
+		const fs::path parentPath = m_CurrentPath.has_parent_path() ? m_CurrentPath.parent_path() : fs::path{};
+		const bool canGoBack = m_CurrentPath.has_parent_path() && IsInsideContentRoot(parentPath, contentRoot);
+
+		if (canGoBack)
 		{
 			ImGui::PushID(index);
 			ImGui::BeginGroup();
@@ -227,7 +265,7 @@ namespace Elevate::Editor
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
-				m_CurrentPath = m_CurrentPath.parent_path();
+				m_CurrentPath = CanonicalizePath(parentPath);
 				m_shouldUpdate = true;
 			}
 
@@ -310,11 +348,7 @@ namespace Elevate::Editor
 			}
 
 			ImGui::GetWindowDrawList()->AddRectFilled(
-				barMin,
-				barMax,
-				IM_COL32(item.color.r, item.color.g, item.color.b, item.color.a),
-				5.0f,
-				ImDrawFlags_RoundCornersBottom);
+				barMin, barMax, IM_COL32(item.color.r, item.color.g, item.color.b, item.color.a), 5.0f, ImDrawFlags_RoundCornersBottom);
 
 			ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + buttonSize.x);
 
@@ -351,8 +385,8 @@ namespace Elevate::Editor
 				std::string inputId = "##rename_" + std::to_string(itemIndex);
 
 				ImGui::SetNextItemWidth(itemWidth);
-				const bool submitted = ImGui::InputText(inputId.c_str(), m_renameBuffer, sizeof(m_renameBuffer),
-					ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
+				const bool submitted = ImGui::InputText(
+					inputId.c_str(), m_renameBuffer, sizeof(m_renameBuffer), ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
 
 				if (renameInvalid)
 				{
@@ -431,20 +465,9 @@ namespace Elevate::Editor
 				ImVec2 groupMax = ImGui::GetItemRectMax();
 				groupMax += groupPadding;
 
-				ImGui::GetWindowDrawList()->AddRect(
-					groupMin,
-					groupMax,
-					IM_COL32(66, 150, 250, 255),
-					4.0f,
-					0,
-					2.0f);
+				ImGui::GetWindowDrawList()->AddRect(groupMin, groupMax, IM_COL32(66, 150, 250, 255), 4.0f, 0, 2.0f);
 
-				ImGui::GetWindowDrawList()->AddRectFilled(
-					groupMin,
-					groupMax,
-					IM_COL32(66, 150, 250, 128),
-					4.0f,
-					0);
+				ImGui::GetWindowDrawList()->AddRectFilled(groupMin, groupMax, IM_COL32(66, 150, 250, 128), 4.0f, 0);
 			}
 
 			drawList->ChannelsMerge();
@@ -556,8 +579,7 @@ namespace Elevate::Editor
 		const float buttonWidth = SplitModalButtonWidth(2);
 
 		PushAccentButtonColors(ImVec4(0.68f, 0.16f, 0.16f, 1.0f));
-		const bool confirmDelete = ImGui::Button("Delete", ImVec2(buttonWidth, 0)) ||
-			ImGui::IsKeyPressed(ImGuiKey_Enter);
+		const bool confirmDelete = ImGui::Button("Delete", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Enter);
 		PopAccentButtonColors();
 
 		if (confirmDelete)
@@ -573,8 +595,7 @@ namespace Elevate::Editor
 		ImGui::SameLine();
 
 		PushAccentButtonColors(ImVec4(0.22f, 0.24f, 0.27f, 1.0f));
-		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) ||
-			ImGui::IsKeyPressed(ImGuiKey_Escape);
+		const bool cancel = ImGui::Button("Cancel", ImVec2(buttonWidth, 0)) || ImGui::IsKeyPressed(ImGuiKey_Escape);
 		PopAccentButtonColors();
 
 		if (cancel)
@@ -594,16 +615,34 @@ namespace Elevate::Editor
 		}
 	}
 
+	void AssetBrowserPanel::SetCurrentPath(const std::filesystem::path& path)
+	{
+		const fs::path contentRoot = GetContentRoot();
+
+		std::error_code ec;
+		const fs::path target = path.empty() ? fs::path{} : fs::weakly_canonical(path, ec);
+
+		if (path.empty() || ec || !fs::exists(target) || !fs::is_directory(target) || !IsInsideContentRoot(target, contentRoot))
+		{
+			m_CurrentPath = contentRoot;
+		}
+		else
+		{
+			m_CurrentPath = target.lexically_normal();
+		}
+
+		m_shouldUpdate = true;
+	}
+
 	void AssetBrowserPanel::SelectAsset(const Asset* asset)
 	{
 		auto* entry = AssetRegistry::GetEntry(asset->GetGuid());
 
 		if (entry && s_instance)
 		{
-			s_instance->m_CurrentPath = entry->FilePath.parent_path();
+			s_instance->SetCurrentPath(entry->FilePath.parent_path());
 			s_instance->UpdateRelatedPaths();
 
-			s_instance->UpdateRelatedPaths();
 			s_instance->LoadFileItemsList();
 			s_instance->m_selected.clear();
 			s_instance->m_lastSelected = 0;
@@ -725,15 +764,25 @@ namespace Elevate::Editor
 	{
 		m_relatedPaths.clear();
 
-		const auto currentNorm = fs::weakly_canonical(m_CurrentPath);
-		const auto rootNorm = fs::weakly_canonical(Paths::Content().lexically_normal());
+		const fs::path contentRoot = GetContentRoot();
+		fs::path currentPath = CanonicalizePath(m_CurrentPath);
 
-		std::string displayName = (currentNorm == rootNorm) ? "Game Content" : currentNorm.filename().string();
-		m_relatedPaths.push_back({ m_CurrentPath, displayName });
-
-		if (currentNorm != rootNorm)
+		// Clamp anything that escaped the content directory (stale settings,
+		// symlinks, assets registered with paths outside the project).
+		if (!IsInsideContentRoot(currentPath, contentRoot))
 		{
-			AddParentPaths(m_CurrentPath);
+			currentPath = contentRoot;
+		}
+
+		m_CurrentPath = currentPath;
+
+		const bool isRoot = currentPath == contentRoot;
+		std::string displayName = isRoot ? "Game Content" : currentPath.filename().string();
+		m_relatedPaths.push_back({currentPath, displayName});
+
+		if (!isRoot)
+		{
+			AddParentPaths(currentPath);
 		}
 	}
 
@@ -742,22 +791,25 @@ namespace Elevate::Editor
 		if (!path.has_parent_path())
 			return;
 
-		std::filesystem::path parent = path.parent_path();
-		const auto parentNorm = fs::weakly_canonical(parent);
-		const auto rootNorm = fs::weakly_canonical(Paths::Content().lexically_normal());
+		const fs::path contentRoot = GetContentRoot();
+		const fs::path parent = path.parent_path();
 
-		if (parentNorm == rootNorm)
+		// Never walk above the content directory.
+		if (!IsInsideContentRoot(parent, contentRoot))
 		{
-			m_relatedPaths.push_back({ parent, "Game Content" });
 			return;
 		}
 
-		m_relatedPaths.push_back({ parent, parentNorm.filename().string() });
+		const fs::path parentCanonical = CanonicalizePath(parent);
 
-		if (parentNorm != rootNorm && parentNorm.string().find(rootNorm.string()) == 0)
+		if (parentCanonical == contentRoot)
 		{
-			AddParentPaths(parent);
+			m_relatedPaths.push_back({contentRoot, "Game Content"});
+			return;
 		}
+
+		m_relatedPaths.push_back({parentCanonical, parentCanonical.filename().string()});
+		AddParentPaths(parentCanonical);
 	}
 
 	void AssetBrowserPanel::SelectItemInEditor(const FileItem& item)
@@ -933,7 +985,8 @@ namespace Elevate::Editor
 			m_FileItems.push_back(fileItem);
 		}
 
-		std::sort(m_FileItems.begin(), m_FileItems.end(), [](const FileItem& a, const FileItem& b)
+		std::sort(m_FileItems.begin(), m_FileItems.end(),
+			[](const FileItem& a, const FileItem& b)
 			{
 				if (a.type == b.type)
 				{
@@ -942,7 +995,8 @@ namespace Elevate::Editor
 				else
 				{
 					return a.type < b.type;
-				} });
+				}
+			});
 	}
 
 	void AssetBrowserPanel::LoadExtensionsMeta(std::string filepath)
@@ -992,8 +1046,7 @@ namespace Elevate::Editor
 		{
 			const rapidjson::Value& asset = assets[i];
 
-			if (!asset.HasMember("extension") || !asset["extension"].IsString() ||
-				!asset.HasMember("iconPath") || !asset["iconPath"].IsString() ||
+			if (!asset.HasMember("extension") || !asset["extension"].IsString() || !asset.HasMember("iconPath") || !asset["iconPath"].IsString() ||
 				!asset.HasMember("type") || !asset["type"].IsString())
 			{
 				CoreLogger::Error("The asset {} is invalid (missing data or incorrect type)", i + 1);

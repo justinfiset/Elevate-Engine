@@ -40,7 +40,8 @@ namespace Elevate
 
 	void EditorRenderer::DrawBillboard(const glm::vec3& position, std::shared_ptr<Texture> icon, float scale, glm::vec4 colorModifier)
 	{
-		if (!icon) return;
+		if (!icon)
+			return;
 
 		static Mesh billboardQuad = Mesh::GenerateQuad();
 		static EEObjectPtr<Shader> billboardShader = ShaderManager::GetShader("editor/billboard");
@@ -57,7 +58,8 @@ namespace Elevate
 		}
 
 		MaterialPtr instanceMaterial = s_billboardMaterials[s_nextBillboardMaterial++];
-		if (!instanceMaterial) return;
+		if (!instanceMaterial)
+			return;
 
 		RenderState state;
 		state.BlendMode = BlendModeType::Alpha;

@@ -10,10 +10,10 @@ import Elevate.Core.Scene;
 
 export namespace Elevate::Editor
 {
-    class Selection
-    {
-    public:
-        static bool IsSelected(const GameObject *gameObject);
-        static std::weak_ptr<EEObject> GetSelectedObject();
-    };
+	class Selection
+	{
+	public:
+		static bool IsSelected(const GameObject* gameObject);
+		static std::weak_ptr<EEObject> GetSelectedObject();
+	};
 }

@@ -19,14 +19,22 @@ export namespace Elevate
 		EECATEGORY("Lighting");
 
 		DirectionalLight() = default;
-		DirectionalLight(const glm::vec3& color) : Light(color) {}
+		DirectionalLight(const glm::vec3& color) : Light(color)
+		{
+		}
 
 		void Init() override;
 		void Destroy() override;
 
-		const Light& GetLight() const override { return *this; }
+		const Light& GetLight() const override
+		{
+			return *this;
+		}
 		glm::vec3 CalculateDirection() const override;
-		const DirectionalShadowSettings& GetShadowSettings() const override { return m_shadowSettings; }
+		const DirectionalShadowSettings& GetShadowSettings() const override
+		{
+			return m_shadowSettings;
+		}
 		glm::mat4 GetWorldMatrix() const override;
 
 #ifdef EE_EDITOR_BUILD

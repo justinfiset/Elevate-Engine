@@ -4,7 +4,9 @@
 
 namespace Elevate
 {
-	class WebInput : public GlfwInput { };
+	class WebInput : public GlfwInput
+	{
+	};
 }
 
 #endif

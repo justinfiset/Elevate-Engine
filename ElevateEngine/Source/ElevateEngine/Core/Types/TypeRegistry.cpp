@@ -15,10 +15,12 @@ std::string Elevate::TypeRegistry::GetName(const std::type_info& type)
 {
 	auto& entries = GetEntries();
 	auto it = entries.find(std::type_index(type));
-	if (it != entries.end()) {
+	if (it != entries.end())
+	{
 		return it->second.name;
 	}
-	else {
+	else
+	{
 		return type.name();
 	}
 }

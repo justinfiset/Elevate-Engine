@@ -33,10 +33,12 @@ enum class WwiseType : uint8_t
 #pragma warning(push)
 #pragma warning(disable : 5103)
 
+// clang-format off
 #define CREATE_STRUCT_PTR_TYPES(x) \
 struct x; \
 typedef std::shared_ptr<x> x##Ptr; \
 typedef std::weak_ptr<x> x##WeakPtr;
+// clang-format on
 
 CREATE_STRUCT_PTR_TYPES(WwiseItem)
 struct WwiseItem
@@ -48,8 +50,8 @@ struct WwiseItem
 	WwiseType Type;
 	std::vector<WwiseItemPtr> Children;
 
-	bool IsOnDisk = false;  // true if this item existsa in one of the xml files.
-	bool IsInBank = false;  // true if the item exists is one of the bank (.bnk)
+	bool IsOnDisk = false;	// true if this item existsa in one of the xml files.
+	bool IsInBank = false;	// true if the item exists is one of the bank (.bnk)
 	bool IsInWwise = false; // true if the item exits in the Wwise project (availible via WAAPI)
 
 	static WwiseItemPtr Create();

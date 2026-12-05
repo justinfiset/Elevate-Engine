@@ -15,11 +15,13 @@ public:
 	END_OBJECT();
 };
 
-TEST_CASE("TypeRegistry must contain the entry for a user defined EEObject.", "[Core][Reflection]") {
+TEST_CASE("TypeRegistry must contain the entry for a user defined EEObject.", "[Core][Reflection]")
+{
 	REQUIRE(Elevate::TypeRegistry::GetEntries().contains(typeid(MockEEObject)));
 }
 
-TEST_CASE("TypeRegistry Entry must contain valid informations.", "[Core][Reflection]") {
+TEST_CASE("TypeRegistry Entry must contain valid informations.", "[Core][Reflection]")
+{
 	auto& entry = TypeRegistry::GetEntry<MockEEObject>();
 	REQUIRE(entry.name == "Mock EE Object");
 	REQUIRE(entry.type == typeid(MockEEObject));

@@ -22,18 +22,20 @@ export namespace Elevate::Editor
 		HierarchyPanel();
 
 		void OnImGuiRender() override;
+
 	private:
 		// Pass by value: Destroy() can remove this object from the scene root,
 		// invalidating the reference stored in the hierarchy container.
 		void DrawTreeHierarchy(EEObjectPtr<GameObject> object);
 		void EndRename(const EEObjectPtr<GameObject>& object);
+
 	private:
 		std::shared_ptr<Texture> m_sceneTexture;
 		std::shared_ptr<Texture> m_objectTexture;
 
 		bool m_renaming = false;
 		EEObjectPtr<GameObject> m_renamedObject = nullptr;
-		char m_renameBuffer[256] = { 0 };
+		char m_renameBuffer[256] = {0};
 	};
 }
 

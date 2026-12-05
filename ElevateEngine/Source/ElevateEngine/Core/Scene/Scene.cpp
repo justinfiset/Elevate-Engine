@@ -40,7 +40,9 @@ namespace Elevate
 		Init();
 	}
 
-	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene) {}
+	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene)
+	{
+	}
 
 	Scene::Scene(SceneManager* sceneManager, std::string name, SceneType type) : m_name(name), m_type(type)
 	{

@@ -103,8 +103,8 @@ export namespace Elevate
 		CameraProjection() = default;
 
 		CameraProjection(std::uint32_t width, std::uint32_t height, float near, float far)
-			: m_width(width), m_height(height), m_aspectRatio((float)m_width / (float)m_height), m_near(near), m_far(far),
-			m_isDirty(true), m_projectionMatrix(0.0f)
+			: m_width(width), m_height(height), m_aspectRatio((float)m_width / (float)m_height), m_near(near), m_far(far), m_isDirty(true),
+			  m_projectionMatrix(0.0f)
 		{
 		}
 

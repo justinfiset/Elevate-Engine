@@ -120,6 +120,27 @@ cmake --build Build/web --config Release
 
 The preset uses the Emscripten toolchain directly, so `emcmake` is not required and can override the generated build system.
 
+## Code Formatting
+
+First-party C/C++ sources are formatted with `clang-format` using the rules in `.clang-format`. Vendored libraries and generated files are ignored through `.clang-format-ignore` and the formatter script.
+
+Installing `clang-format` 19 is recommended; CI uses exactly `clang-format==19.1.5`:
+
+```bash
+python -m pip install clang-format==19.1.5
+```
+
+Formatting runs automatically before every build target. To format the whole tree manually, or to check it without changing files, use the CMake targets:
+
+```bash
+cmake --build Build/windows-msvc --target format
+cmake --build Build/windows-msvc --target format-check
+```
+
+Automatic formatting during builds can be disabled with `-DEE_FORMAT_ON_BUILD=OFF`. If `clang-format` is not on `PATH` (the Visual Studio LLVM toolchain is also detected), pass its location with `-DEE_FORMAT_EXECUTABLE=<path to clang-format>`.
+
+CI runs the same check, so run `format` before pushing if you built with automatic formatting disabled.
+
 ## Configurations
 
 The available configurations are:

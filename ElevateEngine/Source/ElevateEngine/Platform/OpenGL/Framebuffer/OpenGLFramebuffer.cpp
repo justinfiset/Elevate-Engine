@@ -27,7 +27,8 @@ namespace Elevate
 		}
 	}
 
-	OpenGLFramebuffer::OpenGLFramebuffer(const std::vector<std::shared_ptr<Texture>>& colorTextures, std::shared_ptr<Texture> depthTexture, bool depthAsRenderbuffer)
+	OpenGLFramebuffer::OpenGLFramebuffer(
+		const std::vector<std::shared_ptr<Texture>>& colorTextures, std::shared_ptr<Texture> depthTexture, bool depthAsRenderbuffer)
 	{
 		GLCheck(glGenFramebuffers(1, &m_frameBufferId));
 		Bind();
@@ -55,7 +56,7 @@ namespace Elevate
 		else
 		{
 #if defined(EE_PLATFORM_WEB)
-			GLenum drawBuffers[1] = { GL_NONE };
+			GLenum drawBuffers[1] = {GL_NONE};
 			GLCheck(glDrawBuffers(1, drawBuffers));
 #else
 			GLCheck(glDrawBuffer(GL_NONE));
@@ -66,9 +67,7 @@ namespace Elevate
 		if (depthTexture)
 		{
 			GLuint depthId = static_cast<GLuint>(reinterpret_cast<intptr_t>(depthTexture->GetNativeHandle()));
-			GLenum attachmentType = (depthTexture->GetMetadata().Format == TextureFormat::DEPTH24_STENCIL8)
-				? GL_DEPTH_STENCIL_ATTACHMENT
-				: GL_DEPTH_ATTACHMENT;
+			GLenum attachmentType = (depthTexture->GetMetadata().Format == TextureFormat::DEPTH24_STENCIL8) ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
 
 			GLCheck(glFramebufferTexture2D(GL_FRAMEBUFFER, attachmentType, GL_TEXTURE_2D, depthId, 0));
 			if (depthTexture->GetMetadata().WrapS == TextureWrap::ClampToBorder)
@@ -78,13 +77,13 @@ namespace Elevate
 				GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE));
 				GLCheck(glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE));
 #else
-				float borderColor[] = { 1.0f, 1.0f, 1.0f, 1.0f };
+				float borderColor[] = {1.0f, 1.0f, 1.0f, 1.0f};
 				GLCheck(glTexParameterfv(GL_TEXTURE_2D, GL_TEXTURE_BORDER_COLOR, borderColor));
 #endif
 				GLCheck(glBindTexture(GL_TEXTURE_2D, 0));
 			}
 
-			m_depthAttachment = FramebufferDepthAttachment{ depthTexture, false };
+			m_depthAttachment = FramebufferDepthAttachment{depthTexture, false};
 		}
 		else if (depthAsRenderbuffer)
 		{
@@ -97,7 +96,7 @@ namespace Elevate
 			GLCheck(glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, m_renderBufferId));
 			GLCheck(glBindRenderbuffer(GL_RENDERBUFFER, 0));
 
-			m_depthAttachment = FramebufferDepthAttachment{ nullptr, true };
+			m_depthAttachment = FramebufferDepthAttachment{nullptr, true};
 		}
 
 		CheckCompleteness();
@@ -139,20 +138,14 @@ namespace Elevate
 		uint32_t srcH = !m_colorAttachments.empty() ? m_colorAttachments[0].Tex->GetHeight() : 720;
 
 		bool isMagnifying = (screenWidth >= srcW) && (screenHeight >= srcH);
-		auto filterType = isMagnifying
-			? m_colorAttachments[0].Tex->GetMetadata().MagFilter
-			: m_colorAttachments[0].Tex->GetMetadata().MinFilter;
+		auto filterType = isMagnifying ? m_colorAttachments[0].Tex->GetMetadata().MagFilter : m_colorAttachments[0].Tex->GetMetadata().MinFilter;
 		GLenum filter = ToOpenGL(filterType);
 		if (filter != GL_NEAREST && filter != GL_LINEAR)
 		{
 			filter = GL_LINEAR;
 		}
 
-		GLCheck(glBlitFramebuffer(
-			0, 0, srcW, srcH,
-			0, 0, screenWidth, screenHeight,
-			GL_COLOR_BUFFER_BIT,
-			filter));
+		GLCheck(glBlitFramebuffer(0, 0, srcW, srcH, 0, 0, screenWidth, screenHeight, GL_COLOR_BUFFER_BIT, filter));
 
 		GLCheck(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 	}
@@ -198,9 +191,7 @@ namespace Elevate
 				depthTex->SetData(nullptr, meta);
 
 				GLuint depthId = static_cast<GLuint>(reinterpret_cast<intptr_t>(depthTex->GetNativeHandle()));
-				GLenum attachmentType = (meta.Format == TextureFormat::DEPTH24_STENCIL8)
-					? GL_DEPTH_STENCIL_ATTACHMENT
-					: GL_DEPTH_ATTACHMENT;
+				GLenum attachmentType = (meta.Format == TextureFormat::DEPTH24_STENCIL8) ? GL_DEPTH_STENCIL_ATTACHMENT : GL_DEPTH_ATTACHMENT;
 
 				GLCheck(glFramebufferTexture2D(GL_FRAMEBUFFER, attachmentType, GL_TEXTURE_2D, depthId, 0));
 			}
@@ -224,15 +215,11 @@ namespace Elevate
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameBufferId);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, targetID);
 
-		const GLenum drawBuffers[] = { GL_COLOR_ATTACHMENT0 };
+		const GLenum drawBuffers[] = {GL_COLOR_ATTACHMENT0};
 		glReadBuffer(GL_COLOR_ATTACHMENT0);
 		glDrawBuffers(1, drawBuffers);
 
-		glBlitFramebuffer(
-			0, 0, m_width, m_height,
-			0, 0, target.GetWidth(), target.GetHeight(),
-			GL_COLOR_BUFFER_BIT,
-			GL_LINEAR);
+		glBlitFramebuffer(0, 0, m_width, m_height, 0, 0, target.GetWidth(), target.GetHeight(), GL_COLOR_BUFFER_BIT, GL_LINEAR);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
@@ -245,11 +232,7 @@ namespace Elevate
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, m_frameBufferId);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, targetID);
 
-		glBlitFramebuffer(
-			0, 0, m_width, m_height,
-			0, 0, target.GetWidth(), target.GetHeight(),
-			GL_DEPTH_BUFFER_BIT,
-			GL_NEAREST);
+		glBlitFramebuffer(0, 0, m_width, m_height, 0, 0, target.GetWidth(), target.GetHeight(), GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 
 		glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	}
