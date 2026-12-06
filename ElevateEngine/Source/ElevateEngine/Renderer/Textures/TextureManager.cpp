@@ -1,14 +1,19 @@
 module;
 
 #include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <mutex>
 #include <memory>
 #include <vector>
 #include <filesystem>
+#include <string>
 #include <tuple>
 #include <utility>
 
 #include <stb/stb_image.h>
+
+#include "SVGRasterizer.h"
 
 #ifdef EE_PLATFORM_WEB
 #define STB_IMAGE_RESIZE_STATIC
@@ -32,6 +37,17 @@ import Elevate.Foundations.Tasks;
 
 namespace Elevate
 {
+	namespace
+	{
+		bool IsSvgPath(const std::filesystem::path& path)
+		{
+			std::string extension = path.extension().string();
+			std::transform(
+				extension.begin(), extension.end(), extension.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
+			return extension == ".svg";
+		}
+	}
+
 	TextureManager::TextureManager()
 	{
 		m_defaultTexture = Texture::CreateFromColor({1.0, 1.0, 1.0, 1.0}, "default");
@@ -49,7 +65,31 @@ namespace Elevate
 		int height = 0;
 		int channels = 0;
 
-		unsigned char* data = stbi_load(meta.Path.c_str(), &width, &height, &channels, 0);
+		unsigned char* data = nullptr;
+
+		if (IsSvgPath(meta.Path))
+		{
+			// 0 lets the rasterizer use the SVG's native size, clamped to a
+			// minimum so 24px-grid icon SVGs stay crisp at editor icon sizes.
+			const int requestedSize = static_cast<int>(std::max(meta.Width, meta.Height));
+
+			RasterizedImage rasterized;
+			if (RasterizeSVG(meta.Path.c_str(), requestedSize, rasterized))
+			{
+				data = rasterized.Pixels;
+				width = rasterized.Width;
+				height = rasterized.Height;
+				channels = rasterized.Channels;
+			}
+			else
+			{
+				CoreLogger::Warn("Failed to rasterize SVG texture: {}", meta.Path);
+			}
+		}
+		else
+		{
+			data = stbi_load(meta.Path.c_str(), &width, &height, &channels, 0);
+		}
 
 #ifdef EE_PLATFORM_WEB
 		// Large source textures make glGenerateMipmap the dominant upload cost on Web.
@@ -227,7 +267,8 @@ namespace Elevate
 
 			if (result.data)
 			{
-				stbi_image_free(result.data);
+				// stb_image and nanosvg both return malloc-allocated pixel buffers.
+				std::free(result.data);
 			}
 		}
 	}
