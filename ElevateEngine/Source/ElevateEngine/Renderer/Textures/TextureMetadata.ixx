@@ -213,5 +213,16 @@ export namespace Elevate
 		{
 			return data;
 		}
+
+		static TextureMetadata UIIcon(const uint32_t size = 48)
+		{
+			return TextureMetadataBuilder()
+				.size(size, size)
+				.Filter(TextureFilter::Linear, TextureFilter::Linear)
+				.Wrap(TextureWrap::ClampToEdge, TextureWrap::ClampToEdge)
+				.Mipmaps(false)
+				.Usage(TextureType::Diffuse)
+				.Build();
+		}
 	};
 }

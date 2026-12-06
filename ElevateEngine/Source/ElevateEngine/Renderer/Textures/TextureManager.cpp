@@ -46,6 +46,15 @@ namespace Elevate
 				extension.begin(), extension.end(), extension.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
 			return extension == ".svg";
 		}
+
+		std::string MakeTextureCacheKey(const std::string& absPath, const TextureMetadata& meta)
+		{
+			if ((meta.Width > 0 || meta.Height > 0) && IsSvgPath(absPath))
+			{
+				return absPath + "#" + std::to_string(meta.Width) + "x" + std::to_string(meta.Height);
+			}
+			return absPath;
+		}
 	}
 
 	TextureManager::TextureManager()
@@ -144,6 +153,7 @@ namespace Elevate
 		}
 
 		TextureLoadResult result;
+		result.cacheKey = MakeTextureCacheKey(meta.Path, meta);
 		result.meta = TextureMetadataBuilder(meta).size(width, height).Format(format).State(data ? TextureState::Loaded : TextureState::Failed).Build();
 
 		result.data = data;
@@ -165,7 +175,8 @@ namespace Elevate
 		TextureManager& manager = instance();
 		std::lock_guard lock(manager.m_textureMutex);
 
-		auto result = manager.m_Textures.try_emplace(texture->GetPath(), texture);
+		const std::string cacheKey = MakeTextureCacheKey(texture->GetPath(), texture->GetMetadata());
+		auto result = manager.m_Textures.try_emplace(cacheKey, texture);
 		return result.first->second;
 	}
 
@@ -202,12 +213,13 @@ namespace Elevate
 		meta.Path = absPath;
 		meta.State = TextureState::Unloaded;
 
+		const std::string cacheKey = MakeTextureCacheKey(absPath, meta);
 		TextureManager& manager = instance();
 
 		{
 			std::lock_guard lock(manager.m_textureMutex);
 
-			auto it = manager.m_Textures.find(absPath);
+			auto it = manager.m_Textures.find(cacheKey);
 			if (it != manager.m_Textures.end())
 			{
 				return it->second;
@@ -244,7 +256,7 @@ namespace Elevate
 			{
 				std::lock_guard lock(manager.m_textureMutex);
 
-				auto it = manager.m_Textures.find(result.meta.Path);
+				auto it = manager.m_Textures.find(result.cacheKey);
 				if (it != manager.m_Textures.end())
 				{
 					texture = it->second;

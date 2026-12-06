@@ -50,9 +50,10 @@ import Elevate.Editor.Widgets.InputField;
 
 Elevate::Editor::AnalyserPanel::AnalyserPanel()
 {
-	pickerIcon = Texture::CreateFromFile(Resources::Icons::Light::Adjust);
-	noneIcon = Texture::CreateFromFile(Resources::Icons::Light::Block);
-	navigateToIcon = Texture::CreateFromFile(Resources::Icons::Light::ArrowTopRight);
+	const TextureMetadata iconMeta = TextureMetadataBuilder::UIIcon(48);
+	pickerIcon = Texture::CreateFromFile(Resources::Icons::Light::Adjust, iconMeta);
+	noneIcon = Texture::CreateFromFile(Resources::Icons::Light::Block, iconMeta);
+	navigateToIcon = Texture::CreateFromFile(Resources::Icons::Light::ArrowTopRight, iconMeta);
 }
 
 void Elevate::Editor::AnalyserPanel::OnImGuiRender()

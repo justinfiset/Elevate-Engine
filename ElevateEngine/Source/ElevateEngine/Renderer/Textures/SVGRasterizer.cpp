@@ -13,11 +13,10 @@
 
 namespace
 {
-	// UI icons are commonly authored on a 24px grid but drawn at 16px logical
-	// pixels. Rendering them at 32px gives a clean 2x supersample (and matches
-	// the 32px PNG icons they replace) instead of relying on mipmaps, which
-	// ImGui's OpenGL3 backend overrides with its own GL_LINEAR sampler.
-	constexpr int kMinSvgDimension = 32;
+	// UI icons are commonly authored on a 24px grid. Defaulting to 48px
+	// gives an exact 2x integer multiple of 24px (and 3x of 16px) so grid-aligned
+	// edges stay sharp instead of hitting fractional coordinates like 32/24.
+	constexpr int kMinSvgDimension = 48;
 }
 
 namespace Elevate

@@ -73,10 +73,11 @@ namespace Elevate::Editor
 		CameraManager::SetEditorCameraProvider([]() -> Camera* { return EditorLayer::Get().GetCamera(); });
 		ScenePreviewRenderer::SetSceneManagerProvider(
 			[]() -> std::shared_ptr<SceneManager> { return Application::Get().GetServices().Resolve<SceneManager>(); });
-		m_playTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Play);
-		m_pauseTexture = Texture::CreateFromFile(Resources::Icons::Light::Pause);
-		m_stopTexture = Texture::CreateFromFile(Resources::Icons::Light::Stop);
-		m_coloredStopTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Stop);
+		const TextureMetadata iconMeta = TextureMetadataBuilder::UIIcon(48);
+		m_playTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Play, iconMeta);
+		m_pauseTexture = Texture::CreateFromFile(Resources::Icons::Light::Pause, iconMeta);
+		m_stopTexture = Texture::CreateFromFile(Resources::Icons::Light::Stop, iconMeta);
+		m_coloredStopTexture = Texture::CreateFromFile(Resources::Icons::Light::Colored::Stop, iconMeta);
 
 		ShaderManager::LoadShader("editor/billboard", "editor://Shaders/Billboard.vert", "editor://Shaders/Billboard.frag");
 

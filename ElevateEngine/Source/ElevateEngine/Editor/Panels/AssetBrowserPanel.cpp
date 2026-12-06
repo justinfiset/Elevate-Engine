@@ -152,13 +152,13 @@ namespace Elevate::Editor
 		m_isRenaming = false;
 
 		LoadExtensionsMeta();
-		m_folderTexture = Texture::CreateFromFile(m_FileMetadata["DIRECTORY"].iconPath);
+		const TextureMetadata thumbnailMeta = TextureMetadataBuilder::UIIcon(144);
+		m_folderTexture = Texture::CreateFromFile(m_FileMetadata["DIRECTORY"].iconPath, thumbnailMeta);
 
 		m_CurrentPath = GetContentRoot();
 		m_shouldUpdate = true;
 
-		TextureMetadata texMeta =
-			TextureMetadataBuilder().Filter(TextureFilter::Linear, TextureFilter::Linear).Mipmaps(false).Usage(TextureType::Diffuse).Build();
+		const TextureMetadata texMeta = TextureMetadataBuilder::UIIcon(48);
 
 		m_newFolderTexture = Texture::CreateFromFile(Resources::Icons::Light::NewFolder, texMeta);
 		m_deleteTexture = Texture::CreateFromFile(Resources::Icons::Light::Delete, texMeta);
@@ -981,7 +981,7 @@ namespace Elevate::Editor
 
 			fileItem.id = m_nextId++;
 
-			m_currentTextures[fileItem.iconPath] = Texture::CreateFromFile(fileItem.iconPath);
+			m_currentTextures[fileItem.iconPath] = Texture::CreateFromFile(fileItem.iconPath, TextureMetadataBuilder::UIIcon(144));
 			m_FileItems.push_back(fileItem);
 		}
 

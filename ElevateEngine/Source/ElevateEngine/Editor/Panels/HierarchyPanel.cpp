@@ -127,8 +127,9 @@ namespace Elevate::Editor
 
 	HierarchyPanel::HierarchyPanel()
 	{
-		m_sceneTexture = Texture::CreateFromFile(Resources::Icons::Light::Scene);
-		m_objectTexture = Texture::CreateFromFile(Resources::Icons::Light::Object);
+		const TextureMetadata iconMeta = TextureMetadataBuilder::UIIcon(48);
+		m_sceneTexture = Texture::CreateFromFile(Resources::Icons::Light::Scene, iconMeta);
+		m_objectTexture = Texture::CreateFromFile(Resources::Icons::Light::Object, iconMeta);
 	}
 
 	void HierarchyPanel::OnImGuiRender()

@@ -22,6 +22,7 @@ export namespace Elevate
 	{
 		unsigned char* data;
 		TextureMetadata meta;
+		std::string cacheKey;
 	};
 
 	class TextureManager
