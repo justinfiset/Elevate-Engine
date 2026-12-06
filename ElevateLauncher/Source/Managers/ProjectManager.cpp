@@ -44,6 +44,18 @@ namespace EL
 		RefreshProjectList();
 	}
 
+	Project* ProjectManager::GetProject(std::uint32_t projectId)
+	{
+		const auto it = std::ranges::find(m_projectList.Projects, projectId, &Project::Id);
+
+		if (it == m_projectList.Projects.end())
+		{
+			return nullptr;
+		}
+
+		return &(*it);
+	}
+
 	bool ProjectManager::CreateNewProject(const ProjectCreationProps& props)
 	{
 		// Create the project object and add it to the listd
@@ -167,7 +179,7 @@ namespace EL
 			return false;
 		}
 
-		project.Path = projectPath.parent_path().string();
+		project.Path = projectPath.string();
 
 		Elevate::Logger::Info("Selected directory: {}", projectPath.string());
 		Elevate::Logger::Info("Deserialized project name: '{}'", project.Name);
@@ -189,21 +201,15 @@ namespace EL
 
 	void ProjectManager::UpdateProjectLastOpened(std::uint32_t projectId)
 	{
-		auto it = m_projectList.Projects.end();
-		for (auto candidate = m_projectList.Projects.begin(); candidate != m_projectList.Projects.end(); ++candidate)
+		auto project = GetProject(projectId);
+
+		if (!project)
 		{
-			if (candidate->Id == projectId)
-			{
-				it = candidate;
-				break;
-			}
+			return;
 		}
 
-		if (it != m_projectList.Projects.end())
-		{
-			it->LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
-			UpdateLocalProjectList();
-		}
+		project->LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
+		UpdateLocalProjectList();
 	}
 
 	std::vector<ProjectTemplate> ProjectManager::GetProjectTemplates()
@@ -319,7 +325,7 @@ namespace EL
 
 	bool ProjectManager::IsProjectValid(const Project& project) const
 	{
-		const fs::path projectDirectory = fs::path(project.Path) / MakeDirectoryName(project.Name);
+		const fs::path projectDirectory = fs::path(project.Path);
 
 		if (!fs::is_directory(projectDirectory))
 		{

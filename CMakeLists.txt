@@ -8,7 +8,7 @@ project(ElevateEngine VERSION 1.0 LANGUAGES C CXX)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 if(WIN32)
-  set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT Sandbox)
+  set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT ElevateLauncher)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -93,6 +93,9 @@ ee_wwise_prepare()
 
 add_subdirectory(ElevateEngine)
 ee_wwise_configure_engine(ElevateEngine)
+
+add_subdirectory(ElevateLauncher)
+add_subdirectory(ElevateEditor)
 
 if(NOT EMSCRIPTEN)
   enable_testing()

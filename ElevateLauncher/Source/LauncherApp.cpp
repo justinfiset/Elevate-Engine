@@ -707,7 +707,7 @@ public:
 			return nullptr;
 		}
 
-		const std::filesystem::path projectDir = std::filesystem::path(project.Path) / project.Name;
+		const std::filesystem::path projectDir = std::filesystem::path(project.Path);
 		static constexpr std::array<const char*, 3> thumbnailFiles = {
 			"UserSettings/Thumbnail.png",
 			"thumbnail.png",

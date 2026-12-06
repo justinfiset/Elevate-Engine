@@ -29,11 +29,10 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
   ee_common_settings(${target})
 
   if(isTests)
-    set(eeProjectFolder "Tests")
+      set(eeTargetFolder "Elevate/Tests")
   else()
-    set(eeProjectFolder "User Projects")
+      set(eeTargetFolder "User Projects/${projectName}")
   endif()
-  set(eeTargetFolder "${eeProjectFolder}/${projectName}")
 
   set_target_properties(${target} PROPERTIES
     WIN32_EXECUTABLE "$<$<CONFIG:Dist>:ON>"
@@ -86,4 +85,60 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
   if(NOT isTests)
     ee_add_web_launch_target("${target}" "${projectName}" "${eeTargetFolder}")
   endif()
+endfunction()
+
+get_filename_component(
+    EE_ROOT_DIR
+    "${CMAKE_CURRENT_LIST_DIR}/.."
+    ABSOLUTE
+)
+
+function(ee_add_engine_resources target)
+    if(WIN32)
+        set(APP_ICON_PATH
+            "${EE_ROOT_DIR}/ElevateEngine/Resources/Engine/Elevate.ico"
+        )
+
+        configure_file(
+            "${EE_ROOT_DIR}/ElevateEngine/Resources/Engine/Elevate.rc.in"
+            "${CMAKE_CURRENT_BINARY_DIR}/Resources/${target}/Elevate.rc"
+            @ONLY
+        )
+
+        target_sources(${target} PRIVATE
+            "${CMAKE_CURRENT_BINARY_DIR}/Resources/${target}/Elevate.rc"
+        )
+    endif()
+endfunction()
+
+function(ee_add_application target applicationDir)
+    get_target_property(applicationSources ${target} SOURCES)
+
+    ee_source_group_tree(
+        "${applicationDir}/Source"
+        "Source"
+        ${applicationSources}
+    )
+
+    ee_common_settings(${target})
+    target_link_libraries(${target} PRIVATE ElevateEngine)
+
+    set_target_properties(${target} PROPERTIES
+        FOLDER "Elevate/${target}"
+        VS_DEBUGGER_WORKING_DIRECTORY "${applicationDir}"
+    )
+
+    if(EMSCRIPTEN)
+        include(Web)
+        ee_web_link_settings(${target} "${applicationDir}" TRUE)
+        ee_web_generate_html("${target}" "${target}")
+    endif()
+
+    ee_add_web_launch_target(
+        "${target}"
+        "${target}"
+        "Elevate/${target}"
+    )
+
+    ee_add_engine_resources(${target})
 endfunction()

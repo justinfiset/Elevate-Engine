@@ -68,7 +68,7 @@ public:
 
 		// Backpack
 		m_DemoObject = Elevate::GameObject::Create("Backpack", m_scene);
-		Elevate::Model& demoModel = m_DemoObject->AddComponent<Elevate::Model>("Content/Models/backpack.obj", material);
+		Elevate::Model& demoModel = m_DemoObject->AddComponent<Elevate::Model>("content://Models/backpack.obj", material);
 		m_DemoObject->SetScale({0.45f, 0.45f, 0.45f});
 		m_DemoObject->SetPosition({0.0f, 0.9f, -4.0f});
 		addStaticBoxCollider(m_DemoObject, glm::vec3(1.68f, 2.08f, 1.56f), glm::vec3(0.0f, 0.26f, -0.42f));

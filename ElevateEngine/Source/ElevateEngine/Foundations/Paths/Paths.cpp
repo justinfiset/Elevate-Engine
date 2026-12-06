@@ -9,6 +9,16 @@ import Elevate.Foundations.CoreLogger;
 
 namespace Elevate
 {
+	const std::filesystem::path Paths::ProjectRoot()
+	{
+		return s_projectRoot;
+	}
+
+	void Paths::SetProjectRoot(std::filesystem::path newRoot)
+	{
+		s_projectRoot = newRoot;
+	}
+
 	const std::filesystem::path Paths::Engine()
 	{
 		return EE_RESOURCE_DIR "/Engine/";
@@ -16,7 +26,7 @@ namespace Elevate
 
 	const std::filesystem::path Paths::Content()
 	{
-		return "./Content/";
+		return std::filesystem::absolute(ProjectRoot() / "Content");
 	}
 
 	const std::filesystem::path Paths::Editor()

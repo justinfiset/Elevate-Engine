@@ -10,9 +10,15 @@ export namespace Elevate
 	class Paths
 	{
 	public:
+		static const std::filesystem::path ProjectRoot();
+		static void SetProjectRoot(std::filesystem::path newRoot);
+
 		static const std::filesystem::path Engine();
 		static const std::filesystem::path Content();
 		static const std::filesystem::path Editor();
+
+	private:
+		inline static std::filesystem::path s_projectRoot{};
 	};
 
 	class PathResolver

@@ -86,6 +86,10 @@ target_include_directories(ElevateEngine PUBLIC
 
 target_link_libraries(ElevateEngine PUBLIC ElevateVendorHeaders ImGui assimp Jolt)
 
+set_target_properties(ElevateEngine PROPERTIES
+    FOLDER "Elevate"
+)
+
 if(NOT EMSCRIPTEN)
   target_link_libraries(ElevateEngine PUBLIC GLFW)
   if(WIN32)

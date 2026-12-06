@@ -32,6 +32,7 @@ namespace EL
 		std::vector<ProjectTemplate> GetProjectTemplates();
 
 		// Project Managment
+		Project* GetProject(uint32_t projectId);
 		bool CreateNewProject(const ProjectCreationProps& props);
 		bool AddProjectFromDisk(const std::string& projectDirectory);
 		void UpdateProjectLastOpened(std::uint32_t projectId);

@@ -1,5 +1,7 @@
 #include "ProjectController.h"
+
 #include "../Managers/ProjectManager.h"
+#include "../Services/Process/ProcessLauncher.h"
 
 import Elevate;
 
@@ -55,6 +57,26 @@ namespace EL
 	void ProjectController::OpenProject(std::uint32_t projectId)
 	{
 		Elevate::Logger::Info("Opening project with ID {}", projectId);
+
+		const auto project = m_manager.GetProject(projectId);
+
+		if (!project)
+		{
+			return;
+		}
+
+		// todo : remove this is a test only
+		const std::filesystem::path editorPath = R"(C:\Git\Elevate-Engine\Build\bin\Editor_Debug-windows-x86_64\ElevateEditor\ElevateEditor.exe)";
+		const std::filesystem::path projectPath = project->Path;
+
+		const bool launched = ProcessLauncher::Launch(editorPath, {"--project", projectPath.string()}, editorPath.parent_path());
+
+		if (!launched)
+		{
+			Elevate::Logger::Error("Failed to launch Elevate Editor.");
+			return;
+		}
+
 		m_manager.UpdateProjectLastOpened(projectId);
 	}
 

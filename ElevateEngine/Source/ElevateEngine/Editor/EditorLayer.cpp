@@ -381,6 +381,9 @@ namespace Elevate::Editor
 		m_sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
 		m_EditorScene = m_sceneManager->CreateScene("Editor", SceneType::EditorScene);
 
+		// Create an initial runtime scene.
+		m_sceneManager->CreateScene("Untitled", SceneType::RuntimeScene);
+
 		// Editor Camera
 		m_CameraObject = GameObject::Create("Editor Camera", m_EditorScene);
 		m_CameraObject->AddComponent<EditorCamera>(60.0f);

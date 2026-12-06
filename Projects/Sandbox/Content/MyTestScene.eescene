@@ -65,7 +65,7 @@
                 {
                     "type": "Model",
                     "properties": "{\"m_guid\":\"fe55d542-22aa-49dc-a396-b6d1bf33366f\",\"m_material\":\"e0000000-0000-0000-0000-000000000004\"}",
-                    "persistence": "-1 0.349999994 0.5 0 \"Content/Models/backpack.obj\" 4"
+                    "persistence": "-1 0.349999994 0.5 0 \"content://Models/backpack.obj\" 4"
                 },
                 {
                     "type": "Box Collider",
