@@ -34,6 +34,7 @@ namespace EL
 		// Project Managment
 		bool CreateNewProject(const ProjectCreationProps& props);
 		bool AddProjectFromDisk(const std::string& projectDirectory);
+		void UpdateProjectLastOpened(std::uint32_t projectId);
 
 		// Project List
 		void RefreshProjectList();

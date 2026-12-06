@@ -162,6 +162,25 @@ namespace EL
 		return true;
 	}
 
+	void ProjectManager::UpdateProjectLastOpened(std::uint32_t projectId)
+	{
+		auto it = m_projectList.Projects.end();
+		for (auto candidate = m_projectList.Projects.begin(); candidate != m_projectList.Projects.end(); ++candidate)
+		{
+			if (candidate->Id == projectId)
+			{
+				it = candidate;
+				break;
+			}
+		}
+
+		if (it != m_projectList.Projects.end())
+		{
+			it->LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
+			UpdateLocalProjectList();
+		}
+	}
+
 	std::vector<ProjectTemplate> ProjectManager::GetProjectTemplates()
 	{
 		if (m_templatesLoaded)

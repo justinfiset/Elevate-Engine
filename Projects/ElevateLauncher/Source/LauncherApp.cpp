@@ -765,6 +765,15 @@ public:
 		thumbnailSize = contentHeight - verticalInset;
 		const float height = contentHeight + verticalInset;
 
+		// Draw an invisible button to have a button like behavior
+		const ImVec2 cardMin = pos;
+		const ImVec2 cardMax(pos.x + maxWidth, pos.y + height);
+		const float cardActionWidth = maxWidth - optionButtonSize - padding * 2.0f;
+		ImGui::SetCursorScreenPos(cardMin);
+		ImGui::InvisibleButton("##ProjectCard", ImVec2(cardActionWidth, height));
+		const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
+		const bool hovered = ImGui::IsMouseHoveringRect(cardMin, cardMax);
+
 		const ImVec2 thumbnailMin(thumbnailLeft, pos.y + verticalInset);
 		const ImVec2 thumbnailMax(thumbnailLeft + thumbnailSize, badgeBottom);
 
@@ -824,9 +833,16 @@ public:
 		PopPopupStyle();
 
 		drawList->ChannelsSetCurrent(0);
-		drawList->AddRectFilled(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_FrameBg), 12.0f);
-		drawList->AddRect(pos, ImVec2(pos.x + maxWidth, pos.y + height), ImGui::GetColorU32(ImGuiCol_Border), 12.0f);
+		const ImVec4 backgroundColor = ImGui::GetStyleColorVec4(hovered ? ImGuiCol_FrameBgHovered : ImGuiCol_FrameBg);
+		const ImVec4 borderColor = ImGui::GetStyleColorVec4(hovered ? ImGuiCol_Border : ImGuiCol_Border);
+		drawList->AddRectFilled(cardMin, cardMax, ImGui::GetColorU32(backgroundColor), 12.0f);
+		drawList->AddRect(cardMin, cardMax, ImGui::GetColorU32(borderColor), 12.0f, 0, hovered ? 1.5f : 1.0f);
 		drawList->ChannelsMerge();
+
+		if (clicked && project.IsValid)
+		{
+			m_controller.OpenProject(project.Id);
+		}
 
 		ImGui::SetCursorScreenPos(ImVec2(pos.x, pos.y + height + padding));
 		ImGui::Dummy(ImVec2(0.0f, 0.0f));

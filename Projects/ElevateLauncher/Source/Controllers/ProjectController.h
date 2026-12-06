@@ -68,12 +68,10 @@ namespace EL
 		std::vector<ProjectTemplate> GetProjectTemplates();
 
 		// Project Managment
-		void OpenSelectedProject()
-		{
-		} // todo impl
+		void OpenProject(std::uint32_t projectId);
 		bool CreateNewProject(const ProjectCreationProps& props);
 		const std::vector<Project>& GetProjectList();
-		void RemoveProjectFromList(uint32_t projectId);
+		void RemoveProjectFromList(std::uint32_t projectId);
 		bool AddProjectFromDisk(const std::string& projectDirectory);
 
 		// Navigation

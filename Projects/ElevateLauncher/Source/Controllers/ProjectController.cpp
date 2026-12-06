@@ -52,6 +52,12 @@ namespace EL
 		return templates;
 	}
 
+	void ProjectController::OpenProject(std::uint32_t projectId)
+	{
+		Elevate::Logger::Info("Opening project with ID {}", projectId);
+		m_manager.UpdateProjectLastOpened(projectId);
+	}
+
 	bool ProjectController::CreateNewProject(const ProjectCreationProps& props)
 	{
 		m_notifications.clear();
