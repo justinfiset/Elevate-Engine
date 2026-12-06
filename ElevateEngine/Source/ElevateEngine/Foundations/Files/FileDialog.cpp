@@ -49,6 +49,7 @@ namespace Elevate
 
 	void FileDialogImpl::SetResult(const std::string& result)
 	{
+		m_isOpen = false;
 		m_hasResult = true;
 		m_result = result;
 	}
@@ -85,6 +86,11 @@ namespace Elevate
 	bool FileDialog::DisplayAndGetResult(std::string& outPath)
 	{
 		return s_impl->DisplayAndGetResult(outPath);
+	}
+
+	bool FileDialog::IsOpen()
+	{
+		return s_impl->IsOpen();
 	}
 
 	bool FileDialog::ValidateImpl()

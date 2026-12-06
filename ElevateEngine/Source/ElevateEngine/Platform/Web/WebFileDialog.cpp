@@ -33,6 +33,8 @@ namespace Elevate
 	void WebFileDialog::OpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
 		const std::string& filterDescription, bool allowMultiple)
 	{
+		MarkOpened();
+
 		IGFD::FileDialogConfig config;
 		config.path = defaultPathOrFile;
 		config.flags = ImGuiFileDialogFlags_Modal;
@@ -44,6 +46,8 @@ namespace Elevate
 	void WebFileDialog::SaveFile(
 		const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
 	{
+		MarkOpened();
+
 		IGFD::FileDialogConfig config;
 		config.path = defaultPathOrFile;
 		config.flags = ImGuiFileDialogFlags_Modal;
@@ -54,6 +58,8 @@ namespace Elevate
 
 	void WebFileDialog::SelectFolder(const std::string& title, const std::string& defaultPath)
 	{
+		MarkOpened();
+
 		IGFD::FileDialogConfig config;
 		config.path = defaultPath;
 		config.flags = ImGuiFileDialogFlags_Modal;

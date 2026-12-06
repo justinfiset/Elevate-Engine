@@ -23,14 +23,25 @@ export namespace Elevate
 
 		virtual bool DisplayAndGetResult(std::string& outPath);
 
+		virtual bool IsOpen() const
+		{
+			return m_isOpen;
+		}
+
 		bool HasResult();
 		std::string ConsumeResult();
 
 	protected:
+		void MarkOpened()
+		{
+			m_isOpen = true;
+		}
+
 		void SetResult(const std::string& result);
 
 	private:
 		bool m_hasResult = false;
+		bool m_isOpen = false;
 		std::string m_result = "";
 	};
 
@@ -46,6 +57,8 @@ export namespace Elevate
 		static std::string RequestSelectFolder(const std::string& title, const std::string& defaultPath);
 
 		static bool DisplayAndGetResult(std::string& outPath);
+
+		static bool IsOpen();
 
 	private:
 		static bool ValidateImpl();

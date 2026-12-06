@@ -1,13 +1,9 @@
 {
-    "ignore": [
-        "DS_Store", "db", 
-        "git", "gitignore",
-        "filters", "user"
-    ],
+    "ignore": ["DS_Store", "db", "git", "gitignore", "filters", "user"],
     "assets": [
         {
             "extension": "DIRECTORY",
-            "iconPath": "editor://Icons/Assets/folder.png", 
+            "iconPath": "editor://Icons/Assets/folder.png",
             "type": "DIRECTORY"
         },
         {
@@ -134,7 +130,7 @@
         },
         {
             "extension": "eescene",
-            "iconPath": "editor://Icons/Light/scene.png",
+            "iconPath": "editor://Icons/Light/scene.svg",
             "type": "SCENE",
             "r": 220,
             "g": 160,

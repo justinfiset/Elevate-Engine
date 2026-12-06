@@ -4,6 +4,7 @@
 #include <memory>
 #include <vector>
 
+#include "ProjectConfig.h"
 #include "Reflection.h"
 
 import Elevate.Renderer.Texture;
@@ -24,6 +25,14 @@ namespace EL
 		bool UsesWwise = false;
 		PROPERTY(UsesWwise);
 		END_STRUCT();
+
+		ProjectConfig GenConfig()
+		{
+			ProjectConfig config;
+			config.Name = Name;
+			config.UsesWwise = UsesWwise;
+			return config;
+		}
 	};
 
 	struct ProjectList

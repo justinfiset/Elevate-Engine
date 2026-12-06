@@ -4,6 +4,8 @@
 #include <format>
 #include <fstream>
 
+#include "../Models/ProjectConfig.h"
+
 #include "ProjectManager.h"
 
 import Elevate;
@@ -16,6 +18,26 @@ namespace EL
 	static constexpr std::string_view templateDescriptionFile = "description.txt";
 	static constexpr std::string_view templateIconFile = "icon.png";
 	static constexpr std::string_view projectConfigFile = ".eeproj";
+
+	/// <summary>
+	/// Simple function to take a project name and make a filesystem safe name
+	/// </summary>
+	/// <param name="name">The original name</param>
+	/// <returns>The new filesystem safe name</returns>
+	std::string MakeDirectoryName(std::string_view name)
+	{
+		std::string result(name);
+
+		for (char& c : result)
+		{
+			if (c == ' ')
+			{
+				c = '_';
+			}
+		}
+
+		return result;
+	}
 
 	ProjectManager::ProjectManager()
 	{
@@ -31,19 +53,21 @@ namespace EL
 		project.Id = (uint32_t)m_projectList.Projects.size();
 		project.UsesWwise = props.bUsesWwise;
 		project.LastOpened = std::format("{:%Y-%m-%dT%H:%M:%SZ}", std::chrono::system_clock::now());
-		std::string projectDir = project.Path + "/" + project.Name;
+
+		const std::string directoryName = MakeDirectoryName(project.Name);
+		const fs::path projectDir = fs::path(project.Path) / directoryName;
 
 		// Check if the given path is valid
 		if (!fs::exists(props.Path) || !fs::is_directory(props.Path))
 		{
-			Elevate::Logger::Error("The provided path is not a valid directory. : {}", projectDir);
+			Elevate::Logger::Error("The provided path is not a valid directory. : {}", projectDir.string().c_str());
 			m_lastMessage = "The provided path is not a valid directory.";
 			return false;
 		}
 
 		if (fs::exists(projectDir))
 		{
-			Elevate::Logger::Error("A directory with this path already exists. : {}", projectDir);
+			Elevate::Logger::Error("A directory with this path already exists. : {}", projectDir.string().c_str());
 			m_lastMessage = "A directory with this path already exists.";
 			return false;
 		}
@@ -65,9 +89,10 @@ namespace EL
 			// Save the project config as a .eeproj
 			Elevate::JsonSerializer serializer;
 			std::string serializedProject;
-			serializer.Serialize(project.GetProperties(), serializedProject);
 
-			const fs::path projectConfigPath = fs::path(projectDir) / projectConfigFile;
+			serializer.Serialize(project.GenConfig().GetProperties(), serializedProject);
+
+			const fs::path projectConfigPath = projectDir / projectConfigFile;
 			std::ofstream outFile(projectConfigPath);
 
 			if (outFile.is_open())
@@ -294,7 +319,7 @@ namespace EL
 
 	bool ProjectManager::IsProjectValid(const Project& project) const
 	{
-		const fs::path projectDirectory = fs::path(project.Path) / project.Name;
+		const fs::path projectDirectory = fs::path(project.Path) / MakeDirectoryName(project.Name);
 
 		if (!fs::is_directory(projectDirectory))
 		{

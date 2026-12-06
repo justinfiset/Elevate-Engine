@@ -4,6 +4,7 @@
 #include <charconv>
 #include <cstdint>
 #include <ctime>
+#include <cmath>
 #include <filesystem>
 #include <format>
 #include <functional>
@@ -66,6 +67,8 @@ private:
 	ImFont* m_subHeaderFont = nullptr;
 	ImFont* m_bigFont = nullptr;
 
+	float m_fileDialogFade = 0.0f;
+
 	std::array<LauncherButton, 2> m_projectOptions = {{{"New Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectCreation); }},
 		{"Open Project", [this]() { m_controller.SetActiveTab(LauncherTab::ProjectList); }}}};
 
@@ -115,6 +118,23 @@ public:
 		ImGui::Begin("Fullscreen Window", nullptr,
 			ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
 				ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoNavFocus);
+
+		const bool fileDialogOpen = Elevate::FileDialog::IsOpen();
+
+		ImGui::BeginDisabled(fileDialogOpen);
+
+		const float targetAlpha = fileDialogOpen ? 0.45f : 0.0f;
+		const float fadeSpeed = 5.0f;
+
+		m_fileDialogFade = std::lerp(m_fileDialogFade, targetAlpha, 1.0f - std::exp(-fadeSpeed * ImGui::GetIO().DeltaTime));
+
+		if (m_fileDialogFade > 0.005f)
+		{
+			ImGuiViewport* viewport = ImGui::GetMainViewport();
+
+			ImGui::GetForegroundDrawList()->AddRectFilled(viewport->Pos, ImVec2(viewport->Pos.x + viewport->Size.x, viewport->Pos.y + viewport->Size.y),
+				ImGui::GetColorU32(ImVec4(0.0f, 0.0f, 0.0f, m_fileDialogFade)));
+		}
 
 		// Display the loading indicator if necessary
 		if (m_controller.IsLoading() && !ImGui::IsPopupOpen("loading"))
@@ -167,6 +187,7 @@ public:
 		}
 		ImGui::EndChild();
 
+		ImGui::EndDisabled();
 		ImGui::End();
 		ImGui::PopStyleVar();
 		ImGui::PopFont();
@@ -772,7 +793,7 @@ public:
 		ImGui::SetCursorScreenPos(cardMin);
 		ImGui::InvisibleButton("##ProjectCard", ImVec2(cardActionWidth, height));
 		const bool clicked = ImGui::IsItemClicked(ImGuiMouseButton_Left);
-		const bool hovered = ImGui::IsMouseHoveringRect(cardMin, cardMax);
+		const bool hovered = !Elevate::FileDialog::IsOpen() && ImGui::IsMouseHoveringRect(cardMin, cardMax);
 
 		const ImVec2 thumbnailMin(thumbnailLeft, pos.y + verticalInset);
 		const ImVec2 thumbnailMax(thumbnailLeft + thumbnailSize, badgeBottom);
@@ -858,8 +879,9 @@ public:
 		std::string selectedPath;
 		if (Elevate::FileDialog::DisplayAndGetResult(selectedPath))
 		{
-			if (m_controller.AddProjectFromDisk(selectedPath))
+			if (!selectedPath.empty())
 			{
+				m_controller.AddProjectFromDisk(selectedPath);
 			}
 		}
 

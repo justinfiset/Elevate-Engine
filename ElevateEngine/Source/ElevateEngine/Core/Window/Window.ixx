@@ -23,10 +23,10 @@ export namespace Elevate
 
 	struct WindowProps
 	{
-		std::string Title;
-		unsigned int Width;
-		unsigned int Height;
-		bool VSync;
+		std::string Title = "Elevate Game";
+		unsigned int Width = 1920;
+		unsigned int Height = 1080;
+		bool VSync = false;
 
 		WindowProps() : Title("ElevateEngine Dev"), Width(1280), Height(720), VSync(false)
 		{
