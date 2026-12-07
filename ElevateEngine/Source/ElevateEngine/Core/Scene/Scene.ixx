@@ -54,6 +54,16 @@ export namespace Elevate
 			return m_type;
 		}
 
+		const std::string& GetSkyboxPath() const
+		{
+			return m_skyboxPath;
+		}
+
+		void SetSkyboxPath(const std::string& skyboxPath)
+		{
+			m_skyboxPath = skyboxPath;
+		}
+
 		uint32_t GetRegistryId();
 		ComponentRegistry& GetComponentRegistry();
 
@@ -87,6 +97,9 @@ export namespace Elevate
 
 		SceneType m_type;
 		PROPERTY(m_type);
+
+		std::string m_skyboxPath;
+		PROPERTY(m_skyboxPath);
 
 		// Component registry id for all entt::entity
 		uint32_t m_registryId;

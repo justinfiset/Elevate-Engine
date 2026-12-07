@@ -39,7 +39,7 @@ export namespace Elevate
 			EmplaceContext<Elevate::SceneLighting>();
 			auto& env = EmplaceContext<Elevate::SceneEnvironment>();
 
-			env.SetCubemap("engine://Cubemap/default.sky");
+			env.SetSkybox("engine://Cubemap/default.sky");
 
 			const float distance = (k_radius / std::sin(glm::radians(k_fovDeg * 0.5f))) * k_margin;
 			const float pitch = glm::radians(k_pitchDeg);
@@ -67,10 +67,10 @@ export namespace Elevate
 			dirLightObj->SetPosition(lightPos);
 			dirLightObj->SetRotation({k_lightPitchDeg, k_lightYawDeg, 0.0f});
 
-			auto ground = GameObject::Create(std::string(k_groundName), sharedThis);
-			ground->AddComponent<Model>(PrimitiveType::Plane);
-			ground->SetPosition({0.0f, -k_radius, 0.0f});
-			ground->SetScale({k_groundSize, 1.0f, k_groundSize});
+			//auto ground = GameObject::Create(std::string(k_groundName), sharedThis);
+			//ground->AddComponent<Model>(PrimitiveType::Plane);
+			//ground->SetPosition({0.0f, -k_radius, 0.0f});
+			//ground->SetScale({k_groundSize, 1.0f, k_groundSize});
 		}
 
 		void SetPreviewMaterial(const std::shared_ptr<Material>& material)
@@ -102,7 +102,7 @@ export namespace Elevate
 
 		static constexpr float k_fovDeg = 60.0f;
 		static constexpr float k_radius = 1.0f;
-		static constexpr float k_margin = 1.25f;
+		static constexpr float k_margin = 1.1f;
 		static constexpr float k_pitchDeg = 15.0f;
 
 		static constexpr float k_lightPitchDeg = -40.0f;

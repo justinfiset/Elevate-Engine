@@ -25,13 +25,56 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
 
   ee_source_group_tree("${projectDir}/Source" "Source" ${projectSources})
 
-  add_executable(${target} ${projectSources})
-  ee_common_settings(${target})
-
   if(isTests)
       set(eeTargetFolder "Elevate/Tests")
   else()
       set(eeTargetFolder "User Projects/${projectName}")
+  endif()
+
+  add_executable(${target} ${projectSources})
+  ee_common_settings(${target})
+
+  # Reflected project types (components, objects, enums) are registered through
+  # static initializers in the project sources. The standalone editor is a
+  # different executable, so those initializers would otherwise never run when
+  # it loads a project scene. Build the project sources into a static library
+  # that the editor whole-archives. The entry source (the one defining
+  # CreateApplication) is excluded: linking it would add a second main() and a
+  # duplicate CreateApplication to the editor.
+  if(NOT isTests)
+    set(projectGameSources "")
+    set(projectEntrySource "")
+    foreach(projectSource IN LISTS projectSources)
+      if(projectSource MATCHES "\\.cpp$")
+        file(READ "${projectSource}" projectSourceContents)
+        if(projectSourceContents MATCHES "CreateApplication")
+          set(projectEntrySource "${projectSource}")
+        else()
+          list(APPEND projectGameSources "${projectSource}")
+        endif()
+      endif()
+    endforeach()
+
+    list(LENGTH projectGameSources projectGameSourceCount)
+    if(projectEntrySource AND projectGameSourceCount GREATER 0)
+      set(projectGameTarget "${target}_Game")
+      add_library(${projectGameTarget} STATIC ${projectGameSources})
+      ee_common_settings(${projectGameTarget})
+      target_compile_definitions(${projectGameTarget} PRIVATE EE_NO_SOUNDENGINE)
+      target_link_libraries(${projectGameTarget} PUBLIC ElevateEngine)
+      target_include_directories(${projectGameTarget} PUBLIC
+        "${projectDir}/Source"
+      )
+      set_target_properties(${projectGameTarget} PROPERTIES
+        FOLDER "${eeTargetFolder}"
+      )
+
+      if(useSoundEngine AND ee_wwise_enabled)
+        target_compile_definitions(${projectGameTarget} PRIVATE EE_USES_WWISE)
+      endif()
+
+      set_property(GLOBAL APPEND PROPERTY EE_PROJECT_GAME_LIBRARIES ${projectGameTarget})
+    endif()
   endif()
 
   set_target_properties(${target} PROPERTIES
@@ -109,6 +152,20 @@ function(ee_add_engine_resources target)
             "${CMAKE_CURRENT_BINARY_DIR}/Resources/${target}/Elevate.rc"
         )
     endif()
+endfunction()
+
+# Forces every object file of a static library into the link, so the static
+# initializers that register reflected types are not discarded.
+function(ee_link_whole_archive target library)
+  if(MSVC)
+    target_link_options(${target} PRIVATE "/WHOLEARCHIVE:$<TARGET_FILE:${library}>")
+  elseif(APPLE)
+    target_link_options(${target} PRIVATE "-Wl,-force_load,$<TARGET_FILE:${library}>")
+  else()
+    target_link_options(${target} PRIVATE
+      "-Wl,--whole-archive" "$<TARGET_FILE:${library}>" "-Wl,--no-whole-archive"
+    )
+  endif()
 endfunction()
 
 function(ee_add_application target applicationDir)

@@ -31,6 +31,7 @@ import Elevate.Core.Types.TypeRegistry;
 import Elevate.Foundations.Bytes;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Guid;
+import Elevate.Foundations.Paths;
 import Elevate.Serialization.JsonSerializer;
 import Elevate.Serialization.PropertyField;
 
@@ -68,9 +69,13 @@ namespace Elevate
 		{
 			Guid SceneGuid;
 			std::string Name;
+			std::string SkyboxPath;
 			std::vector<ObjectRecord> Objects;
 			std::optional<EditorViewRecord> EditorView;
 		};
+
+		SceneSerializer::EnvironmentLoader s_environmentLoader = nullptr;
+		SceneSerializer::EnvironmentPathGetter s_environmentPathGetter = nullptr;
 
 		void AddStringMember(rapidjson::Value& object, const char* name, const std::string& value, Allocator& allocator)
 		{
@@ -308,6 +313,7 @@ namespace Elevate
 			}
 
 			ReadStringMember(document, "name", out.Name);
+			ReadStringMember(document, "skybox", out.SkyboxPath);
 
 			std::string sceneGuidString;
 			if (ReadStringMember(document, "guid", sceneGuidString))
@@ -401,6 +407,12 @@ namespace Elevate
 		}
 	}
 
+	void SceneSerializer::SetEnvironmentCallbacks(EnvironmentLoader loader, EnvironmentPathGetter pathGetter)
+	{
+		s_environmentLoader = loader;
+		s_environmentPathGetter = pathGetter;
+	}
+
 	bool SceneSerializer::SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view)
 	{
 		rapidjson::Document document;
@@ -412,6 +424,16 @@ namespace Elevate
 		AddStringMember(document, "guid", scene.GetGuid().ToString(), allocator);
 		AddStringMember(document, "name", scene.GetName(), allocator);
 		AddStringMember(document, "type", std::to_string(static_cast<int>(scene.GetType())), allocator);
+
+		std::string skyboxPath = s_environmentPathGetter ? s_environmentPathGetter(scene) : std::string{};
+		if (skyboxPath.empty())
+		{
+			skyboxPath = scene.GetSkyboxPath();
+		}
+		if (!skyboxPath.empty())
+		{
+			AddStringMember(document, "skybox", PathResolver::ToVirtualPath(skyboxPath), allocator);
+		}
 
 		rapidjson::Value objects(rapidjson::kArrayType);
 		std::vector<ObjectRecord> records;
@@ -544,6 +566,13 @@ namespace Elevate
 		}
 
 		ClearScene(scene);
+
+		const std::string normalizedSkybox = record.SkyboxPath.empty() ? std::string{} : PathResolver::ToVirtualPath(record.SkyboxPath);
+		scene.SetSkyboxPath(normalizedSkybox);
+		if (s_environmentLoader)
+		{
+			s_environmentLoader(scene, normalizedSkybox);
+		}
 
 		std::vector<std::shared_ptr<GameObject>> createdObjects;
 		createdObjects.reserve(record.Objects.size());

@@ -28,6 +28,7 @@ import Elevate.Foundations.Bytes;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Enums;
 import Elevate.Foundations.Guid;
+import Elevate.Foundations.Paths;
 import Elevate.Foundations.Services;
 import Elevate.Renderer.Texture;
 import Elevate.Serialization.ISerializer;

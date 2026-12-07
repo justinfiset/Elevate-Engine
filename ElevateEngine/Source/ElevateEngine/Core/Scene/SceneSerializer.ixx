@@ -22,6 +22,11 @@ export namespace Elevate
 	class SceneSerializer
 	{
 	public:
+		using EnvironmentLoader = void (*)(Scene& scene, const std::string& skyboxPath);
+		using EnvironmentPathGetter = std::string (*)(const Scene& scene);
+
+		static void SetEnvironmentCallbacks(EnvironmentLoader loader, EnvironmentPathGetter pathGetter);
+
 		static bool SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view = nullptr);
 		static bool LoadFromFile(const std::string& path, Scene& scene, std::optional<EditorViewRecord>* outView = nullptr);
 

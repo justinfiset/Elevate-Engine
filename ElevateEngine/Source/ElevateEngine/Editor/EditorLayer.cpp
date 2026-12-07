@@ -19,6 +19,7 @@ import Elevate.Core.Application;
 import Elevate.Core.Scene;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
+import Elevate.Core.Events.ApplicationEvent;
 import Elevate.Core.Events.KeyEvent;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Guid;
@@ -381,8 +382,12 @@ namespace Elevate::Editor
 		m_sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
 		m_EditorScene = m_sceneManager->CreateScene("Editor", SceneType::EditorScene);
 
-		// Create an initial runtime scene.
-		m_sceneManager->CreateScene("Untitled", SceneType::RuntimeScene);
+		// Create an initial runtime scene with a camera so Play is usable before
+		// a scene has been opened. Loading a scene replaces this object.
+		const std::shared_ptr<Scene> runtimeScene = m_sceneManager->CreateScene("Untitled", SceneType::RuntimeScene);
+		const std::shared_ptr<GameObject> runtimeCamera = GameObject::Create("Camera", runtimeScene);
+		runtimeCamera->SetPosition({0.0f, 1.0f, 5.0f});
+		runtimeCamera->AddComponent<Camera>();
 
 		// Editor Camera
 		m_CameraObject = GameObject::Create("Editor Camera", m_EditorScene);
@@ -427,11 +432,30 @@ namespace Elevate::Editor
 
 		m_EditorScene->UpdateScene();
 
+		// UpdateScene gates runtime scenes on the game context, so this only
+		// ticks while Play is active.
+		if (auto runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+		{
+			runtimeScene->UpdateScene();
+		}
+
 		ExecuteStack(); // Execute the command buffer
 	}
 
 	void EditorLayer::OnRender()
 	{
+		if (!Renderer::HasMainFrameBegun())
+		{
+			if (auto runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+			{
+				if (Camera* cam = CameraManager::GetCurrent())
+				{
+					Renderer::BeginFrame(runtimeScene, *cam);
+					runtimeScene->RenderScene();
+				}
+			}
+		}
+
 		EditorRenderer::BeginFrame();
 
 		// Rendering the editor grid
@@ -696,6 +720,23 @@ namespace Elevate::Editor
 			}
 			break;
 		}
+		case EventType::GameContextChanged:
+		{
+			// Play starts the runtime scene's lifecycle. Without this the
+			// components never run Awake/Start, so no physics bodies are
+			// recreated after Application flushes them and the player falls
+			// through the ground.
+			auto& contextEvent = static_cast<GameContextEvent&>(event);
+			if (contextEvent.GetNewState() == GameContextState::Runtime)
+			{
+				if (std::shared_ptr<Scene> runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+				{
+					runtimeScene->OnAwake();
+					runtimeScene->OnStart();
+				}
+			}
+			break;
+		}
 		case EventType::WindowClose:
 		{
 			// Persist the editor state while every panel is still alive. This
@@ -712,6 +753,19 @@ namespace Elevate::Editor
 		if (m_EditorScene)
 		{
 			m_EditorScene->Notify(event);
+		}
+
+		// Runtime components (input, camera look, ...) must receive events
+		// while playing, just like they do in the standalone game. Context
+		// changes are always forwarded so components can release input when
+		// Play stops or pauses.
+		if (auto runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+		{
+			const bool isContextChange = event.GetEventType() == EventType::GameContextChanged;
+			if (isContextChange || Application::GetGameState() != GameContextState::EditorMode)
+			{
+				runtimeScene->Notify(event);
+			}
 		}
 	}
 

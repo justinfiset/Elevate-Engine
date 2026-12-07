@@ -103,3 +103,16 @@ if(NOT EMSCRIPTEN)
 endif()
 
 include(ProjectDiscovery)
+
+# The standalone editor opens projects whose reflected components live in the
+# project's own sources. Whole-archive their game libraries so those component
+# registrations are available when the editor loads a project scene.
+get_property(eeProjectGameLibraries GLOBAL PROPERTY EE_PROJECT_GAME_LIBRARIES)
+if(TARGET ElevateEditor AND eeProjectGameLibraries)
+  foreach(projectGameLibrary IN LISTS eeProjectGameLibraries)
+    if(TARGET ${projectGameLibrary})
+      target_link_libraries(ElevateEditor PRIVATE ${projectGameLibrary})
+      ee_link_whole_archive(ElevateEditor ${projectGameLibrary})
+    endif()
+  endforeach()
+endif()

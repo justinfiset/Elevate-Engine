@@ -1,8 +1,9 @@
 {
-    "right": "content://Skybox/mountain-skyboxes/Teide/posx.jpg",
-    "left": "content://Skybox/mountain-skyboxes/Teide/negx.jpg",
-    "up": "content://Skybox/mountain-skyboxes/Teide/posy.jpg",
-    "down": "content://Skybox/mountain-skyboxes/Teide/negy.jpg",
-    "front": "content://Skybox/mountain-skyboxes/Teide/posz.jpg",
-    "back": "content://Skybox/mountain-skyboxes/Teide/negz.jpg"
+    "m_guid": "9c2e4b81-7d3f-4a5c-8e61-2b4d9f1a3c02",
+    "m_right": "content://Skybox/mountain-skyboxes/Teide/posx.jpg",
+    "m_left": "content://Skybox/mountain-skyboxes/Teide/negx.jpg",
+    "m_up": "content://Skybox/mountain-skyboxes/Teide/posy.jpg",
+    "m_down": "content://Skybox/mountain-skyboxes/Teide/negy.jpg",
+    "m_front": "content://Skybox/mountain-skyboxes/Teide/posz.jpg",
+    "m_back": "content://Skybox/mountain-skyboxes/Teide/negz.jpg"
 }

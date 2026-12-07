@@ -25,5 +25,6 @@ export namespace Elevate
 	{
 	public:
 		static std::filesystem::path Resolve(std::string_view virtualPath);
+		static std::string ToVirtualPath(const std::filesystem::path& path);
 	};
 }

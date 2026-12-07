@@ -72,7 +72,7 @@ Elevate::Cubemap* Elevate::Cubemap::CreateFromFile(const std::string& filePath)
 		PathResolver::Resolve(doc["up"].GetString()).string(), PathResolver::Resolve(doc["down"].GetString()).string(),
 		PathResolver::Resolve(doc["front"].GetString()).string(), PathResolver::Resolve(doc["back"].GetString()).string()};
 
-	return new Cubemap(paths, resolvedPath.string());
+	return new Cubemap(paths, PathResolver::ToVirtualPath(filePath));
 }
 
 std::string Elevate::Cubemap::GetFilePath() const

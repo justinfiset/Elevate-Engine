@@ -100,6 +100,7 @@ export namespace Elevate
 		static void PushRenderState(const RenderState& newState);
 
 		static const RendererStorage& GetFrameData();
+		static bool HasMainFrameBegun();
 
 		static Framebuffer& GetMainFramebuffer();
 		static Framebuffer& GetDirectionalFrameBuffer(uint32_t index);

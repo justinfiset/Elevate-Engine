@@ -1,8 +1,9 @@
 {
-    "right": "content://Skybox/mountain-skyboxes/Maskonaive/right.jpg",
-    "left": "content://Skybox/mountain-skyboxes/Maskonaive/left.jpg",
-    "up": "content://Skybox/mountain-skyboxes/Maskonaive/top.jpg",
-    "down": "content://Skybox/mountain-skyboxes/Maskonaive/bottom.jpg",
-    "front": "content://Skybox/mountain-skyboxes/Maskonaive/back.jpg",
-    "back": "content://Skybox/mountain-skyboxes/Maskonaive/front.jpg"
+    "m_guid": "3f9a1c72-6b4e-4d8a-9f12-7c5e8a3b4d01",
+    "m_right": "content://Skybox/mountain-skyboxes/Maskonaive/right.jpg",
+    "m_left": "content://Skybox/mountain-skyboxes/Maskonaive/left.jpg",
+    "m_up": "content://Skybox/mountain-skyboxes/Maskonaive/top.jpg",
+    "m_down": "content://Skybox/mountain-skyboxes/Maskonaive/bottom.jpg",
+    "m_front": "content://Skybox/mountain-skyboxes/Maskonaive/back.jpg",
+    "m_back": "content://Skybox/mountain-skyboxes/Maskonaive/front.jpg"
 }

@@ -139,12 +139,13 @@ namespace Elevate
 		if (m_primitiveType < 0 && m_modelPath.empty())
 			return {};
 
-		const MaterialPtr material = m_material;
-		const MaterialID materialId = material ? material->GetID() : EE_DEFAULT_MATERIAL;
-
+		// Material references are serialized through the reflected m_material
+		// GUID. Runtime material ids are only valid for the process that created
+		// them, so writing one here would make a saved scene load a different
+		// material (or the default one) in another process such as the editor.
 		std::ostringstream out;
 		out << m_primitiveType << ' ' << std::setprecision(9) << m_capsuleRadius << ' ' << m_capsuleHalfHeight << ' ' << m_capsuleCenterY << ' '
-			<< std::quoted(m_modelPath) << ' ' << materialId;
+			<< std::quoted(m_modelPath);
 		return out.str();
 	}
 
@@ -178,13 +179,14 @@ namespace Elevate
 		// hide the shader's checkerboard fallback.
 		(void)m_material.get();
 
-		if (hasMaterialId)
+		// The reflected m_material GUID is the canonical reference and must win
+		// over the trailing runtime id, which is only unique inside the process
+		// that created it. Keep the id as a fallback for older scene files that
+		// were saved before the material reference was serialized.
+		if (!m_material)
 		{
-			SetMaterial(MaterialRegistry::GetMaterial(static_cast<MaterialID>(materialId)));
-		}
-		else if (!m_material)
-		{
-			SetMaterial(MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
+			MaterialPtr material = hasMaterialId ? MaterialRegistry::GetMaterial(static_cast<MaterialID>(materialId)) : nullptr;
+			SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
 		}
 
 		m_primitiveType = primitiveType;

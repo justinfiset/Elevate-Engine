@@ -12,6 +12,7 @@ module;
 #include <cctype>
 #include <tuple>
 #include <utility>
+#include <variant>
 
 module Elevate.Renderer.Materials.Material;
 
@@ -26,6 +27,7 @@ import Elevate.Core.Types.TypeRegistry;
 
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Shaders;
+import Elevate.Serialization.PropertyField;
 
 namespace Elevate
 {
@@ -54,6 +56,45 @@ namespace Elevate
 		BuildUniformStorage();
 	}
 
+	void Material::SetFromProperties(const PropertySet& props)
+	{
+		// Resolve the shader asset before building the layout so the material's
+		// uniforms are part of the properties that can be restored from disk.
+		for (const PropertyField& prop : props)
+		{
+			if (prop.Name != "m_shaderAsset")
+				continue;
+
+			if (const auto* guid = std::get_if<std::string>(&prop.Value); guid && !guid->empty())
+			{
+				m_shaderAsset.SetGuid(Guid::FromString(*guid));
+				ResolveShader();
+			}
+			break;
+		}
+
+		// GetLayout() only exposes uniforms that were explicitly set. Mark the
+		// ones present in the saved properties as defined so the layout can
+		// restore them instead of silently dropping them on load.
+		if (m_shader)
+		{
+			const auto& uniforms = m_shader->GetLayout();
+			for (const auto& uniform : uniforms)
+			{
+				if (uniform.Index >= m_definedUniforms.size())
+					continue;
+
+				const auto it = std::find_if(props.begin(), props.end(), [&uniform](const PropertyField& prop) { return prop.Name == uniform.Name; });
+				if (it != props.end())
+				{
+					m_definedUniforms[uniform.Index] = true;
+				}
+			}
+		}
+
+		EEObject::SetFromProperties(props);
+	}
+
 	TypeLayout Material::GetLayout() const
 	{
 		ResolveShader();
@@ -71,7 +112,7 @@ namespace Elevate
 
 		allFields.push_back(shaderAssetField);
 
-		if (m_shader)
+		if (m_shader && m_shaderAsset)
 		{
 			const auto& layout = m_shader->GetLayout();
 
@@ -87,12 +128,16 @@ namespace Elevate
 					continue;
 				}
 
-				if (uniform.Index >= m_definedUniforms.size() || !m_definedUniforms[uniform.Index])
-				{
-					continue;
-				}
-
 				TypeField field(uniform.Name, uniform.Type, m_buffer.data() + uniform.Offset);
+				field.isColor = true; // We can't make the diff between vectors and colors.
+				field.onChanged = [this, index = uniform.Index]()
+				{
+					if (index < m_definedUniforms.size())
+					{
+						m_definedUniforms[index] = true;
+					}
+				};
+
 				allFields.push_back(field);
 			}
 		}
@@ -108,11 +153,15 @@ namespace Elevate
 	std::shared_ptr<Texture> Material::GetTextureForUniform(const std::string& uniformName) const
 	{
 		if (m_textures.empty())
+		{
 			return nullptr;
+		}
 
 		auto it = m_textures.find(uniformName);
 		if (it != m_textures.end())
+		{
 			return it->second;
+		}
 
 		static auto containsCaseless = [](std::string_view str, std::string_view sub)
 		{ return std::search(str.begin(), str.end(), sub.begin(), sub.end(), [](char a, char b) { return ::tolower(a) == ::tolower(b); }) != str.end(); };

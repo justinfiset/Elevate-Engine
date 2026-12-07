@@ -13,3 +13,5 @@ include("${CMAKE_CURRENT_SOURCE_DIR}/Dependencies/CLI11.cmake")
 target_link_libraries(ElevateEditor PRIVATE
     CLI11::CLI11
 )
+
+ee_link_whole_archive(ElevateEditor ElevateEngine)

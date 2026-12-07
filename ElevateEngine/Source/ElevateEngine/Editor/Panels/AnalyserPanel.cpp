@@ -292,15 +292,25 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 		break;
 	case EngineDataType::Float3:
 		if (field.isColor)
-			changed = ImGui::ColorEdit3(field.GetDisplayName().c_str(), (float*)(field.data));
+		{
+			constexpr ImGuiColorEditFlags colorFlags = ImGuiColorEditFlags_HDR;
+			changed = ImGui::ColorEdit3(field.GetDisplayName().c_str(), (float*)(field.data), colorFlags);
+		}
 		else
+		{
 			changed = ImGui::InputFloat3(field.GetDisplayName().c_str(), (float*)(field.data));
+		}
 		break;
 	case EngineDataType::Float4:
 		if (field.isColor)
-			changed = ImGui::ColorEdit4(field.GetDisplayName().c_str(), (float*)(field.data));
+		{
+			constexpr ImGuiColorEditFlags colorFlags = ImGuiColorEditFlags_HDR;
+			changed = ImGui::ColorEdit4(field.GetDisplayName().c_str(), (float*)(field.data), colorFlags);
+		}
 		else
+		{
 			changed = ImGui::InputFloat4(field.GetDisplayName().c_str(), (float*)(field.data));
+		}
 		break;
 
 	case EngineDataType::Bool:
@@ -504,6 +514,11 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 	if (!field.tooltip.empty())
 	{
 		ImGui::SetItemTooltip("%s", field.tooltip.c_str());
+	}
+
+	if (changed)
+	{
+		field.NotifyChanged();
 	}
 
 	return changed;

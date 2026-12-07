@@ -34,7 +34,8 @@ public:
 
 		auto& lighting = m_scene->EmplaceContext<Elevate::SceneLighting>();
 		auto& env = m_scene->EmplaceContext<Elevate::SceneEnvironment>();
-		env.SetCubemap("content://Cubemap/teide_reflections.sky");
+		env.SetSkybox("content://Cubemap/teide_reflections.sky");
+		m_scene->SetSkyboxPath("content://Cubemap/teide_reflections.sky");
 		// TODO impl dans un API a part entiere
 		//tinyfd_messageBox(
 		//    "Erreur",

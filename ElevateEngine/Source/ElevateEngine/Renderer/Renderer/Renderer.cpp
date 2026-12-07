@@ -15,10 +15,12 @@ module;
 module Elevate.Renderer.Renderer;
 
 import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Guid;
 
 import Elevate.Core.Scene;
 
 import Elevate.Renderer.Cubemap;
+import Elevate.Renderer.Scene.Environment;
 import Elevate.Renderer.Commands.RenderBucket;
 import Elevate.Renderer.Framebuffers;
 import Elevate.Renderer.Materials.Material;
@@ -79,6 +81,7 @@ namespace Elevate
 	std::shared_ptr<Shader> Renderer::s_compositionShader;
 
 	static bool s_isStateCacheValid = false;
+	static bool s_mainFrameBegun = false;
 
 	std::unique_ptr<RendererAPI> Renderer::CreateAPI()
 	{
@@ -93,6 +96,70 @@ namespace Elevate
 		Material::SetRendererBindings(&Renderer::BindShader, &Renderer::BindTexture);
 		Framebuffer::SetRendererFunctions(&Renderer::SetViewport, &Renderer::SetClearColor, &Renderer::Clear);
 		SceneLighting::SetShaderBinder(&Renderer::BindShader);
+		SceneSerializer::SetEnvironmentCallbacks(
+			[](Scene& scene, const std::string& skyboxPath)
+			{
+				if (!scene.TryGetContext<SceneLighting>())
+				{
+					scene.EmplaceContext<SceneLighting>();
+				}
+
+				if (skyboxPath.empty())
+				{
+					if (auto* env = scene.TryGetContext<SceneEnvironment>())
+					{
+						env->ClearSkybox();
+					}
+					return;
+				}
+
+				SceneEnvironment* env = scene.TryGetContext<SceneEnvironment>();
+				if (!env)
+				{
+					env = &scene.EmplaceContext<SceneEnvironment>();
+				}
+
+				auto looksLikeGuid = [](const std::string& s) -> bool
+				{
+					if (s.size() != 36)
+					{
+						return false;
+					}
+					for (size_t i = 0; i < s.size(); ++i)
+					{
+						const char c = s[i];
+						if (i == 8 || i == 13 || i == 18 || i == 23)
+						{
+							if (c != '-')
+							{
+								return false;
+							}
+						}
+						else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+						{
+							return false;
+						}
+					}
+					return true;
+				};
+
+				if (looksLikeGuid(skyboxPath))
+				{
+					env->SetSkybox(Guid::FromString(skyboxPath));
+				}
+				else
+				{
+					env->SetSkybox(skyboxPath);
+				}
+			},
+			[](const Scene& scene) -> std::string
+			{
+				if (auto* env = const_cast<Scene&>(scene).TryGetContext<SceneEnvironment>())
+				{
+					return env->GetSkyboxPath();
+				}
+				return {};
+			});
 
 		s_API = Renderer::CreateAPI();
 
@@ -307,6 +374,10 @@ namespace Elevate
 		s_API->ClearTextureBindings();
 
 		s_renderTarget = target;
+		if (!target)
+		{
+			s_mainFrameBegun = true;
+		}
 
 		// The editor resizes the main framebuffer to the Game view. Keep the
 		// active camera's aspect in sync with the buffer it will actually be
@@ -349,7 +420,7 @@ namespace Elevate
 			s_data.CascadeSplitDepths[i] = nearPlane + (currentFar * (farPlane - nearPlane));
 		}
 
-		s_data.ActiveCubemap = environment ? environment->cubemap.get() : nullptr;
+		s_data.ActiveCubemap = environment ? environment->GetCubemap() : nullptr;
 	}
 
 	void Renderer::RenderFrame()
@@ -381,6 +452,12 @@ namespace Elevate
 #endif
 
 		ClearStack();
+		s_mainFrameBegun = false;
+	}
+
+	bool Renderer::HasMainFrameBegun()
+	{
+		return s_mainFrameBegun;
 	}
 
 	void Renderer::Present(uint32_t width, uint32_t height)

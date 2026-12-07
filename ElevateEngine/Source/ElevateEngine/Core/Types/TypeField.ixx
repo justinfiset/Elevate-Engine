@@ -29,6 +29,8 @@ export namespace Elevate
 		const char* targetTypeKey = nullptr;
 		std::vector<TypeField> children;
 
+		std::function<void()> onChanged;
+
 		EngineDataType elementType = EngineDataType::Custom;
 		std::vector<TypeField> elementChildren;
 
@@ -96,6 +98,14 @@ export namespace Elevate
 		std::type_index GetTargetType() const;
 
 		void UseInstance(const void* instancePtr);
+
+		void NotifyChanged() const
+		{
+			if (onChanged)
+			{
+				onChanged();
+			}
+		}
 
 		inline const std::string& GetDisplayName() const
 		{
