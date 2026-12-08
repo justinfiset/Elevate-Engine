@@ -41,9 +41,20 @@ export namespace Elevate
 			m_revision++;
 		}
 
+		bool IsDirty() const
+		{
+			return m_revision != m_savedRevision;
+		}
+
+		void MarkSaved()
+		{
+			m_savedRevision = m_revision;
+		}
+
 	private:
 		std::string m_explicitName = "";
 		std::uint64_t m_revision = 0;
+		std::uint64_t m_savedRevision = m_revision;
 
 		END_OBJECT_CUSTOM();
 		DECLARE_AUTO_OBJECT_LAYOUT();

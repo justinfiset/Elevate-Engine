@@ -56,12 +56,40 @@ export namespace Elevate
 
 		TypeLayout GetLayout() const override
 		{
-			return TypeLayout(this, "Transform",
-				{{"Positon", EngineDataType::Float3, &position}, {"Rotation", EngineDataType::Float3, &rotation}, {"Scale", EngineDataType::Float3, &scale}});
+			std::vector<TypeField> fields;
+
+			const auto addField = [this, &fields](const char* name, EngineDataType type, const void* member)
+			{
+				const size_t offset = static_cast<const char*>(member) - reinterpret_cast<const char*>(this);
+
+				TypeField field(name, type, offset);
+				field.data = member;
+
+				field.onChanged = [this]() { m_isDirty = true; };
+
+				fields.push_back(std::move(field));
+			};
+
+			addField("Position", EngineDataType::Float3, &position);
+
+			// Expose the quaternion as editable Euler angles.
+			m_EulerRotation = GetRotation();
+
+			TypeField rotationField("Rotation", EngineDataType::Float3, &m_EulerRotation);
+
+			rotationField.onChanged = [this]() { const_cast<Transform*>(this)->SetRotation(m_EulerRotation); };
+
+			fields.push_back(std::move(rotationField));
+
+			addField("Scale", EngineDataType::Float3, &scale);
+
+			return TypeLayout(this, "Transform", fields);
 		}
 
 	private:
-		bool m_isDirty = true;
+		mutable bool m_isDirty = true;
+
+		mutable glm::vec3 m_EulerRotation{0.0f};
 
 		glm::vec3 position{0.0f};
 		glm::quat rotation{1.0f, 0.0f, 0.0f, 0.0f};

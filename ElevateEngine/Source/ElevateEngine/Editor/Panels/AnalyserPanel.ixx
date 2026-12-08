@@ -46,11 +46,15 @@ export namespace Elevate::Editor
 		void DrawCategoryMenu(const CategoryMenu& menu, std::weak_ptr<GameObject> obj);
 
 		std::vector<std::type_index> m_alredyAddedComponents;
+		std::weak_ptr<EEObject> m_previousSelection;
 
 		std::map<Component*, const void*> m_textureCache;
 		std::shared_ptr<Texture> pickerIcon;
 		std::shared_ptr<Texture> noneIcon;
 		std::shared_ptr<Texture> navigateToIcon;
+
+		bool m_saveFailed = false;
+		bool m_hasSavedChanges = false;
 	};
 }
 

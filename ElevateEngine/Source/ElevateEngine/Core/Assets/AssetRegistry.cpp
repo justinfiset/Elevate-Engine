@@ -11,6 +11,7 @@ module;
 #include <tuple>
 #include <utility>
 #include <vector>
+#include <fstream>
 
 #include <rapidjson/filereadstream.h>
 #include <rapidjson/document.h>
@@ -200,6 +201,112 @@ namespace Elevate
 		{
 			UnregisterAsset(it->second);
 		}
+	}
+
+	bool AssetRegistry::SaveAsset(const std::shared_ptr<Asset>& asset)
+	{
+		if (!asset)
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Cannot save a null asset.");
+			return false;
+		}
+
+		const Guid guid = ResolveAlias(asset->GetGuid());
+		auto it = s_indexedAssets.find(guid);
+
+		if (it == s_indexedAssets.end())
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Asset {} is not registered.", guid.ToString());
+			return false;
+		}
+
+		AssetEntry& entry = it->second;
+
+		if (!entry.isOnDisk || entry.FilePath.empty())
+		{
+			CoreLogger::Warn("(AssetRegistry::SaveAsset): Asset '{}' has no disk location. Use Save As instead.", entry.AssetName);
+			return false;
+		}
+
+		if (entry.TypeIndex != asset->GetTypeIndex())
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Asset type does not match its registry entry.");
+			return false;
+		}
+
+		// Nothing to do if the asset has not changed.
+		if (!asset->IsDirty())
+		{
+			return true;
+		}
+
+		// Serialize the asset.
+		JsonSerializer serializer;
+		std::string content;
+
+		if (!serializer.Serialize(asset->GetProperties(), content))
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Failed to serialize asset '{}'.", entry.AssetName);
+			return false;
+		}
+
+		std::ofstream outFile(entry.FilePath, std::ios::binary | std::ios::trunc);
+
+		if (!outFile.is_open())
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Failed to open '{}' for writing.", entry.FilePath.string());
+			return false;
+		}
+
+		outFile.write(content.data(), static_cast<std::streamsize>(content.size()));
+		outFile.flush();
+
+		if (!outFile.good())
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Failed to write asset '{}'.", entry.FilePath.string());
+			return false;
+		}
+
+		outFile.close();
+
+		if (outFile.fail())
+		{
+			CoreLogger::Error("(AssetRegistry::SaveAsset): Failed to close asset file '{}'.", entry.FilePath.string());
+			return false;
+		}
+
+		entry.Instance = asset;
+		entry.isLoaded = true;
+
+		asset->MarkSaved();
+		CoreLogger::Info("Saved asset '{}'.", entry.AssetName);
+
+		return true;
+	}
+
+	bool AssetRegistry::SaveAll()
+	{
+		bool success = true;
+
+		for (auto& [guid, entry] : s_indexedAssets)
+		{
+			if (!entry.isLoaded || !entry.Instance)
+			{
+				continue;
+			}
+
+			if (!entry.Instance->IsDirty())
+			{
+				continue;
+			}
+
+			if (!SaveAsset(entry.Instance))
+			{
+				success = false;
+			}
+		}
+
+		return success;
 	}
 
 	void AssetRegistry::_Init()

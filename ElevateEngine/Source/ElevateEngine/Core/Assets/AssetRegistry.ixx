@@ -115,6 +115,10 @@ export namespace Elevate
 		static void UnregisterAsset(const Guid& guid);
 		static void UnregisterAssetByPath(const std::filesystem::path& path);
 
+		// Asset saving
+		static bool SaveAsset(const std::shared_ptr<Asset>& asset);
+		static bool SaveAll();
+
 	protected:
 		void _Init();
 		void RefreshFromDisk();

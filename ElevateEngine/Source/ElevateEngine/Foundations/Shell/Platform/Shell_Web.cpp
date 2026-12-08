@@ -2,7 +2,6 @@ module;
 
 #ifdef EE_PLATFORM_WEB
 #include <string>
-#include <emscripten.h>
 #endif
 
 module Elevate.Foundations.Shell;
@@ -22,6 +21,12 @@ namespace Elevate::Shell::Native
 
 		EM_ASM({ window.open(UTF8ToString($0), '_blank'); }, target.c_str());
 		return true;
+	}
+
+	bool OpenInFileExplorer(const std::string& target)
+	{
+		CoreLogger::Warn("Opening paths in a file explorer is not supported on Web: {}", target);
+		return false;
 	}
 }
 #endif
