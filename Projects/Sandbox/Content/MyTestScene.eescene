@@ -29,7 +29,7 @@
             "components": [
                 {
                     "type": "Model",
-                    "properties": "{\"m_guid\":\"2ec40870-8d2c-42fc-a86b-e5e45893c549\",\"m_material\":\"8a7b6c5d-4e3f-42a1-b0c9-d8e7f6a5b4c3\"}",
+                    "properties": "{\"m_guid\":\"2ec40870-8d2c-42fc-a86b-e5e45893c549\",\"m_material\":\"8a7b6c5d-4e3f-42a1-b0c9-d8e7f6a5b4c3\",\"m_modelAsset\":\"00000000-0000-0000-0000-000000000000\"}",
                     "persistence": "0 0.349999994 0.5 0 \"\""
                 },
                 {
@@ -65,7 +65,7 @@
             "components": [
                 {
                     "type": "Model",
-                    "properties": "{\"m_guid\":\"fe55d542-22aa-49dc-a396-b6d1bf33366f\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\"}",
+                    "properties": "{\"m_guid\":\"fe55d542-22aa-49dc-a396-b6d1bf33366f\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\",\"m_modelAsset\":\"88c2cd03-65d7-4ac1-a152-cf7e9be426ae\"}",
                     "persistence": "-1 0.349999994 0.5 0 \"content://Models/backpack.obj\""
                 },
                 {
@@ -121,14 +121,14 @@
                 0.7071067094802856
             ],
             "scale": [
-                20.694133758544922,
                 1.0,
-                0.9999999403953552
+                1.0,
+                1.0
             ],
             "components": [
                 {
                     "type": "Model",
-                    "properties": "{\"m_guid\":\"fe0b0bc7-22d8-4777-bbf1-1b560e1d0e61\",\"m_material\":\"d0dbe3f4-ad45-4313-880a-77ab969141e1\"}",
+                    "properties": "{\"m_guid\":\"fe0b0bc7-22d8-4777-bbf1-1b560e1d0e61\",\"m_material\":\"d0dbe3f4-ad45-4313-880a-77ab969141e1\",\"m_modelAsset\":\"00000000-0000-0000-0000-000000000000\"}",
                     "persistence": "0 0.349999994 0.5 0 \"\""
                 },
                 {
@@ -191,7 +191,7 @@
             "components": [
                 {
                     "type": "Model",
-                    "properties": "{\"m_guid\":\"7d6a03f9-b26a-400c-ab48-ea2ad392b2be\",\"m_material\":\"d0dbe3f4-ad45-4313-880a-77ab969141e1\"}",
+                    "properties": "{\"m_guid\":\"7d6a03f9-b26a-400c-ab48-ea2ad392b2be\",\"m_material\":\"d0dbe3f4-ad45-4313-880a-77ab969141e1\",\"m_modelAsset\":\"00000000-0000-0000-0000-000000000000\"}",
                     "persistence": "6 0.349999994 0.5 0 \"\""
                 },
                 {
@@ -211,18 +211,18 @@
             "position": [
                 -2.838444709777832,
                 1.8512310981750488,
-                -0.9737643003463745
+                -0.9737643003463744
             ],
             "rotation": [
                 0.0,
                 0.003510295646265149,
                 0.0,
-                0.9999938607215881
+                0.999993860721588
             ],
             "scale": [
-                0.9999542236328125,
+                0.9999542236328124,
                 1.0,
-                0.9999542236328125
+                0.9999542236328124
             ],
             "components": [
                 {
@@ -262,7 +262,7 @@
             "components": [
                 {
                     "type": "Model",
-                    "properties": "{\"m_guid\":\"c0f33d2c-03a6-44b7-a1e1-ce7c1e90d860\",\"m_material\":\"902868a5-21ec-4133-aba8-e52c6ba78688\"}",
+                    "properties": "{\"m_guid\":\"c0f33d2c-03a6-44b7-a1e1-ce7c1e90d860\",\"m_material\":\"902868a5-21ec-4133-aba8-e52c6ba78688\",\"m_modelAsset\":\"00000000-0000-0000-0000-000000000000\"}",
                     "persistence": "5 0.349999994 0.5 -0.850000024 \"\""
                 }
             ]
@@ -293,19 +293,55 @@
                     "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448}"
                 }
             ]
+        },
+        {
+            "guid": "9542dafb-685a-4b87-819a-8a89eeb914d1",
+            "name": "Physic Sphere",
+            "parent": "",
+            "position": [
+                0.0,
+                1.6315674781799316,
+                0.8193643689155579
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                0.5,
+                0.5,
+                0.5
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"8bf08812-6713-4385-bedd-d0ecf490f5a7\",\"m_material\":\"d0dbe3f4-ad45-4313-880a-77ab969141e1\",\"m_modelAsset\":\"00000000-0000-0000-0000-000000000000\"}",
+                    "persistence": "1 0.349999994 0.5 0 \"\""
+                },
+                {
+                    "type": "Sphere Collider",
+                    "properties": "{\"m_guid\":\"09427b49-1f54-4001-af6d-ac16bce5c3d2\",\"m_IsTrigger\":false,\"m_Center\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_Shape\":{\"m_Radius\":0.5}}"
+                },
+                {
+                    "type": "Rigidbody",
+                    "properties": "{\"m_guid\":\"9774cde7-d119-46cb-85b7-fb39f6576ada\",\"m_data\":{\"m_type\":0,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                }
+            ]
         }
     ],
     "editorView": {
         "position": [
-            -1.9191750288009644,
-            2.9578311443328857,
-            1.9260655641555786
+            -0.9239580631256104,
+            2.9128830432891846,
+            -0.880145251750946
         ],
         "rotation": [
-            -0.29003438353538513,
-            -0.1206846684217453,
-            -0.03689703345298767,
-            0.9486590623855591
+            0.003990544471889734,
+            -0.9523141384124756,
+            -0.3048384487628937,
+            -0.012466446496546268
         ]
     }
 }

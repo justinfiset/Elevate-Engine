@@ -1,6 +1,7 @@
 module;
 
 #include <typeinfo>
+#include <optional>
 #include <memory>
 #include <string>
 #include <type_traits>
@@ -40,6 +41,9 @@ export namespace Elevate::Editor
 
 		void InitUI();
 
+		void StartPlayMode();
+		void StopPlayMode();
+
 		virtual void OnAttach() override;
 		virtual void Cleanup() override;
 		// virtual void OnDetach() {}
@@ -53,11 +57,6 @@ export namespace Elevate::Editor
 		{
 			return m_EditorScene;
 		}
-		inline std::weak_ptr<EEObject> GetSelectedObject()
-		{
-			return m_SelectedObject;
-		}
-		void SelectObject(const EEObjectPtr<EEObject>& newSelection);
 
 		inline static EditorLayer& Get()
 		{
@@ -101,8 +100,6 @@ export namespace Elevate::Editor
 
 		std::shared_ptr<GameObject> m_CameraObject;
 
-		std::weak_ptr<EEObject> m_SelectedObject;
-
 		// Editor Scene
 		std::shared_ptr<Scene> m_EditorScene;
 
@@ -118,6 +115,7 @@ export namespace Elevate::Editor
 		std::string m_pendingSceneOpenPath;
 		std::string m_sceneToOpenAfterSave;
 		bool m_openScenePrompt = false;
+		std::optional<std::string> m_runtimeSceneSnapshot;
 
 		static EditorLayer* s_Instance;
 	};

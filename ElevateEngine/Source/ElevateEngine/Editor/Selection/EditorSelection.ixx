@@ -13,7 +13,16 @@ export namespace Elevate::Editor
 	class Selection
 	{
 	public:
-		static bool IsSelected(const GameObject* gameObject);
+		static bool SelectObject(const EEObjectPtr<EEObject>& newSelection);
 		static std::weak_ptr<EEObject> GetSelectedObject();
+		static bool IsSelected(const GameObject* gameObject);
+
+		static void LockSelection();
+		static void UnlockSelection();
+		static bool IsSelectionLocked();
+
+	private:
+		static inline std::weak_ptr<EEObject> s_SelectedObject;
+		static inline bool s_IsLocked = false;
 	};
 }

@@ -43,6 +43,7 @@ import Elevate.Serialization.JsonSerializer;
 // Input
 import Elevate.Input;
 // Editor
+import Elevate.Editor.Selection;
 import Elevate.Editor.Resources;
 import Elevate.Editor.Layer;
 import Elevate.Editor.Widgets.ContextMenu;
@@ -160,6 +161,7 @@ namespace Elevate::Editor
 
 		const TextureMetadata texMeta = TextureMetadataBuilder::UIIcon(48);
 
+		m_backTexture = Texture::CreateFromFile(Resources::Icons::Light::ArrowTopLeft, texMeta);
 		m_newFolderTexture = Texture::CreateFromFile(Resources::Icons::Light::NewFolder, texMeta);
 		m_deleteTexture = Texture::CreateFromFile(Resources::Icons::Light::Delete, texMeta);
 		m_renameTexture = Texture::CreateFromFile(Resources::Icons::Light::Rename, texMeta);
@@ -261,7 +263,7 @@ namespace Elevate::Editor
 		{
 			ImGui::PushID(index);
 			ImGui::BeginGroup();
-			ImGui::ImageButton("back", (ImTextureID)m_folderTexture->GetNativeHandle(), buttonSize);
+			ImGui::ImageButton("back", (ImTextureID)m_backTexture->GetNativeHandle(), buttonSize);
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
@@ -269,7 +271,7 @@ namespace Elevate::Editor
 				m_shouldUpdate = true;
 			}
 
-			ImGui::TextWrapped("../");
+			ImGui::TextWrapped("Go Back");
 
 			ImGui::EndGroup();
 			ImGui::PopID();
@@ -839,7 +841,7 @@ namespace Elevate::Editor
 		if (entry && entry->Instance)
 		{
 			EEObjectPtr<EEObject> eeObject(entry->Instance);
-			EditorLayer::Get().SelectObject(eeObject);
+			Selection::SelectObject(eeObject);
 		}
 	}
 
@@ -850,10 +852,24 @@ namespace Elevate::Editor
 		try
 		{
 			Guid guid = AssetRegistry::GetPathGuid(fsPath);
+			const fs::path sidecarPath = AssetRegistry::GetSidecarPathFor(fsPath);
 
 			fs::remove(fsPath);
 
 			AssetRegistry::UnregisterAssetByPath(fsPath);
+
+			// A source-backed asset keeps its identity in a sidecar that shares
+			// the source base name. Deleting the source without the sidecar
+			// would leave orphaned metadata behind.
+			if (!sidecarPath.empty())
+			{
+				std::error_code removeError;
+				fs::remove(sidecarPath, removeError);
+				if (removeError)
+				{
+					CoreLogger::Error("Failed to remove metadata '{}': {}", sidecarPath.string(), removeError.message());
+				}
+			}
 
 			if (guid.IsValid())
 			{
@@ -889,9 +905,32 @@ namespace Elevate::Editor
 			return;
 		}
 
+		const fs::path oldSidecarPath = AssetRegistry::GetSidecarPathFor(oldPath);
+		fs::path newSidecarPath;
+		if (!oldSidecarPath.empty())
+		{
+			newSidecarPath = newPath;
+			newSidecarPath.replace_extension(oldSidecarPath.extension());
+		}
+
+		if (!oldSidecarPath.empty() && fs::exists(oldSidecarPath) && fs::exists(newSidecarPath))
+		{
+			CoreLogger::Error("Cannot rename '{}' : metadata '{}' already exists.", item.name, newSidecarPath.filename().string());
+			m_isRenaming = false;
+			return;
+		}
+
 		try
 		{
 			fs::rename(oldPath, newPath);
+
+			// Keep the sidecar paired with the renamed source so the asset GUID
+			// and import settings survive the move.
+			if (!oldSidecarPath.empty() && fs::exists(oldSidecarPath))
+			{
+				fs::rename(oldSidecarPath, newSidecarPath);
+			}
+
 			AssetRegistry::UpdateAssetPath(oldPath, newPath);
 			m_shouldUpdate = true;
 			CoreLogger::Info("Renamed '{}' to '{}'", item.name, newPath.filename().string());

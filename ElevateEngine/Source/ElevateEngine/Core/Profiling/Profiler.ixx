@@ -49,9 +49,19 @@ export namespace Elevate
 			return &m_Frames.at(index);
 		}
 
+		static bool CanGetFrame()
+		{
+			return !m_Frames.empty();
+		}
+
 		static const ProfilerFrame* GetLastFrame()
 		{
-			return GetFrame(GetFrameCount() - 1);
+			if (m_Frames.empty())
+			{
+				return nullptr;
+			}
+
+			return &m_Frames.back();
 		}
 
 	private:

@@ -11,6 +11,7 @@ export module Elevate.Core.Transform.Transform;
 import Elevate.Foundations.Data;
 import Elevate.Core.Types.ITypeLayoutProvider;
 import Elevate.Core.Types.TypeLayout;
+import Elevate.Core.Types.TypeField;
 
 export namespace Elevate
 {

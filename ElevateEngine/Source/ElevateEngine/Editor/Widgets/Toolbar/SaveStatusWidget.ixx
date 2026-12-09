@@ -11,7 +11,7 @@ import Elevate.Editor.Widgets.ToolbarButton;
 
 export namespace Elevate::Editor::Widgets
 {
-	inline bool DrawSaveButton(bool hasUnsavedChanges, const std::function<void()>& onSave, bool saveFailed = false)
+	inline bool DrawSaveButton(bool hasUnsavedChanges, const std::function<void()>& onSave, bool saveFailed = false, bool displayLabel = false)
 	{
 		const auto& iconPath = saveFailed		   ? Resources::Icons::Light::SaveFailed
 							   : hasUnsavedChanges ? Resources::Icons::Light::SavePending
@@ -21,11 +21,21 @@ export namespace Elevate::Editor::Widgets
 
 		ToolbarButtonOptions options;
 		options.IconPath = iconPath;
-		options.Label = "Save";
+
+		if (displayLabel)
+		{
+			options.Label = "Save";
+			options.Size = ImVec2(138.0f, 40.0f);
+		}
+		else
+		{
+			options.Size = ImVec2(40.0f, 40.0f);
+		}
+
 		options.Tooltip = tooltip;
 		options.IconSize = 24.0f;
 		options.IconTextSpacing = 9.0f;
-		options.Size = ImVec2(138.0f, 40.0f);
+
 		options.Enabled = hasUnsavedChanges;
 		options.ID = "SaveButton";
 

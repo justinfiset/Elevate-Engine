@@ -1,29 +1,33 @@
+
 module;
 
 #include <imgui.h>
+
+#include <memory>
+#include <string_view>
 #include <vector>
 
 export module Elevate.Editor.Panels.ProfilerPanel;
 
-import Elevate.Editor.Panels.EditorPanel;
+// Core
 import Elevate.Core.Profiling;
+// Editor
+import Elevate.Editor.Resources;
+import Elevate.Editor.Panels.EditorPanel;
+import Elevate.Editor.Widgets.ToolbarButton;
 
 export namespace Elevate::Editor
 {
 	class ProfilerPanel : public EditorPanel
 	{
 	public:
-		ProfilerPanel()
-		{
-		}
-
-		virtual ~ProfilerPanel()
-		{
-		}
+		ProfilerPanel() = default;
+		virtual ~ProfilerPanel() = default;
 
 		void ToggleRecording()
 		{
-			// todo : impl
+			// TODO: Implement recording toggle.
+			m_isRecording = !m_isRecording;
 		}
 
 		void CaptureFrame()
@@ -33,6 +37,7 @@ export namespace Elevate::Editor
 
 		void Clear()
 		{
+			m_frames.clear();
 		}
 
 		void OnImGuiRender() override
@@ -46,24 +51,44 @@ export namespace Elevate::Editor
 			ImGui::End();
 		}
 
+	private:
 		void DrawToolbar()
 		{
-			if (ImGui::Button(m_isRecording ? "Pause" : "Start"))
-			{
-				ToggleRecording();
-			}
+			constexpr float buttonSize = 40.0f;
+			constexpr float iconSize = 22.0f;
+
+			Widgets::ToolbarButtonOptions recordingOptions;
+			recordingOptions.IconPath = m_isRecording ? Resources::Icons::Light::Pause : Resources::Icons::Light::Play;
+			recordingOptions.Tooltip = m_isRecording ? "Pause recording" : "Start recording";
+			recordingOptions.IconSize = iconSize;
+			recordingOptions.Size = ImVec2(buttonSize, buttonSize);
+			recordingOptions.ID = "ToggleRecording";
+
+			Widgets::ToolbarButton(recordingOptions, [this]() { ToggleRecording(); });
 
 			ImGui::SameLine();
-			if (ImGui::Button("Capture Frame"))
-			{
-				CaptureFrame();
-			}
+
+			Widgets::ToolbarButtonOptions captureOptions;
+			captureOptions.Enabled = Profiler::CanGetFrame();
+			captureOptions.IconPath = Resources::Icons::Light::PhotoCamera;
+			captureOptions.Tooltip = "Capture current frame";
+			captureOptions.IconSize = iconSize;
+			captureOptions.Size = ImVec2(buttonSize, buttonSize);
+			captureOptions.ID = "CaptureFrame";
+
+			Widgets::ToolbarButton(captureOptions, [this]() { CaptureFrame(); });
 
 			ImGui::SameLine();
-			if (ImGui::Button("Clear"))
-			{
-				Clear();
-			}
+
+			Widgets::ToolbarButtonOptions clearOptions;
+			clearOptions.Enabled = !m_frames.empty();
+			clearOptions.IconPath = Resources::Icons::Light::Delete;
+			clearOptions.Tooltip = "Clear captured frames";
+			clearOptions.IconSize = iconSize;
+			clearOptions.Size = ImVec2(buttonSize, buttonSize);
+			clearOptions.ID = "ClearFrames";
+
+			Widgets::ToolbarButton(clearOptions, [this]() { Clear(); });
 
 			ImGui::Separator();
 		}

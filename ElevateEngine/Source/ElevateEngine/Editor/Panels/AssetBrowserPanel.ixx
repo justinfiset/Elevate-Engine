@@ -149,6 +149,7 @@ export namespace Elevate::Editor
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_currentTextures;
 		std::vector<std::string> m_ignoredExtensions;
 		std::shared_ptr<Texture> m_folderTexture;
+		std::shared_ptr<Texture> m_backTexture;
 
 		std::vector<FileItem> m_FileItems;
 		std::unordered_map<std::string, FileMetadata> m_FileMetadata;

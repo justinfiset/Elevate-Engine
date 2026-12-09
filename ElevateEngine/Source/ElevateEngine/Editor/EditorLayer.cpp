@@ -38,6 +38,7 @@ import Elevate.Renderer.Materials.Material;
 // Input
 import Elevate.Input;
 // Editor
+import Elevate.Editor.Selection;
 import Elevate.Editor.Camera;
 import Elevate.Editor.Commands.GameobjectCommand;
 import Elevate.Editor.Renderer;
@@ -98,6 +99,37 @@ namespace Elevate::Editor
 #ifdef EE_USES_WWISE
 		CreatePanel<WwiseBrowserPanel>();
 #endif // #ifdef EE_USES_WWISE
+	}
+
+	void EditorLayer::StartPlayMode()
+	{
+		if (std::shared_ptr<Scene> runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+		{
+			m_runtimeSceneSnapshot = SceneSerializer::SerializeToMemory(*runtimeScene.get());
+
+			if (!m_runtimeSceneSnapshot)
+			{
+				CoreLogger::Error("EditorLayer: failed to capture runtime scene snapshot.");
+				return;
+			}
+		}
+
+		ProjectThumbnailCapture::Capture();
+		m_scenePanel->RequestFocus();
+		Application::SetGameState(GameContextState::Runtime);
+	}
+
+	void EditorLayer::StopPlayMode()
+	{
+		Application::SetGameState(GameContextState::EditorMode);
+
+		if (std::shared_ptr<Scene> runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
+		{
+			if (!SceneSerializer::LoadFromMemory(*m_runtimeSceneSnapshot, *runtimeScene))
+			{
+				CoreLogger::Error("EditorLayer: failed to restore runtime scene snapshot.");
+			}
+		}
 	}
 
 	namespace
@@ -467,7 +499,7 @@ namespace Elevate::Editor
 
 		m_EditorScene->RenderScene();
 
-		std::shared_ptr<EEObject> lockedObj = m_SelectedObject.lock();
+		std::shared_ptr<EEObject> lockedObj = Selection::GetSelectedObject().lock();
 		if (lockedObj)
 		{
 			if (auto gameObject = std::dynamic_pointer_cast<GameObject>(lockedObj))
@@ -492,18 +524,10 @@ namespace Elevate::Editor
 		{
 			if (ImGui::BeginMenu("File"))
 			{
-				// TODO IMPL. FEATURES
-				// TODO handle projects
-				if (ImGui::MenuItem("New project"))
+				if (ImGui::MenuItem("New scene"))
 				{
 					ProjectThumbnailCapture::Capture();
-					RequestSaveSettings();
-					// todo implement
-				}
-				if (ImGui::MenuItem("Open project"))
-				{
-					ProjectThumbnailCapture::Capture();
-					RequestSaveSettings();
+					RequestSaveScene();
 					// todo implement
 				}
 				if (ImGui::MenuItem("Save scene"))
@@ -640,6 +664,7 @@ namespace Elevate::Editor
 		bool canPlay = CameraManager::GetRuntime() != nullptr;
 		ImTextureID playTexID = isPlaying ? (ImTextureID)m_pauseTexture->GetNativeHandle() : (ImTextureID)m_playTexture->GetNativeHandle();
 		ImGui::BeginDisabled(!isPlaying && !canPlay);
+
 		if (ImGui::ImageButton(isPlaying ? "Pause" : "Play", playTexID, ImVec2(32, 32)))
 		{
 			if (isPlaying)
@@ -648,21 +673,23 @@ namespace Elevate::Editor
 			}
 			else
 			{
-				ProjectThumbnailCapture::Capture();
-				m_scenePanel->RequestFocus();
-				Application::SetGameState(GameContextState::Runtime);
+				StartPlayMode();
 			}
 		}
 		ImGui::EndDisabled();
 
 		ImGui::SameLine();
+
 		bool isInEditorMode = Application::GetGameState() == GameContextState::EditorMode;
 		ImTextureID stopTexID = isInEditorMode ? (ImTextureID)m_stopTexture->GetNativeHandle() : (ImTextureID)m_coloredStopTexture->GetNativeHandle();
+
 		ImGui::BeginDisabled(isInEditorMode);
+
 		if (ImGui::ImageButton("Stop", stopTexID, ImVec2(32, 32)))
 		{
-			Application::SetGameState(GameContextState::EditorMode);
+			StopPlayMode();
 		}
+
 		ImGui::EndDisabled();
 		ImGui::End();
 
@@ -680,7 +707,7 @@ namespace Elevate::Editor
 
 			if (ke.GetKeyCode() == KeyCode::Delete)
 			{
-				if (auto lockedObj = m_SelectedObject.lock())
+				if (auto lockedObj = Selection::GetSelectedObject().lock())
 				{
 					if (auto gameObj = std::dynamic_pointer_cast<GameObject>(lockedObj))
 					{
@@ -722,12 +749,9 @@ namespace Elevate::Editor
 		}
 		case EventType::GameContextChanged:
 		{
-			// Play starts the runtime scene's lifecycle. Without this the
-			// components never run Awake/Start, so no physics bodies are
-			// recreated after Application flushes them and the player falls
-			// through the ground.
 			auto& contextEvent = static_cast<GameContextEvent&>(event);
-			if (contextEvent.GetNewState() == GameContextState::Runtime)
+			auto state = contextEvent.GetNewState();
+			if (state == GameContextState::Runtime)
 			{
 				if (std::shared_ptr<Scene> runtimeScene = m_sceneManager ? m_sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr)
 				{
@@ -735,13 +759,13 @@ namespace Elevate::Editor
 					runtimeScene->OnStart();
 				}
 			}
+			else if (state == GameContextState::EditorMode)
+			{
+			}
 			break;
 		}
 		case EventType::WindowClose:
 		{
-			// Persist the editor state while every panel is still alive. This
-			// runs before Application::Exit(), so a later abrupt teardown cannot
-			// lose the last browsed folder or scene.
 			ProjectThumbnailCapture::CaptureNow();
 			RequestSaveSettings();
 			break;
@@ -772,18 +796,6 @@ namespace Elevate::Editor
 	EditorCamera* EditorLayer::GetCamera()
 	{
 		return m_CameraObject->GetComponent<EditorCamera>();
-	}
-
-	void EditorLayer::SelectObject(const EEObjectPtr<EEObject>& newSelection)
-	{
-		if (newSelection)
-		{
-			m_SelectedObject = newSelection.ToWeak();
-		}
-		else
-		{
-			m_SelectedObject.reset();
-		}
 	}
 }
 

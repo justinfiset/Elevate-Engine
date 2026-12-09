@@ -19,6 +19,7 @@ import Elevate.Core.Scene;
 import Elevate.Renderer.Texture;
 
 import Elevate.Editor.Panels.EditorPanel;
+import Elevate.Core.Objects.Object;
 
 export namespace Elevate::Editor
 {
@@ -29,6 +30,7 @@ export namespace Elevate::Editor
 		void OnImGuiRender() override;
 
 	private:
+		void RenderSelectionToolbar(const std::shared_ptr<EEObject>& selected);
 		void RenderComponent(Component* component);
 		void RenderComponentLayout(const TypeLayout& layout, Component* component = nullptr);
 		bool RenderField(const TypeField& field);

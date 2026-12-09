@@ -16,6 +16,7 @@ import Elevate.Core.Application;
 import Elevate.Core.Scene;
 import Elevate.Core.Objects.ObjectPtr;
 // Editor
+import Elevate.Editor.Selection;
 import Elevate.Editor.Resources;
 import Elevate.Editor.Layer;
 import Elevate.Editor.Widgets.ContextMenu;
@@ -32,7 +33,7 @@ namespace Elevate::Editor
 			nodeFlags |= ImGuiTreeNodeFlags_Leaf;
 		}
 
-		if (object.get() == EditorLayer::Get().GetSelectedObject().lock().get())
+		if (object.get() == Selection::GetSelectedObject().lock().get())
 		{
 			nodeFlags |= ImGuiTreeNodeFlags_Selected;
 		}
@@ -85,9 +86,9 @@ namespace Elevate::Editor
 			{
 				if (ImGui::MenuItem("Delete"))
 				{
-					if (EditorLayer::Get().GetSelectedObject().lock().get() == object.get())
+					if (Selection::GetSelectedObject().lock().get() == object.get())
 					{
-						EditorLayer::Get().SelectObject(nullptr);
+						Selection::SelectObject(nullptr);
 					}
 					object->Destroy();
 				}
@@ -105,7 +106,7 @@ namespace Elevate::Editor
 
 		if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen())
 		{
-			EditorLayer::Get().SelectObject(object);
+			Selection::SelectObject(object);
 		}
 
 		if (open)
@@ -163,7 +164,7 @@ namespace Elevate::Editor
 		{
 			if (ImGui::IsMouseClicked(ImGuiMouseButton_Left))
 			{
-				EditorLayer::Get().SelectObject(nullptr);
+				Selection::SelectObject(nullptr);
 			}
 		}
 		ImGui::End();

@@ -40,16 +40,19 @@ import Elevate.Core.Assets.AssetRegistry;
 // Renderer
 import Elevate.Renderer.Texture;
 // Editor
+import Elevate.Editor.Selection;
 import Elevate.Editor.Resources;
 import Elevate.Editor.Layer;
 import Elevate.Editor.Types.EditorTypeTrait;
 import Elevate.Editor.Commands.ComponentCommand;
 import Elevate.Editor.Panels.AssetBrowserPanel;
 // Widgets
+import Elevate.Editor.Widgets.LockButton;
 import Elevate.Editor.Widgets.CollapsingHeader;
 import Elevate.Editor.Widgets.InputField;
 import Elevate.Editor.Widgets.SaveStatus;
 import Elevate.Editor.Widgets.ToolbarButton;
+import Elevate.Theme;
 
 Elevate::Editor::AnalyserPanel::AnalyserPanel()
 {
@@ -65,7 +68,7 @@ void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 
 	ImGui::Begin("Analyse");
 
-	std::shared_ptr<EEObject> selected = EditorLayer::Get().GetSelectedObject().lock();
+	std::shared_ptr<EEObject> selected = Selection::GetSelectedObject().lock();
 
 	const bool selectionChanged = m_previousSelection.lock() != selected;
 
@@ -83,10 +86,10 @@ void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 		obj = std::dynamic_pointer_cast<GameObject>(selected);
 	}
 
+	RenderSelectionToolbar(selected);
+
 	if (obj)
 	{
-		Widgets::InputField("Name: ", obj->GetName());
-
 		// Serialisation of the tranform and all other components
 		glm::vec4 color = EECategory("Transform").GetCategoryColor() * 0.6f;
 
@@ -156,7 +159,7 @@ void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 				InsertCategory(root, pair.second);
 			}
 
-			std::shared_ptr<EEObject> obj = EditorLayer::Get().GetSelectedObject().lock();
+			std::shared_ptr<EEObject> obj = Selection::GetSelectedObject().lock();
 			if (auto gameObject = std::dynamic_pointer_cast<GameObject>(obj))
 			{
 				for (auto& cat : root.childs)
@@ -171,69 +174,7 @@ void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 	}
 	else if (selected)
 	{
-		ImGui::Text("%s", selected->GetName().c_str());
-		ImGui::Separator();
-
 		auto asset = std::dynamic_pointer_cast<Asset>(selected);
-
-		if (asset)
-		{
-			const bool isDirty = asset->IsDirty();
-
-			const ImVec4 borderColor = m_saveFailed		   ? ImVec4(0.85f, 0.25f, 0.25f, 1.0f)
-									   : isDirty		   ? ImVec4(0.95f, 0.70f, 0.20f, 1.0f)
-									   : m_hasSavedChanges ? ImVec4(0.25f, 0.75f, 0.40f, 1.0f)
-														   : ImGui::GetStyle().Colors[ImGuiCol_Border];
-
-			ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.5f);
-			ImGui::PushStyleColor(ImGuiCol_Border, borderColor);
-
-			ImGui::BeginChild("AssetProperties", ImVec2(0, 0), ImGuiChildFlags_Borders);
-
-			const float buttonSize = 40.0f;
-			const float buttonSpacing = ImGui::GetStyle().ItemSpacing.x;
-			const float buttonsWidth = buttonSize * 2.0f + buttonSpacing;
-
-			Widgets::DrawSaveButton(
-				isDirty,
-				[this, asset]()
-				{
-					const bool saved = AssetRegistry::SaveAsset(asset);
-
-					m_saveFailed = !saved;
-
-					if (saved)
-					{
-						m_hasSavedChanges = true;
-					}
-				},
-				m_saveFailed);
-
-			// Move the next item to the right, accounting for the two buttons.
-			ImGui::SameLine(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - buttonsWidth);
-
-			Widgets::ToolbarButtonOptions openFolderOptions;
-			openFolderOptions.IconPath = Resources::Icons::Light::FolderOpen;
-			openFolderOptions.Tooltip = "Open in File Explorer";
-			openFolderOptions.IconSize = 24.0f;
-			openFolderOptions.Size = ImVec2(buttonSize, buttonSize);
-			openFolderOptions.ID = "OpenInExplorer";
-
-			Widgets::ToolbarButton(openFolderOptions, [asset]() { Shell::OpenInFileExplorer(AssetRegistry::GetEntry(asset->GetGuid())->FilePath.string()); });
-
-			ImGui::SameLine();
-
-			Widgets::ToolbarButtonOptions openExternalOptions;
-			openExternalOptions.IconPath = Resources::Icons::Light::ArrowTopRight;
-			openExternalOptions.Tooltip = "Open asset";
-			openExternalOptions.IconSize = 24.0f;
-			openExternalOptions.Size = ImVec2(buttonSize, buttonSize);
-			openExternalOptions.ID = "OpenAsset";
-
-			Widgets::ToolbarButton(openExternalOptions, [asset]() { AssetBrowserPanel::SelectAsset(asset.get()); });
-
-			ImGui::Separator();
-		}
 
 		bool changed = false;
 		const auto layout = selected->GetLayout();
@@ -257,6 +198,119 @@ void Elevate::Editor::AnalyserPanel::OnImGuiRender()
 		}
 	}
 	ImGui::End();
+}
+
+void Elevate::Editor::AnalyserPanel::RenderSelectionToolbar(const std::shared_ptr<EEObject>& selected)
+{
+	if (!selected)
+	{
+		return;
+	}
+
+	auto asset = std::dynamic_pointer_cast<Asset>(selected);
+
+	if (asset)
+	{
+		const ImVec4 borderColor = m_saveFailed		   ? ImVec4(0.85f, 0.25f, 0.25f, 1.0f)
+								   : asset->IsDirty()  ? ImVec4(0.95f, 0.70f, 0.20f, 1.0f)
+								   : m_hasSavedChanges ? ImVec4(0.25f, 0.75f, 0.40f, 1.0f)
+													   : ImGui::GetStyle().Colors[ImGuiCol_Border];
+
+		ImGui::PushStyleVar(ImGuiStyleVar_ChildBorderSize, 1.5f);
+		ImGui::PushStyleColor(ImGuiCol_Border, borderColor);
+
+		ImGui::BeginChild("AssetProperties", ImVec2(0, 0), ImGuiChildFlags_Borders);
+	}
+
+	const float buttonSize = 40.0f;
+	const float buttonSpacing = ImGui::GetStyle().ItemSpacing.x;
+	const float buttonsWidth = buttonSize * 2.0f + buttonSpacing;
+
+	Widgets::DrawLockButton(
+		Selection::IsSelectionLocked(),
+		[]()
+		{
+			if (Selection::IsSelectionLocked())
+			{
+				Selection::UnlockSelection();
+			}
+			else
+			{
+				Selection::LockSelection();
+			}
+		},
+		"Selection");
+
+	if (asset)
+	{
+		ImGui::SameLine();
+
+		Widgets::DrawSaveButton(
+			asset->IsDirty(),
+			[this, asset]()
+			{
+				const bool saved = AssetRegistry::SaveAsset(asset);
+
+				m_saveFailed = !saved;
+
+				if (saved)
+				{
+					m_hasSavedChanges = true;
+				}
+			},
+			m_saveFailed);
+	}
+
+	ImGui::SameLine();
+
+	const float nameWidth = ImGui::GetContentRegionAvail().x - buttonsWidth - buttonSpacing;
+	const std::string typeName = selected->GetTypeIndex().name();
+
+	const auto& fonts = GetEditorFonts();
+	ImGui::BeginGroup();
+	ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + nameWidth);
+
+	ImGui::PushFont(fonts.Bold);
+	if (asset)
+	{
+		ImGui::TextUnformatted(selected->GetName().c_str());
+	}
+	else
+	{
+		Widgets::InputField("Name: ", selected->GetName(), [selected](const std::string& newName) { selected->SetName(newName); });
+	}
+	ImGui::PopFont();
+
+	ImGui::TextDisabled("%s", typeName.c_str());
+	ImGui::PopTextWrapPos();
+	ImGui::EndGroup();
+
+	if (asset)
+	{
+		ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - buttonsWidth);
+
+		Widgets::ToolbarButtonOptions openFolderOptions;
+		openFolderOptions.IconPath = Resources::Icons::Light::FolderOpen;
+		openFolderOptions.Tooltip = "Open in File Explorer";
+		openFolderOptions.IconSize = 24.0f;
+		openFolderOptions.Size = ImVec2(buttonSize, buttonSize);
+		openFolderOptions.ID = "OpenInExplorer";
+
+		Widgets::ToolbarButton(openFolderOptions, [asset]() { Shell::OpenInFileExplorer(AssetRegistry::GetEntry(asset->GetGuid())->FilePath.string()); });
+
+		ImGui::SameLine();
+
+		Widgets::ToolbarButtonOptions openExternalOptions;
+		openExternalOptions.IconPath = Resources::Icons::Light::ArrowTopRight;
+		openExternalOptions.Tooltip = "Open asset";
+		openExternalOptions.IconSize = 24.0f;
+		openExternalOptions.Size = ImVec2(buttonSize, buttonSize);
+		openExternalOptions.ID = "OpenAsset";
+
+		Widgets::ToolbarButton(openExternalOptions, [asset]() { AssetBrowserPanel::SelectAsset(asset.get()); });
+	}
+
+	ImGui::Separator();
 }
 
 void Elevate::Editor::AnalyserPanel::RenderComponent(Component* comp)

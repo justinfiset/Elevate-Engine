@@ -125,7 +125,7 @@ export namespace Elevate::Editor::Widgets
 				ImVec2(cursorX, textY), ImGui::GetColorU32(ImGuiCol_Text), options.Label.data(), options.Label.data() + options.Label.size());
 		}
 
-		if (!options.Tooltip.empty() && ImGui::IsItemHovered())
+		if (!options.Tooltip.empty() && ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled))
 		{
 			ImGui::SetTooltip("%.*s", static_cast<int>(options.Tooltip.size()), options.Tooltip.data());
 		}

@@ -1,7 +1,9 @@
+
 module;
 
 #include <string>
 #include <algorithm>
+#include <functional>
 
 #include <imgui.h>
 
@@ -11,26 +13,38 @@ namespace Elevate::Editor::Widgets
 {
 	void InputField(const char* label, std::string& data)
 	{
-		ImGui::Text("%s", label);
+		ImGui::TextUnformatted(label);
 		ImGui::SameLine();
 
 		char buffer[255]{};
 		std::copy_n(data.c_str(), std::min(data.size(), sizeof(buffer) - 1), buffer);
 
-		if (ImGui::InputText(label, buffer, sizeof(buffer)))
+		std::string hiddenLabel = "##";
+		hiddenLabel += label;
+
+		if (ImGui::InputText(hiddenLabel.c_str(), buffer, sizeof(buffer)))
 		{
 			data = buffer;
 		}
 	}
 
-	void InputField(const char* label, const std::string& data)
+	void InputField(const char* label, const std::string& data, const std::function<void(const std::string&)>& onChanged)
 	{
-		ImGui::Text("%s", label);
+		ImGui::TextUnformatted(label);
 		ImGui::SameLine();
 
 		char buffer[255]{};
 		std::copy_n(data.c_str(), std::min(data.size(), sizeof(buffer) - 1), buffer);
 
-		ImGui::InputText(label, buffer, sizeof(buffer));
+		std::string hiddenLabel = "##";
+		hiddenLabel += label;
+
+		if (ImGui::InputText(hiddenLabel.c_str(), buffer, sizeof(buffer)))
+		{
+			if (onChanged)
+			{
+				onChanged(buffer);
+			}
+		}
 	}
 }
