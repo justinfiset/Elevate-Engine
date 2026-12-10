@@ -38,7 +38,12 @@ namespace Elevate
 
 	void GameObject::SetFromGlobalMatrix(const glm::mat4& newWorld)
 	{
-		glm::mat4 newLocal = m_parent.lock() ? glm::inverse(m_parent.lock()->GenGlobalMatrix()) * newWorld : newWorld;
+		glm::mat4 newLocal = newWorld;
+
+		if (const auto parent = m_parent.lock())
+		{
+			newLocal = glm::inverse(parent->GenGlobalMatrix()) * newWorld;
+		}
 
 		glm::vec3 scale;
 		glm::quat rotationQuat;
@@ -50,6 +55,7 @@ namespace Elevate
 		{
 			return;
 		}
+
 		rotationQuat = glm::normalize(rotationQuat);
 
 		SetPosition(position);
@@ -362,41 +368,86 @@ namespace Elevate
 		}
 	}
 
-	void GameObject::SetParent(const std::weak_ptr<GameObject>& newParent)
+	void GameObject::SetParent(const std::weak_ptr<GameObject>& newParent, ReparentMode mode)
 	{
-		if (newParent.lock() == m_parent.lock())
+		// Keep this object alive throughout reparenting.
+		std::shared_ptr<GameObject> self = GetShared();
+
+		std::shared_ptr<GameObject> parent = newParent.lock();
+		std::shared_ptr<GameObject> oldParent = m_parent.lock();
+
+		if (parent == oldParent)
 		{
 			return;
 		}
 
-		if (m_parent.lock())
+		// Prevent circular parenting.
+		for (auto ancestor = parent; ancestor; ancestor = ancestor->m_parent.lock())
 		{
-			m_parent.lock()->RemoveChild(GetShared());
-		}
-
-		this->m_parent = newParent;
-
-		auto lockedParent = newParent.lock();
-
-		if (lockedParent)
-		{
-			lockedParent->AddChild(GetShared());
-			if (m_scene)
+			if (ancestor.get() == this)
 			{
-				m_scene->RemoveFromRoot(GetShared());
+				CoreLogger::Warn("Cannot parent '{}' to itself or one of its descendants.", m_name);
+				return;
 			}
 		}
-		else
+
+		// Prevent parenting across different scenes.
+		if (parent && parent->m_scene != m_scene)
 		{
-			m_scene->AddRootObject(GetShared());
+			CoreLogger::Warn("Cannot parent objects from different scenes.");
+			return;
+		}
+
+		glm::mat4 globalMatrix(1.0f);
+
+		if (mode == ReparentMode::KeepWorldTransform)
+		{
+			globalMatrix = GenGlobalMatrix();
+
+			// Make sure the new parent's transform can be inverted.
+			if (parent)
+			{
+				const float determinant = glm::determinant(parent->GenGlobalMatrix());
+
+				if (!std::isfinite(determinant) || std::abs(determinant) < 1e-8f)
+				{
+					CoreLogger::Warn("Cannot parent '{}' to an object with a singular transform.", m_name);
+					return;
+				}
+			}
+		}
+
+		// Detach from the previous parent or scene root.
+		if (oldParent)
+		{
+			oldParent->RemoveChild(self);
+		}
+		else if (m_scene)
+		{
+			m_scene->RemoveFromRoot(self);
+		}
+
+		// Update hierarchy.
+		m_parent = parent;
+
+		if (parent)
+		{
+			parent->AddChild(self);
+		}
+		else if (m_scene)
+		{
+			m_scene->AddRootObject(self);
+		}
+
+		// Restore the complete world transform.
+		if (mode == ReparentMode::KeepWorldTransform)
+		{
+			SetFromGlobalMatrix(globalMatrix);
 		}
 	}
 
 	void GameObject::Destroy()
 	{
-		// Removing this object from its parent/root can release the last
-		// external shared_ptr while this member is still executing. Keep a
-		// local owner alive until Destroy() finishes.
 		std::shared_ptr<GameObject> keepAlive = GetShared();
 
 		if (const std::shared_ptr<GameObject> parent = m_parent.lock())
@@ -443,16 +494,13 @@ namespace Elevate
 		return obj;
 	}
 
-	// TODO MOVE SOMEWHERE ELSE
 	glm::mat4 GameObject::GenGlobalMatrix() const
 	{
-		if (m_parent.lock())
+		if (auto parent = m_parent.lock())
 		{
-			return m_parent.lock()->GenGlobalMatrix() * GetModelMatrix();
+			return parent->GenGlobalMatrix() * GetModelMatrix();
 		}
-		else
-		{
-			return GetModelMatrix();
-		}
+
+		return GetModelMatrix();
 	}
 }

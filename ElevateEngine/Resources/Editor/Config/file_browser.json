@@ -56,6 +56,15 @@
             "a": 255
         },
         {
+            "extension": "mtl",
+            "iconPath": "editor://Icons/Light/palette.svg",
+            "type": "FILE",
+            "r": 26,
+            "g": 188,
+            "b": 156,
+            "a": 255
+        },
+        {
             "extension": "fbx",
             "iconPath": "editor://Icons/Light/cube.svg",
             "type": "MODEL",
@@ -76,6 +85,15 @@
         {
             "extension": "glb",
             "iconPath": "editor://Icons/Light/cube.svg",
+            "type": "MODEL",
+            "r": 26,
+            "g": 188,
+            "b": 156,
+            "a": 255
+        },
+        {
+            "extension": "sky",
+            "iconPath": "editor://Icons/Light/cloud.svg",
             "type": "MODEL",
             "r": 26,
             "g": 188,
@@ -120,7 +138,7 @@
         },
         {
             "extension": "wav",
-            "iconPath": "editor://Icons/Light/text_file.svg",
+            "iconPath": "editor://Icons/Light/audio_file.svg",
             "type": "AUDIO",
             "r": 232,
             "g": 67,
@@ -129,7 +147,7 @@
         },
         {
             "extension": "mp3",
-            "iconPath": "editor://Icons/Light/text_file.svg",
+            "iconPath": "editor://Icons/Light/audio_file.svg",
             "type": "AUDIO",
             "r": 232,
             "g": 67,

@@ -7,6 +7,7 @@ module;
 #include <vector>
 #include <algorithm>
 #include <memory>
+#include <ranges>
 
 module Elevate.Core.Scene;
 
@@ -189,6 +190,16 @@ namespace Elevate
 
 	void Scene::AddRootObject(const EEObjectPtr<GameObject>& newRootObject)
 	{
+		if (!newRootObject)
+		{
+			return;
+		}
+
+		if (std::ranges::find(m_rootObjects, newRootObject) != m_rootObjects.end())
+		{
+			return;
+		}
+
 		newRootObject->m_parent.reset();
 		newRootObject->m_scene = this;
 		m_rootObjects.push_back(newRootObject);

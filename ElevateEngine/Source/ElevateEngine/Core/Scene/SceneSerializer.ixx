@@ -1,6 +1,7 @@
 module;
 
 #include <string>
+#include <string_view>
 #include <optional>
 
 #include <glm/glm.hpp>
@@ -29,6 +30,9 @@ export namespace Elevate
 
 		static bool SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view = nullptr);
 		static bool LoadFromFile(const std::string& path, Scene& scene, std::optional<EditorViewRecord>* outView = nullptr);
+
+		static std::optional<std::string> SerializeToMemory(const Scene& scene);
+		static bool LoadFromMemory(std::string_view data, Scene& scene);
 
 		// Scans searchRoot recursively for a scene file whose stored scene guid matches
 		// the requested one. Returns an empty string when no match is found.

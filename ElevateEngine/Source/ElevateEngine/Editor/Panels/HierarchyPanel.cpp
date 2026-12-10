@@ -23,12 +23,67 @@ import Elevate.Editor.Widgets.ContextMenu;
 
 namespace Elevate::Editor
 {
+	static void HandleSceneDragDrop(const EEObjectPtr<Scene>& scene)
+	{
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+			{
+				if (payload->IsDelivery())
+				{
+					GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
+
+					if (draggedObject)
+					{
+						draggedObject->SetParent({});
+					}
+				}
+			}
+
+			ImGui::EndDragDropTarget();
+		}
+	}
+
+	static void HandleHierarchyDragDrop(const EEObjectPtr<GameObject>& object)
+	{
+		// Drag source
+		if (ImGui::BeginDragDropSource())
+		{
+			GameObject* draggedObject = object.get();
+
+			ImGui::SetDragDropPayload("GAMEOBJECT_HIERARCHY", &draggedObject, sizeof(GameObject*));
+
+			ImGui::Text("%s", object->GetName().c_str());
+
+			ImGui::EndDragDropSource();
+		}
+
+		// Drop target
+		if (ImGui::BeginDragDropTarget())
+		{
+			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+			{
+				if (payload->IsDelivery())
+				{
+					GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
+
+					if (draggedObject != object.get())
+					{
+						draggedObject->SetParent(object.ToWeak());
+					}
+				}
+			}
+
+			ImGui::EndDragDropTarget();
+		}
+	}
+
 	void HierarchyPanel::DrawTreeHierarchy(EEObjectPtr<GameObject> object)
 	{
 		ImGuiTreeNodeFlags nodeFlags =
 			ImGuiTreeNodeFlags_FramePadding | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_OpenOnArrow;
 
-		if (object->HasChild())
+		if (!object->HasChild())
 		{
 			nodeFlags |= ImGuiTreeNodeFlags_Leaf;
 		}
@@ -81,6 +136,7 @@ namespace Elevate::Editor
 			ImGui::SameLine();
 
 			open = ImGui::TreeNodeEx((object->GetName() + "##" + std::to_string((uintptr_t)object.get())).c_str(), nodeFlags);
+			HandleHierarchyDragDrop(object);
 
 			if (Widgets::ContextMenu::BeginOnItem("HierarchyPanelContextMenu"))
 			{
@@ -149,12 +205,38 @@ namespace Elevate::Editor
 				ImGui::Image((ImTextureID)m_sceneTexture->GetNativeHandle(), ImVec2(16, 16));
 				ImGui::SameLine();
 
-				if (ImGui::TreeNodeEx(scene->GetName().c_str(), ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth))
+				bool sceneOpen =
+					ImGui::TreeNodeEx(scene->GetName().c_str(), ImGuiTreeNodeFlags_Framed | ImGuiTreeNodeFlags_DefaultOpen | ImGuiTreeNodeFlags_SpanAvailWidth);
+
+				HandleSceneDragDrop(scene);
+
+				if (sceneOpen)
 				{
 					for (const auto& object : scene->GetRootObjects())
 					{
 						DrawTreeHierarchy(object);
 					}
+
+					ImGui::InvisibleButton("##RootDropTarget", ImVec2(-1.0f, 8.0f));
+
+					if (ImGui::BeginDragDropTarget())
+					{
+						if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+						{
+							if (payload->IsDelivery())
+							{
+								GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
+
+								if (draggedObject)
+								{
+									draggedObject->SetParent({});
+								}
+							}
+						}
+
+						ImGui::EndDragDropTarget();
+					}
+
 					ImGui::TreePop();
 				}
 			}

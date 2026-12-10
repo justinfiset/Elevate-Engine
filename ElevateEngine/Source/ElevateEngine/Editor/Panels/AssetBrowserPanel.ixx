@@ -168,6 +168,7 @@ export namespace Elevate::Editor
 		uint32_t m_lastSelected = 0;
 		uint32_t m_nextId = 0;
 
+		std::shared_ptr<Texture> m_createTexture;
 		std::shared_ptr<Texture> m_newFolderTexture;
 		std::shared_ptr<Texture> m_renameTexture;
 		std::shared_ptr<Texture> m_deleteTexture;

@@ -162,6 +162,7 @@ namespace Elevate::Editor
 		const TextureMetadata texMeta = TextureMetadataBuilder::UIIcon(48);
 
 		m_backTexture = Texture::CreateFromFile(Resources::Icons::Light::ArrowTopLeft, texMeta);
+		m_createTexture = Texture::CreateFromFile(Resources::Icons::Light::AddBox, texMeta);
 		m_newFolderTexture = Texture::CreateFromFile(Resources::Icons::Light::NewFolder, texMeta);
 		m_deleteTexture = Texture::CreateFromFile(Resources::Icons::Light::Delete, texMeta);
 		m_renameTexture = Texture::CreateFromFile(Resources::Icons::Light::Rename, texMeta);
@@ -685,7 +686,7 @@ namespace Elevate::Editor
 
 	void AssetBrowserPanel::DrawContextMenu()
 	{
-		if (ImGui::BeginMenu("Create"))
+		if (Widgets::IconBeginMenu("Create", (ImTextureID)m_createTexture->GetNativeHandle()))
 		{
 			if (Widgets::IconMenuItem("Create Folder", (ImTextureID)m_newFolderTexture->GetNativeHandle()))
 			{

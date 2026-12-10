@@ -1,69 +1,78 @@
 module;
 
+#include <filesystem>
 #include <iomanip>
-#include <mutex>
+#include <memory>
 #include <sstream>
 #include <string>
-#include <memory>
-#include <filesystem>
 #include <utility>
-#include <glm/glm.hpp>
+#include <vector>
 
-#include <assimp/scene.h>
-#include <assimp/postprocess.h>
-#include <assimp/Importer.hpp>
+#include <glm/mat4x4.hpp>
 
 module Elevate.Renderer.Models.Model;
 
 // Foundations
 import Elevate.Foundations.CoreLogger;
-import Elevate.Foundations.Assert;
 import Elevate.Foundations.Paths;
-import Elevate.Foundations.Services;
-import Elevate.Foundations.Tasks;
 // Core
-import Elevate.Core.Application; // Used to get the DI services
+import Elevate.Core.Assets.AssetRegistry;
 // Renderer
+import Elevate.Renderer.Materials.Material;
+import Elevate.Renderer.Meshes.Mesh;
+import Elevate.Renderer.Models.ModelAsset;
+import Elevate.Renderer.Models.ModelResource;
 import Elevate.Renderer.Renderer;
 import Elevate.Renderer.Texture;
-import Elevate.Renderer.Shaders;
 
 namespace Elevate
 {
-	std::string GetUniformNameByType(std::shared_ptr<Texture> texture)
+	namespace
 	{
-		switch (texture->GetUsage())
-		{
-		case TextureType::Diffuse:
-			return "diffuseTex";
-		case TextureType::Specular:
-			return "specularTex";
-		case TextureType::Ambient:
-			return "ambientTex";
-		case TextureType::AmbientOcclusion:
-			return "aoTex";
-		case TextureType::Normal:
-			return "normalTex";
-		default:
-			return "";
-		}
-	}
+		constexpr const char* UseMaterialValuesUniform = "useMaterialValues";
+		constexpr const char* MaterialBaseColorUniform = "materialBaseColor";
+		constexpr const char* MaterialRoughnessUniform = "materialRoughness";
+		constexpr const char* MaterialMetallicUniform = "materialMetallic";
+		constexpr const char* MaterialAOUniform = "materialAO";
 
-	void ApplyMeshTextures(const Mesh& mesh, Material& material)
-	{
-		// Mesh inserts the white placeholder texture when a mesh has no real
-		// textures. Binding it as a diffuse texture would disable the default
-		// shader's checkerboard fallback for untextured primitives.
-		const std::shared_ptr<Texture> placeholder = TextureManager::GetDefaultTexture();
-
-		for (const auto& texture : mesh.GetTextures())
+		const char* GetTextureUniform(ModelTextureSlot slot)
 		{
-			if (!texture || texture == placeholder)
+			switch (slot)
 			{
-				continue;
+			case ModelTextureSlot::Diffuse:
+				return "diffuseTex";
+			case ModelTextureSlot::Normal:
+				return "normalTex";
+			case ModelTextureSlot::AmbientOcclusion:
+				return "aoTex";
+			case ModelTextureSlot::Roughness:
+				return "roughnessTex";
+			case ModelTextureSlot::Metallic:
+				return "metallicTex";
+			case ModelTextureSlot::Specular:
+				// The default lit shader is PBR-based and has no specular slot.
+				return nullptr;
+			default:
+				return nullptr;
 			}
+		}
 
-			material.SetTexture(GetUniformNameByType(texture), texture);
+		void ApplyImportedMaterial(const ModelMaterial& source, Material& material)
+		{
+			material.Set(UseMaterialValuesUniform, 1);
+			material.Set(MaterialBaseColorUniform, source.BaseColor);
+			material.Set(MaterialRoughnessUniform, source.Roughness);
+			material.Set(MaterialMetallicUniform, source.Metallic);
+			material.Set(MaterialAOUniform, source.AmbientOcclusion);
+
+			for (const ModelMaterialTexture& binding : source.Textures)
+			{
+				const char* uniform = GetTextureUniform(binding.Slot);
+				if (uniform != nullptr && binding.Texture)
+				{
+					material.SetTexture(uniform, binding.Texture);
+				}
+			}
 		}
 	}
 
@@ -73,6 +82,7 @@ namespace Elevate
 
 		m_primitiveType = static_cast<int>(type);
 		m_modelPath.clear();
+		m_modelAsset = nullptr;
 		RebuildMesh();
 	}
 
@@ -89,9 +99,10 @@ namespace Elevate
 		}
 	}
 
-	Model::~Model()
+	Model::Model(std::shared_ptr<ModelAsset> modelAsset, MaterialPtr material)
 	{
-		*m_alive = false;
+		SetMaterial(material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL));
+		SetModelAsset(std::move(modelAsset));
 	}
 
 	Model::Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY, MaterialPtr material)
@@ -103,11 +114,38 @@ namespace Elevate
 		m_capsuleHalfHeight = capsuleHalfHeight;
 		m_capsuleCenterY = capsuleCenterY;
 		m_modelPath.clear();
+		m_modelAsset = nullptr;
 		RebuildMesh();
+	}
+
+	void Model::SetModelAsset(std::shared_ptr<ModelAsset> modelAsset)
+	{
+		m_modelAsset = std::move(modelAsset);
+		m_primitiveType = -1;
+		m_meshLoaded = false;
+		m_boundResource.reset();
+		ClearImportedGeometry();
+		m_batchedMesh = Mesh();
+
+		if (m_modelAsset)
+		{
+			const std::filesystem::path& sourcePath = m_modelAsset->GetSourcePath();
+			if (!sourcePath.empty())
+			{
+				m_modelPath = PathResolver::ToVirtualPath(sourcePath);
+			}
+		}
+	}
+
+	std::shared_ptr<ModelAsset> Model::GetModelAsset() const
+	{
+		return m_modelAsset.ToShared();
 	}
 
 	void Model::RebuildMesh()
 	{
+		ClearImportedGeometry();
+
 		switch (static_cast<PrimitiveType>(m_primitiveType))
 		{
 		case PrimitiveType::Cube:
@@ -132,11 +170,33 @@ namespace Elevate
 		default:
 			break;
 		}
+
+		m_meshLoaded = true;
 	}
 
 	std::string Model::GetPersistenceData() const
 	{
-		if (m_primitiveType < 0 && m_modelPath.empty())
+		// The bound asset is authoritative. m_modelPath can be stale after the
+		// component's asset reference is changed through the inspector.
+		std::string modelPath;
+
+		if (m_modelAsset)
+		{
+			if (std::shared_ptr<ModelAsset> modelAsset = m_modelAsset.ToShared())
+			{
+				if (!modelAsset->GetSourcePath().empty())
+				{
+					modelPath = PathResolver::ToVirtualPath(modelAsset->GetSourcePath());
+				}
+			}
+		}
+
+		if (modelPath.empty())
+		{
+			modelPath = m_modelPath;
+		}
+
+		if (m_primitiveType < 0 && modelPath.empty())
 			return {};
 
 		// Material references are serialized through the reflected m_material
@@ -145,7 +205,7 @@ namespace Elevate
 		// material (or the default one) in another process such as the editor.
 		std::ostringstream out;
 		out << m_primitiveType << ' ' << std::setprecision(9) << m_capsuleRadius << ' ' << m_capsuleHalfHeight << ' ' << m_capsuleCenterY << ' '
-			<< std::quoted(m_modelPath);
+			<< std::quoted(modelPath);
 		return out.str();
 	}
 
@@ -194,245 +254,196 @@ namespace Elevate
 		m_capsuleHalfHeight = halfHeight;
 		m_capsuleCenterY = centerY;
 		m_modelPath = path;
+		m_meshLoaded = false;
 
 		if (m_primitiveType >= 0)
 		{
+			m_modelAsset = nullptr;
 			m_modelPath.clear();
 			RebuildMesh();
 		}
-		else if (!m_modelPath.empty())
+		else if (!m_modelAsset)
 		{
-			LoadModel(m_modelPath);
+			if (!m_modelPath.empty())
+			{
+				LoadModel(m_modelPath);
+			}
+		}
+		else if (std::shared_ptr<ModelAsset> modelAsset = m_modelAsset.ToShared())
+		{
+			if (!modelAsset->GetSourcePath().empty())
+			{
+				m_modelPath = PathResolver::ToVirtualPath(modelAsset->GetSourcePath());
+			}
 		}
 	}
 
 	void Model::SetMaterial(MaterialPtr material)
 	{
 		m_material = material ? material : MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL);
-		if (m_material)
-		{
-			ApplyMeshTextures(m_batchedMesh, *m_material);
-		}
 	}
 
 	void Model::LoadModel(const std::string& path)
 	{
-		auto resolvedPath = PathResolver::Resolve(path);
-		auto scheduler = Application::Get().GetServices().Resolve<ITaskScheduler>();
-		std::weak_ptr<ITaskScheduler> weakScheduler = scheduler;
+		m_modelPath = path;
 
-		scheduler->Submit(TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "Model Loading"),
-			[this, resolvedPath, weakScheduler, alive = m_alive]() mutable
-			{
-				if (!*alive)
-				{
-					return;
-				}
+		if (path.empty())
+		{
+			return;
+		}
 
-				MeshData data;
-				if (!ParseModel(resolvedPath, data))
-				{
-					return;
-				}
+		const std::filesystem::path resolvedPath = PathResolver::Resolve(path);
+		if (!AssetRegistry::IsPathRegistered(resolvedPath))
+		{
+			CoreLogger::Error("Model: source '{}' is not registered as an asset. Make sure the content directory contains the file and its metadata.", path);
+			return;
+		}
 
-				auto scheduler = weakScheduler.lock();
+		const Guid guid = AssetRegistry::GetPathGuid(resolvedPath);
+		std::shared_ptr<ModelAsset> modelAsset = AssetRegistry::GetAsset<ModelAsset>(guid);
+		if (!modelAsset)
+		{
+			CoreLogger::Error("Model: could not resolve a ModelAsset for '{}'.", path);
+			return;
+		}
 
-				if (!scheduler)
-				{
-					return;
-				}
-
-				scheduler->Submit(TaskDescriptor(TaskAffinity::MainThread, TaskPriority::Normal, "Model Publish"),
-					[this, alive, directory = resolvedPath.parent_path().string(), data = std::move(data)]() mutable
-					{
-						if (!*alive)
-						{
-							return;
-						}
-
-						PublishModel(std::move(directory), data);
-					});
-			});
+		SetModelAsset(std::move(modelAsset));
 	}
 
-	bool Model::ParseModel(const std::filesystem::path& path, MeshData& data)
+	void Model::ClearImportedGeometry()
 	{
-		Assimp::Importer import;
-		const aiScene* scene = import.ReadFile(path.string(),
-			aiProcess_Triangulate | aiProcess_GenNormals | aiProcess_OptimizeMeshes | aiProcess_ImproveCacheLocality | aiProcess_CalcTangentSpace);
-
-		if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode)
-		{
-			CoreLogger::Error("ASSIMP LOADING ERROR : {}", import.GetErrorString());
-			return false;
-		}
-
-		ProcessNode(path.parent_path().string(), scene->mRootNode, scene, data);
-
-		if (data.Vertices.empty() || data.Indices.empty())
-		{
-			CoreLogger::Error("Model '{}' contains no geometry.", path.string());
-			return false;
-		}
-		return true;
+		m_submeshes.clear();
+		m_submeshMaterialIndices.clear();
+		m_importedMaterials.clear();
 	}
 
-	void Model::ProcessNode(std::string basePath, aiNode* node, const aiScene* scene, MeshData& data)
+	bool Model::IsUsingDefaultMaterial() const
 	{
-		// process all the node's MESHES (if any)
-		for (unsigned int i = 0; i < node->mNumMeshes; i++)
+		if (!m_material)
 		{
-			aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
-			ProcessMesh(basePath, mesh, scene, data);
+			return true;
 		}
-		// then do the same for each of its CHILDREN(S)
-		for (unsigned int i = 0; i < node->mNumChildren; i++)
+
+		const MaterialPtr defaultMaterial = MaterialRegistry::GetMaterial(EE_DEFAULT_MATERIAL);
+		return defaultMaterial && m_material == defaultMaterial;
+	}
+
+	void Model::BuildImportedMaterials(const ModelResource& resource)
+	{
+		m_importedMaterials.clear();
+		m_importedMaterials.reserve(resource.Materials.size());
+
+		for (const ModelMaterial& importedMaterial : resource.Materials)
 		{
-			ProcessNode(basePath, node->mChildren[i], scene, data); // Continue till we run out of childrens
+			// Deliberately not the shared default material: each imported model
+			// owns its texture bindings, so switching assets cannot leak the
+			// previous model's textures into the new one.
+			auto material = std::make_shared<Material>();
+			ApplyImportedMaterial(importedMaterial, *material);
+			m_importedMaterials.emplace_back(MaterialPtr(std::move(material)));
 		}
 	}
 
-	void Model::ProcessMesh(std::string basePath, aiMesh* mesh, const aiScene* scene, MeshData& data)
+	void Model::RefreshMeshFromAsset()
 	{
-		uint32_t offset = (uint32_t)data.Vertices.size();
-
-		// Process vertices
-		for (unsigned int i = 0; i < mesh->mNumVertices; i++)
+		if (!m_modelAsset)
 		{
-			Vertex vertex;
-			ExtractMeshVertex(mesh, vertex, i);
-			data.Vertices.emplace_back(vertex);
+			return;
 		}
 
-		// process indices
-		for (unsigned int i = 0; i < mesh->mNumFaces; i++)
+		std::shared_ptr<ModelAsset> modelAsset = m_modelAsset.ToShared();
+		if (!modelAsset)
 		{
-			aiFace face = mesh->mFaces[i];
-			for (unsigned int j = 0; j < face.mNumIndices; j++)
-			{
-				data.Indices.emplace_back(face.mIndices[j] + offset);
-			}
+			return;
 		}
 
-		// process material
-		if (mesh->mMaterialIndex >= 0)
+		const std::shared_ptr<const ModelResource> resource = modelAsset->GetResource();
+		m_boundResource = resource;
+		ClearImportedGeometry();
+		m_batchedMesh = Mesh();
+
+		if (!resource)
 		{
-			aiMaterial* material = scene->mMaterials[mesh->mMaterialIndex];
-
-			LoadMaterialTextures(basePath, material, aiTextureType_DIFFUSE, TextureType::Diffuse, data);
-			LoadMaterialTextures(basePath, material, aiTextureType_SPECULAR, TextureType::Specular, data);
-
-			// Load ambiant occlusion
-			LoadMaterialTextures(basePath, material, aiTextureType_AMBIENT_OCCLUSION, TextureType::AmbientOcclusion, data);
-			LoadMaterialTextures(basePath, material, aiTextureType_LIGHTMAP, TextureType::AmbientOcclusion, data);
-			LoadMaterialTextures(basePath, material, aiTextureType_AMBIENT, TextureType::AmbientOcclusion, data);
-
-			// Normal map
-			LoadMaterialTextures(basePath, material, aiTextureType_NORMALS, TextureType::Normal, data);
-			LoadMaterialTextures(basePath, material, aiTextureType_HEIGHT, TextureType::Normal, data);
-		}
-	}
-
-	void Model::ExtractMeshVertex(aiMesh* mesh, Vertex& vertex, int i)
-	{
-		// process vertex positions, normals and texture coordinates
-		glm::vec3 vector;
-		vector.x = mesh->mVertices[i].x;
-		vector.y = mesh->mVertices[i].y;
-		vector.z = mesh->mVertices[i].z;
-		vertex.Position = vector;
-
-		vector.x = mesh->mNormals[i].x;
-		vector.y = mesh->mNormals[i].y;
-		vector.z = mesh->mNormals[i].z;
-		vertex.Normal = vector;
-
-		if (mesh->mTextureCoords[0]) // does the mesh contain texture coordinates?
-		{
-			// text coords
-			glm::vec2 coords;
-			coords.x = mesh->mTextureCoords[0][i].x;
-			coords.y = mesh->mTextureCoords[0][i].y;
-			vertex.TexCoords = coords;
+			m_meshLoaded = false;
+			return;
 		}
 
-		if (mesh->mTangents)
+		m_submeshes.reserve(resource->Submeshes.size());
+		m_submeshMaterialIndices.reserve(resource->Submeshes.size());
+
+		for (const ModelSubmesh& submesh : resource->Submeshes)
 		{
-			// tangent
-			vector.x = mesh->mTangents[i].x;
-			vector.y = mesh->mTangents[i].y;
-			vector.z = mesh->mTangents[i].z;
-			vertex.Tangent = vector;
+			m_submeshes.emplace_back(submesh.Data);
+			m_submeshMaterialIndices.push_back(submesh.MaterialIndex);
 		}
 
-		if (mesh->mBitangents)
-		{
-			// bitangent
-			vector.x = mesh->mBitangents[i].x;
-			vector.y = mesh->mBitangents[i].y;
-			vector.z = mesh->mBitangents[i].z;
-			vertex.Bitangent = vector;
-		}
-	}
-
-	void Model::LoadMaterialTextures(std::string basePath, aiMaterial* mat, unsigned int type, TextureType texType, MeshData& data)
-	{
-		const auto textureType = static_cast<aiTextureType>(type);
-		for (unsigned int i = 0; i < mat->GetTextureCount(textureType); i++)
-		{
-			aiString str;
-			mat->GetTexture(textureType, i, &str);
-
-			std::filesystem::path texturePath(str.C_Str());
-			std::error_code existsError;
-			std::string path;
-			if (texturePath.is_absolute() || std::filesystem::exists(texturePath, existsError))
-			{
-				path = texturePath.lexically_normal().string();
-			}
-			else
-			{
-				path = (std::filesystem::path(basePath) / texturePath).lexically_normal().string();
-			}
-
-			bool skip = false;
-			for (std::shared_ptr<Texture> tex : data.Textures)
-			{
-				if (tex->MatchesPath(path))
-				{
-					skip = true;
-					break;
-				}
-			}
-
-			if (!skip)
-			{
-				auto tex = Texture::CreateFromFile(path, texType);
-				if (tex)
-				{
-					data.Textures.emplace_back(std::move(tex));
-				}
-			}
-		}
-	}
-
-	void Model::PublishModel(std::string directory, const MeshData& data)
-	{
-		m_Directory = std::move(directory);
-		m_batchedMesh = Mesh(data);
-		if (m_material)
-		{
-			ApplyMeshTextures(m_batchedMesh, *m_material);
-		}
+		BuildImportedMaterials(*resource);
+		m_meshLoaded = true;
 	}
 
 	void Model::Render()
 	{
+		if (m_primitiveType < 0 && m_modelAsset)
+		{
+			std::shared_ptr<ModelAsset> modelAsset = m_modelAsset.ToShared();
+			if (modelAsset)
+			{
+				// ModelAsset reimports when its settings change, which yields a new
+				// resource instance. Rebuild the component mesh when that happens.
+				const std::shared_ptr<const ModelResource> resource = modelAsset->GetResource();
+				if (resource != m_boundResource)
+				{
+					RefreshMeshFromAsset();
+				}
+			}
+		}
+
+		if (m_primitiveType < 0 && !m_meshLoaded && m_modelAsset)
+		{
+			RefreshMeshFromAsset();
+		}
+
+		if (!gameObject)
+		{
+			return;
+		}
+
+		const glm::mat4 transform = gameObject->GenGlobalMatrix();
+
+		if (!m_submeshes.empty())
+		{
+			const bool useImportedMaterials = IsUsingDefaultMaterial() && !m_importedMaterials.empty();
+
+			for (size_t i = 0; i < m_submeshes.size(); i++)
+			{
+				if (!m_submeshes[i].GetVertexArray())
+				{
+					continue;
+				}
+
+				MaterialPtr material = m_material;
+				if (useImportedMaterials)
+				{
+					const size_t materialIndex = m_submeshMaterialIndices[i] < m_importedMaterials.size() ? m_submeshMaterialIndices[i] : 0;
+					material = m_importedMaterials[materialIndex];
+				}
+
+				if (!material)
+				{
+					continue;
+				}
+
+				Renderer::SubmitMesh(m_submeshes[i].GetVertexArray(), material, transform);
+			}
+
+			return;
+		}
+
 		if (!m_material || !m_batchedMesh.GetVertexArray())
 		{
 			return; // Nothing to draw
 		}
 
-		Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), m_material, gameObject->GenGlobalMatrix());
+		Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), m_material, transform);
 	}
 }

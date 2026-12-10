@@ -41,7 +41,14 @@ namespace Elevate
 	void EditorRenderer::DrawBillboard(const glm::vec3& position, std::shared_ptr<Texture> icon, float scale, glm::vec4 colorModifier)
 	{
 		if (!icon)
+		{
 			return;
+		}
+
+		if (Application::GetGameState() != GameContextState::EditorMode)
+		{
+			return;
+		}
 
 		static Mesh billboardQuad = Mesh::GenerateQuad();
 		static EEObjectPtr<Shader> billboardShader = ShaderManager::GetShader("editor/billboard");

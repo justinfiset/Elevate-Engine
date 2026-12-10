@@ -14,6 +14,15 @@ float defaultRoughness  = 0.65;
 float defaultMetallic   = 0.0;
 float defaultAO         = 1.0;
 
+// Imported materials provide scalar fallbacks in addition to their textures.
+// The flag keeps primitives and materials without import data on the shader's
+// built-in defaults (including the checkerboard debug grid).
+uniform int useMaterialValues;
+uniform vec3 materialBaseColor;
+uniform float materialRoughness;
+uniform float materialMetallic;
+uniform float materialAO;
+
 uniform sampler2D diffuseTex;
 uniform int has_diffuseTex;
 
@@ -125,18 +134,23 @@ void SampleDebugGrid(vec3 localPos, vec3 localNormal,
 
 void main()
 {
+    vec3 fallbackColor = useMaterialValues == 1 ? materialBaseColor : defaultColor;
+    float fallbackRoughness = useMaterialValues == 1 ? materialRoughness : defaultRoughness;
+    float fallbackMetallic = useMaterialValues == 1 ? materialMetallic : defaultMetallic;
+    float fallbackAO = useMaterialValues == 1 ? materialAO : defaultAO;
+
     // o_Color
-    vec3 albedo = GetTextureColor(diffuseTex, textCord, defaultColor, has_diffuseTex);
+    vec3 albedo = GetTextureColor(diffuseTex, textCord, fallbackColor, has_diffuseTex);
 
     // o_Normal
     vec3 unitNormal = GetNormal();
 
     // o_Material
-    float roughness = GetTextureScalar(roughnessTex, textCord, defaultRoughness, has_roughnessTex);
-    float metallic  = GetTextureScalar(metallicTex, textCord, defaultMetallic, has_metallicTex);
-    float ao        = GetTextureScalar(aoTex, textCord, defaultAO, has_aoTex);
+    float roughness = GetTextureScalar(roughnessTex, textCord, fallbackRoughness, has_roughnessTex);
+    float metallic  = GetTextureScalar(metallicTex, textCord, fallbackMetallic, has_metallicTex);
+    float ao        = GetTextureScalar(aoTex, textCord, fallbackAO, has_aoTex);
 
-    if (has_diffuseTex != 1)
+    if (has_diffuseTex != 1 && useMaterialValues != 1)
     {
         vec3 gridColor;
         float gridRoughness;

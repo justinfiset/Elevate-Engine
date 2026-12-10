@@ -194,6 +194,8 @@ namespace Elevate
 			s_shaderBinder(m_shader);
 		}
 
+		m_shader->SetUniform1i("useMaterialValues", 0);
+
 		const auto& layout = m_shader->GetLayout();
 
 		for (const auto& uniform : layout)

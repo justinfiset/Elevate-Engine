@@ -173,7 +173,7 @@ export namespace Elevate
 		}
 
 		template <typename U, typename = std::enable_if_t<std::is_base_of_v<T, U>>>
-		EEObjectPtr(const EEObjectPtr<U>& other) : m_ptr(other.m_ptr), m_guid(other.m_guid)
+		EEObjectPtr(const EEObjectPtr<U>& other) : m_ptr(std::static_pointer_cast<T>(other.m_ptr)), m_guid(other.m_guid)
 		{
 			VALIDATE_OBJECTPTR_TYPE(T);
 		}

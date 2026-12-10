@@ -6,12 +6,13 @@ module;
 #include <iterator>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <typeindex>
 #include <unordered_set>
 #include <utility>
 #include <vector>
-#include <optional>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -71,7 +72,6 @@ namespace Elevate
 			std::string Name;
 			std::string SkyboxPath;
 			std::vector<ObjectRecord> Objects;
-			std::optional<EditorViewRecord> EditorView;
 		};
 
 		SceneSerializer::EnvironmentLoader s_environmentLoader = nullptr;
@@ -106,7 +106,9 @@ namespace Elevate
 		{
 			const auto member = object.FindMember(name);
 			if (member == object.MemberEnd() || !member->value.IsString())
+			{
 				return false;
+			}
 
 			out = member->value.GetString();
 			return true;
@@ -115,32 +117,42 @@ namespace Elevate
 		bool ReadVec3(const rapidjson::Value& value, glm::vec3& out)
 		{
 			if (!value.IsArray() || value.Size() != 3)
+			{
 				return false;
+			}
 
 			for (rapidjson::SizeType i = 0; i < value.Size(); ++i)
 			{
 				if (!value[i].IsNumber())
+				{
 					return false;
+				}
 			}
 
 			out = glm::vec3(static_cast<float>(value[0].GetDouble()), static_cast<float>(value[1].GetDouble()), static_cast<float>(value[2].GetDouble()));
+
 			return true;
 		}
 
 		bool ReadQuat(const rapidjson::Value& value, glm::quat& out)
 		{
 			if (!value.IsArray() || value.Size() != 4)
+			{
 				return false;
+			}
 
 			for (rapidjson::SizeType i = 0; i < value.Size(); ++i)
 			{
 				if (!value[i].IsNumber())
+				{
 					return false;
+				}
 			}
 
-			// glm stores quaternions as (w, x, y, z); the file uses (x, y, z, w).
+			// GLM stores quaternions as (w, x, y, z); the file uses (x, y, z, w).
 			out = glm::quat(static_cast<float>(value[3].GetDouble()), static_cast<float>(value[0].GetDouble()), static_cast<float>(value[1].GetDouble()),
 				static_cast<float>(value[2].GetDouble()));
+
 			return true;
 		}
 
@@ -159,11 +171,14 @@ namespace Elevate
 		std::string GetComponentTypeName(const Component* component)
 		{
 			const std::type_index type = component->GetTypeIndex();
+
 			for (const auto& pair : TypeRegistry::GetEntries())
 			{
 				const TypeRegistry::Entry& entry = pair.second;
 				if (entry.type == type && !entry.name.empty())
+				{
 					return entry.name;
+				}
 			}
 
 			return component->GetName();
@@ -175,10 +190,14 @@ namespace Elevate
 			{
 				TypeRegistry::Entry& entry = pair.second;
 				if (entry.name != typeName)
+				{
 					continue;
+				}
 
 				if (ComponentTypeTrait* trait = entry.GetTrait<ComponentTypeTrait>())
+				{
 					return trait;
+				}
 			}
 
 			return nullptr;
@@ -188,7 +207,9 @@ namespace Elevate
 			const EEObjectPtr<GameObject>& object, const std::string& parentGuid, std::vector<ObjectRecord>& objects, std::unordered_set<Guid>& visited)
 		{
 			if (!object)
+			{
 				return;
+			}
 
 			const Guid objectGuid = object->GetGuid();
 			if (!visited.insert(objectGuid).second)
@@ -218,28 +239,38 @@ namespace Elevate
 			objects.push_back(std::move(record));
 
 			for (const auto& child : object->GetChilds())
+			{
 				CaptureObjectTree(child, guidString, objects, visited);
+			}
 		}
 
 		void DestroyObjectTree(GameObject* object)
 		{
 			if (!object)
+			{
 				return;
+			}
 
 			const std::vector<Component*> components = object->GetComponents();
 			for (Component* component : components)
 			{
 				if (!component)
+				{
 					continue;
+				}
 
 				const GameObjectComponentDestructor destructor = component->GetDestructor();
 				if (destructor)
+				{
 					destructor(object);
+				}
 			}
 
 			const auto children = object->GetChilds();
 			for (const auto& child : children)
+			{
 				DestroyObjectTree(child.get());
+			}
 
 			object->Destroy();
 		}
@@ -260,16 +291,23 @@ namespace Elevate
 			{
 				const void* data = field.data;
 				if (!data && parentData)
+				{
 					data = static_cast<const char*>(parentData) + field.offset;
+				}
+
 				if (!data)
+				{
 					continue;
+				}
 
 				if (field.type == EngineDataType::ObjectPtr)
 				{
 					IEEObjectPtr* objectPtr = static_cast<IEEObjectPtr*>(const_cast<void*>(data));
 					const auto found = objects.find(objectPtr->GetGuid());
 					if (found != objects.end())
+					{
 						objectPtr->SetObject(found->second);
+					}
 				}
 				else if (field.type == EngineDataType::Array && field.elementType == EngineDataType::ObjectPtr && field.GetArraySize && field.GetElementAddress)
 				{
@@ -278,21 +316,29 @@ namespace Elevate
 					{
 						const void* elementData = field.GetElementAddress(data, i);
 						if (!elementData)
+						{
 							continue;
+						}
 
 						IEEObjectPtr* objectPtr = static_cast<IEEObjectPtr*>(const_cast<void*>(elementData));
 						const auto found = objects.find(objectPtr->GetGuid());
 						if (found != objects.end())
+						{
 							objectPtr->SetObject(found->second);
+						}
 					}
 				}
 
 				const void* childParent = data;
 				if (field.GetPointee)
+				{
 					childParent = field.GetPointee(data);
+				}
 
 				if (!field.children.empty() && childParent)
+				{
 					FixupObjectPointers(field.children, childParent, objects);
+				}
 			}
 		}
 
@@ -335,7 +381,9 @@ namespace Elevate
 			{
 				const rapidjson::Value& objectValue = objects->value[i];
 				if (!objectValue.IsObject())
+				{
 					continue;
+				}
 
 				ObjectRecord record;
 				std::string guidString;
@@ -369,7 +417,9 @@ namespace Elevate
 				}
 
 				if (record.Name.empty())
+				{
 					record.Name = guidString;
+				}
 
 				const auto components = objectValue.FindMember("components");
 				if (components != objectValue.MemberEnd() && components->value.IsArray())
@@ -378,10 +428,13 @@ namespace Elevate
 					{
 						const rapidjson::Value& componentValue = components->value[componentIndex];
 						if (!componentValue.IsObject())
+						{
 							continue;
+						}
 
 						ComponentRecord componentRecord;
 						std::string propertiesString;
+
 						if (!ReadStringMember(componentValue, "type", componentRecord.Type) ||
 							!ReadStringMember(componentValue, "properties", propertiesString))
 						{
@@ -405,6 +458,169 @@ namespace Elevate
 
 			return true;
 		}
+
+		bool LoadSceneDocument(const rapidjson::Value& document, Scene& scene, std::optional<EditorViewRecord>* outView, bool* outNeedsGuidPersist)
+		{
+			if (outView)
+			{
+				outView->reset();
+			}
+
+			if (outNeedsGuidPersist)
+			{
+				*outNeedsGuidPersist = false;
+			}
+
+			SceneRecord record;
+			if (!ParseScene(document, record))
+			{
+				return false;
+			}
+
+			if (record.SceneGuid.IsValid())
+			{
+				scene.SetGuid(record.SceneGuid);
+			}
+			else
+			{
+				// Legacy scene files did not store a scene guid.
+				scene.SetGuid(Guid::New());
+
+				if (outNeedsGuidPersist)
+				{
+					*outNeedsGuidPersist = true;
+				}
+			}
+
+			const std::shared_ptr<Scene> scenePtr = std::static_pointer_cast<Scene>(scene.shared_from_this());
+
+			if (!record.Name.empty())
+			{
+				scene.SetName(record.Name);
+			}
+
+			ClearScene(scene);
+
+			const std::string normalizedSkybox = record.SkyboxPath.empty() ? std::string{} : PathResolver::ToVirtualPath(record.SkyboxPath);
+
+			scene.SetSkyboxPath(normalizedSkybox);
+			if (s_environmentLoader)
+			{
+				s_environmentLoader(scene, normalizedSkybox);
+			}
+
+			std::vector<std::shared_ptr<GameObject>> createdObjects;
+			createdObjects.reserve(record.Objects.size());
+
+			GuidObjectMap objects;
+
+			for (const ObjectRecord& objectRecord : record.Objects)
+			{
+				const std::shared_ptr<GameObject> object = GameObject::Create(objectRecord.Name, scenePtr, nullptr);
+
+				object->SetGuid(objectRecord.ObjectGuid);
+				object->SetPosition(objectRecord.Position);
+				object->SetRotationQuat(objectRecord.Rotation);
+				object->SetScale(objectRecord.Scale);
+
+				createdObjects.push_back(object);
+				objects.emplace(objectRecord.ObjectGuid, object);
+			}
+
+			const std::vector<EEObjectPtr<GameObject>> staleRoots = scene.GetRootObjects();
+			for (const auto& root : staleRoots)
+			{
+				scene.RemoveFromRoot(root);
+			}
+
+			for (const auto& object : createdObjects)
+			{
+				scene.AddRootObject(object);
+			}
+
+			for (size_t i = 0; i < record.Objects.size(); ++i)
+			{
+				const ObjectRecord& objectRecord = record.Objects[i];
+				if (objectRecord.ParentGuid.empty())
+				{
+					continue;
+				}
+
+				const Guid parentGuid = Guid::FromString(objectRecord.ParentGuid);
+				const auto parent = objects.find(parentGuid);
+				if (parent == objects.end())
+				{
+					CoreLogger::Warn("SceneSerializer: parent '{}' for '{}' was not found.", objectRecord.ParentGuid, objectRecord.Name);
+					continue;
+				}
+
+				createdObjects[i]->SetParent(parent->second, ReparentMode::KeepLocalTransform);
+			}
+
+			for (size_t i = 0; i < record.Objects.size(); ++i)
+			{
+				GameObject* gameObject = createdObjects[i].get();
+
+				for (const ComponentRecord& componentRecord : record.Objects[i].Components)
+				{
+					ComponentTypeTrait* trait = FindComponentTrait(componentRecord.Type);
+					if (!trait || !trait->factory)
+					{
+						CoreLogger::Warn("SceneSerializer: unknown component type '{}' was skipped.", componentRecord.Type);
+						continue;
+					}
+
+					// A dependency may already have created this component.
+					// Reuse it instead of triggering AddComponent's duplicate-component error.
+					Component* component = trait->getter ? static_cast<Component*>(trait->getter(gameObject)) : nullptr;
+
+					if (!component)
+					{
+						component = static_cast<Component*>(trait->factory(gameObject));
+					}
+
+					if (!component)
+					{
+						CoreLogger::Warn("SceneSerializer: failed to create component '{}'.", componentRecord.Type);
+						continue;
+					}
+
+					component->SetFromProperties(componentRecord.Properties);
+					component->SetPersistenceData(componentRecord.Persistence);
+				}
+			}
+
+			for (const auto& object : createdObjects)
+			{
+				for (Component* component : object->GetComponents())
+				{
+					const TypeLayout layout = component->GetLayout();
+					FixupObjectPointers(layout.GetFields(), nullptr, objects);
+				}
+			}
+
+			// Init() registers components with systems (lighting, physics, camera
+			// manager), so run it again after the saved state has been applied.
+			for (const auto& object : createdObjects)
+			{
+				for (Component* component : object->GetComponents())
+				{
+					component->Reinitialize();
+				}
+			}
+
+			const auto view = document.FindMember("editorView");
+			if (outView && view != document.MemberEnd() && view->value.IsObject())
+			{
+				EditorViewRecord editorView;
+				if (ReadMemberVec3(view->value, "position", editorView.Position) && ReadMemberQuat(view->value, "rotation", editorView.Rotation))
+				{
+					*outView = editorView;
+				}
+			}
+
+			return true;
+		}
 	}
 
 	void SceneSerializer::SetEnvironmentCallbacks(EnvironmentLoader loader, EnvironmentPathGetter pathGetter)
@@ -413,10 +629,11 @@ namespace Elevate
 		s_environmentPathGetter = pathGetter;
 	}
 
-	bool SceneSerializer::SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view)
+	std::optional<std::string> SceneSerializer::SerializeToMemory(const Scene& scene)
 	{
 		rapidjson::Document document;
 		document.SetObject();
+
 		Allocator& allocator = document.GetAllocator();
 
 		AddStringMember(document, "format", SceneFormatId, allocator);
@@ -426,25 +643,33 @@ namespace Elevate
 		AddStringMember(document, "type", std::to_string(static_cast<int>(scene.GetType())), allocator);
 
 		std::string skyboxPath = s_environmentPathGetter ? s_environmentPathGetter(scene) : std::string{};
+
 		if (skyboxPath.empty())
 		{
 			skyboxPath = scene.GetSkyboxPath();
 		}
+
 		if (!skyboxPath.empty())
 		{
 			AddStringMember(document, "skybox", PathResolver::ToVirtualPath(skyboxPath), allocator);
 		}
 
 		rapidjson::Value objects(rapidjson::kArrayType);
+
 		std::vector<ObjectRecord> records;
 		std::unordered_set<Guid> visited;
+
 		for (const auto& root : scene.GetRootObjects())
-			CaptureObjectTree(root, std::string(), records, visited);
+		{
+			CaptureObjectTree(root, std::string{}, records, visited);
+		}
 
 		JsonSerializer serializer;
+
 		for (const ObjectRecord& record : records)
 		{
 			rapidjson::Value objectValue(rapidjson::kObjectType);
+
 			AddStringMember(objectValue, "guid", record.ObjectGuid.ToString(), allocator);
 			AddStringMember(objectValue, "name", record.Name, allocator);
 			AddStringMember(objectValue, "parent", record.ParentGuid, allocator);
@@ -452,11 +677,13 @@ namespace Elevate
 			rapidjson::Value position = ToJson(record.Position, allocator);
 			rapidjson::Value rotation = ToJson(record.Rotation, allocator);
 			rapidjson::Value scale = ToJson(record.Scale, allocator);
+
 			objectValue.AddMember("position", position, allocator);
 			objectValue.AddMember("rotation", rotation, allocator);
 			objectValue.AddMember("scale", scale, allocator);
 
 			rapidjson::Value components(rapidjson::kArrayType);
+
 			for (const ComponentRecord& componentRecord : record.Components)
 			{
 				ByteBuffer buffer;
@@ -467,12 +694,15 @@ namespace Elevate
 				}
 
 				rapidjson::Value componentValue(rapidjson::kObjectType);
+
 				AddStringMember(componentValue, "type", componentRecord.Type, allocator);
 				AddStringMember(componentValue, "properties", ByteUtils::ToString(buffer), allocator);
+
 				if (!componentRecord.Persistence.empty())
 				{
 					AddStringMember(componentValue, "persistence", componentRecord.Persistence, allocator);
 				}
+
 				components.PushBack(componentValue, allocator);
 			}
 
@@ -482,19 +712,60 @@ namespace Elevate
 
 		document.AddMember("objects", objects, allocator);
 
+		rapidjson::StringBuffer output;
+		rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(output);
+
+		if (!document.Accept(writer))
+		{
+			CoreLogger::Error("SceneSerializer: failed to serialize scene '{}'.", scene.GetName());
+			return std::nullopt;
+		}
+
+		return std::string(output.GetString(), output.GetSize());
+	}
+
+	bool SceneSerializer::SaveToFile(const std::string& path, const Scene& scene, const EditorViewRecord* view)
+	{
+		std::optional<std::string> serialized = SerializeToMemory(scene);
+		if (!serialized.has_value())
+		{
+			return false;
+		}
+
+		// Editor view data is only relevant to file-based editor saves.
 		if (view)
 		{
+			rapidjson::Document document;
+			document.Parse(serialized->c_str());
+
+			if (document.HasParseError() || !document.IsObject())
+			{
+				CoreLogger::Error("SceneSerializer: failed to prepare editor view data for '{}'.", path);
+				return false;
+			}
+
+			Allocator& allocator = document.GetAllocator();
+
 			rapidjson::Value viewValue(rapidjson::kObjectType);
 			rapidjson::Value position = ToJson(view->Position, allocator);
 			rapidjson::Value rotation = ToJson(view->Rotation, allocator);
+
 			viewValue.AddMember("position", position, allocator);
 			viewValue.AddMember("rotation", rotation, allocator);
-			document.AddMember("editorView", viewValue, allocator);
-		}
 
-		rapidjson::StringBuffer output;
-		rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(output);
-		document.Accept(writer);
+			document.AddMember("editorView", viewValue, allocator);
+
+			rapidjson::StringBuffer output;
+			rapidjson::PrettyWriter<rapidjson::StringBuffer> writer(output);
+
+			if (!document.Accept(writer))
+			{
+				CoreLogger::Error("SceneSerializer: failed to serialize editor view for '{}'.", path);
+				return false;
+			}
+
+			serialized = std::string(output.GetString(), output.GetSize());
+		}
 
 		std::ofstream file(path, std::ios::binary);
 		if (!file.is_open())
@@ -503,17 +774,31 @@ namespace Elevate
 			return false;
 		}
 
-		file.write(output.GetString(), static_cast<std::streamsize>(output.GetSize()));
+		file.write(serialized->data(), static_cast<std::streamsize>(serialized->size()));
 		file.put('\n');
+
 		if (!file.good())
 		{
 			CoreLogger::Error("SceneSerializer: failed while writing '{}'.", path);
 			return false;
 		}
 
-		CoreLogger::Info("SceneSerializer: saved {} objects to '{}'.", records.size(), path);
-
+		CoreLogger::Info("SceneSerializer: saved scene to '{}'.", path);
 		return true;
+	}
+
+	bool SceneSerializer::LoadFromMemory(std::string_view data, Scene& scene)
+	{
+		rapidjson::Document document;
+		document.Parse(data.data(), data.size());
+
+		if (document.HasParseError() || !document.IsObject())
+		{
+			CoreLogger::Error("SceneSerializer: memory data is not a valid JSON scene.");
+			return false;
+		}
+
+		return LoadSceneDocument(document, scene, nullptr, nullptr);
 	}
 
 	bool SceneSerializer::LoadFromFile(const std::string& path, Scene& scene, std::optional<EditorViewRecord>* outView)
@@ -527,169 +812,38 @@ namespace Elevate
 
 		const std::string contents((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
 
+		if (file.bad())
+		{
+			CoreLogger::Error("SceneSerializer: failed while reading '{}'.", path);
+			return false;
+		}
+
 		rapidjson::Document document;
-		document.Parse(contents.c_str());
+		document.Parse(contents.data(), contents.size());
+
 		if (document.HasParseError() || !document.IsObject())
 		{
 			CoreLogger::Error("SceneSerializer: '{}' is not a valid JSON scene file.", path);
 			return false;
 		}
 
-		if (outView)
-		{
-			outView->reset();
-		}
-
-		SceneRecord record;
-		if (!ParseScene(document, record))
+		bool sceneGuidNeedsPersist = false;
+		if (!LoadSceneDocument(document, scene, outView, &sceneGuidNeedsPersist))
 		{
 			return false;
-		}
-
-		bool sceneGuidNeedsPersist = false;
-		if (record.SceneGuid.IsValid())
-		{
-			scene.SetGuid(record.SceneGuid);
-		}
-		else
-		{
-			// Legacy scene files did not store a scene guid. Give the scene a new
-			// persistent identity and rewrite the file so it can be found again.
-			scene.SetGuid(Guid::New());
-			sceneGuidNeedsPersist = true;
-		}
-
-		const std::shared_ptr<Scene> scenePtr = std::static_pointer_cast<Scene>(scene.shared_from_this());
-		if (!record.Name.empty())
-		{
-			scene.SetName(record.Name);
-		}
-
-		ClearScene(scene);
-
-		const std::string normalizedSkybox = record.SkyboxPath.empty() ? std::string{} : PathResolver::ToVirtualPath(record.SkyboxPath);
-		scene.SetSkyboxPath(normalizedSkybox);
-		if (s_environmentLoader)
-		{
-			s_environmentLoader(scene, normalizedSkybox);
-		}
-
-		std::vector<std::shared_ptr<GameObject>> createdObjects;
-		createdObjects.reserve(record.Objects.size());
-		GuidObjectMap objects;
-
-		for (const ObjectRecord& objectRecord : record.Objects)
-		{
-			const std::shared_ptr<GameObject> object = GameObject::Create(objectRecord.Name, scenePtr, nullptr);
-			object->SetGuid(objectRecord.ObjectGuid);
-			object->SetPosition(objectRecord.Position);
-			object->SetRotationQuat(objectRecord.Rotation);
-			object->SetScale(objectRecord.Scale);
-
-			createdObjects.push_back(object);
-			objects.emplace(objectRecord.ObjectGuid, object);
-		}
-
-		const std::vector<EEObjectPtr<GameObject>> staleRoots = scene.GetRootObjects();
-		for (const auto& root : staleRoots)
-		{
-			scene.RemoveFromRoot(root);
-		}
-
-		for (const auto& object : createdObjects)
-		{
-			scene.AddRootObject(object);
-		}
-
-		for (size_t i = 0; i < record.Objects.size(); ++i)
-		{
-			const ObjectRecord& objectRecord = record.Objects[i];
-			if (objectRecord.ParentGuid.empty())
-			{
-				continue;
-			}
-
-			const Guid parentGuid = Guid::FromString(objectRecord.ParentGuid);
-			const auto parent = objects.find(parentGuid);
-			if (parent == objects.end())
-			{
-				CoreLogger::Warn("SceneSerializer: parent '{}' for '{}' was not found.", objectRecord.ParentGuid, objectRecord.Name);
-				continue;
-			}
-
-			createdObjects[i]->SetParent(parent->second);
-		}
-
-		for (size_t i = 0; i < record.Objects.size(); ++i)
-		{
-			GameObject* gameObject = createdObjects[i].get();
-			for (const ComponentRecord& componentRecord : record.Objects[i].Components)
-			{
-				ComponentTypeTrait* trait = FindComponentTrait(componentRecord.Type);
-				if (!trait || !trait->factory)
-				{
-					CoreLogger::Warn("SceneSerializer: unknown component type '{}' was skipped.", componentRecord.Type);
-					continue;
-				}
-
-				// A dependency (for example a collider creating its rigidbody)
-				// may already have created this component. Reuse it instead of
-				// triggering AddComponent's duplicate-component error.
-				Component* component = trait->getter ? static_cast<Component*>(trait->getter(gameObject)) : nullptr;
-
-				if (!component)
-					component = static_cast<Component*>(trait->factory(gameObject));
-
-				if (!component)
-				{
-					CoreLogger::Warn("SceneSerializer: failed to create component '{}'.", componentRecord.Type);
-					continue;
-				}
-
-				component->SetFromProperties(componentRecord.Properties);
-				component->SetPersistenceData(componentRecord.Persistence);
-			}
-		}
-
-		for (const auto& object : createdObjects)
-		{
-			for (Component* component : object->GetComponents())
-			{
-				const TypeLayout layout = component->GetLayout();
-				FixupObjectPointers(layout.GetFields(), nullptr, objects);
-			}
-		}
-
-		// Init() registers components with systems (lighting, physics, camera
-		// manager), so run it again after the saved state has been applied.
-		for (const auto& object : createdObjects)
-		{
-			for (Component* component : object->GetComponents())
-			{
-				component->Reinitialize();
-			}
-		}
-
-		const auto view = document.FindMember("editorView");
-		if (view != document.MemberEnd() && view->value.IsObject())
-		{
-			EditorViewRecord v;
-			if (ReadMemberVec3(view->value, "position", v.Position) && ReadMemberQuat(view->value, "rotation", v.Rotation))
-			{
-				*outView = v;
-			}
 		}
 
 		if (sceneGuidNeedsPersist)
 		{
 			const EditorViewRecord* viewPtr = (outView && outView->has_value()) ? &outView->value() : nullptr;
+
 			if (!SaveToFile(path, scene, viewPtr))
 			{
 				CoreLogger::Warn("SceneSerializer: failed to persist the scene guid for '{}'.", path);
 			}
 		}
 
-		CoreLogger::Info("SceneSerializer: loaded {} objects from '{}'.", record.Objects.size(), path);
+		CoreLogger::Info("SceneSerializer: loaded scene from '{}'.", path);
 		return true;
 	}
 
@@ -702,6 +856,7 @@ namespace Elevate
 
 		std::error_code ec;
 		const fs::path root(searchRoot);
+
 		if (!fs::exists(root, ec) || !fs::is_directory(root, ec))
 		{
 			return {};
@@ -728,8 +883,10 @@ namespace Elevate
 				}
 
 				const std::string contents((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+
 				rapidjson::Document document;
-				document.Parse(contents.c_str());
+				document.Parse(contents.data(), contents.size());
+
 				if (document.HasParseError() || !document.IsObject())
 				{
 					continue;

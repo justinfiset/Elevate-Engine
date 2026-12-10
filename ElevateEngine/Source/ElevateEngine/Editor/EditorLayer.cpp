@@ -56,6 +56,7 @@ import Elevate.Editor.Panels.StatisticsPanel;
 import Elevate.Editor.Panels.AssetBrowserPanel;
 import Elevate.Editor.Panels.ConsolePanel;
 import Elevate.Editor.Panels.ProfilerPanel;
+import Elevate.Editor.Commands.GameObjectShapeCommands;
 
 namespace Elevate::Editor
 {
@@ -283,6 +284,8 @@ namespace Elevate::Editor
 
 	bool EditorLayer::LoadSceneFromFile(const std::string& path)
 	{
+		Application::SetGameState(GameContextState::EditorMode);
+
 		const std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
 		if (!scene)
 		{
@@ -550,64 +553,72 @@ namespace Elevate::Editor
 
 			if (ImGui::BeginMenu("Edit"))
 			{
-				// TODO impl. action stack
 				if (ImGui::MenuItem("Undo"))
-				{ /* Action pour annuler */
+				{
+					Undo();
 				}
 				if (ImGui::MenuItem("Redo"))
-				{ /* Action pour refaire */
+				{
+					Redo();
 				}
 				ImGui::EndMenu();
 			}
 
 			if (ImGui::BeginMenu("Create"))
 			{
-				// TODO: CONVERT TO COMMANDS
-				if (ImGui::MenuItem("Cube"))
+				if (ImGui::MenuItem("Empty GameObject"))
 				{
-					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
-					if (scene)
+					if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
 					{
-						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Cube", scene);
-						obj->AddComponent<Elevate::Model>(PrimitiveType::Cube);
+						Execute(std::make_unique<AddGameobjectCommand>(scene));
 					}
 				}
-				if (ImGui::MenuItem("Plane"))
+
+				if (ImGui::BeginMenu("Shapes"))
 				{
-					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
-					if (scene)
+					if (ImGui::MenuItem("Cube"))
 					{
-						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Plane", scene);
-						obj->AddComponent<Elevate::Model>(PrimitiveType::Plane);
+						if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+						{
+							Execute(std::make_unique<AddGameObjectShapeCommand>(scene, PrimitiveType::Cube));
+						}
 					}
-				}
-				if (ImGui::MenuItem("Quad"))
-				{
-					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
-					if (scene)
+
+					if (ImGui::MenuItem("Plane"))
 					{
-						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Quad", scene);
-						obj->AddComponent<Elevate::Model>(PrimitiveType::Quad);
+						if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+						{
+							Execute(std::make_unique<AddGameObjectShapeCommand>(scene, PrimitiveType::Plane));
+						}
 					}
-				}
-				if (ImGui::MenuItem("UV Sphere"))
-				{
-					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
-					if (scene)
+
+					if (ImGui::MenuItem("Quad"))
 					{
-						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("UV Sphere", scene);
-						obj->AddComponent<Elevate::Model>(PrimitiveType::UVSphere);
+						if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+						{
+							Execute(std::make_unique<AddGameObjectShapeCommand>(scene, PrimitiveType::Quad));
+						}
 					}
-				}
-				if (ImGui::MenuItem("Capsule"))
-				{
-					std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
-					if (scene)
+
+					if (ImGui::MenuItem("UV Sphere"))
 					{
-						std::shared_ptr<Elevate::GameObject> obj = Elevate::GameObject::Create("Capsule", scene);
-						obj->AddComponent<Elevate::Model>(PrimitiveType::Capsule);
+						if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+						{
+							Execute(std::make_unique<AddGameObjectShapeCommand>(scene, PrimitiveType::UVSphere));
+						}
 					}
+
+					if (ImGui::MenuItem("Capsule"))
+					{
+						if (auto scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene))
+						{
+							Execute(std::make_unique<AddGameObjectShapeCommand>(scene, PrimitiveType::Capsule));
+						}
+					}
+
+					ImGui::EndMenu();
 				}
+
 				// TODO ADD OTHER MODELS
 				ImGui::EndMenu();
 			}

@@ -9,6 +9,8 @@ module;
 
 #include <glm/glm.hpp>
 
+#include <stb/stb_image.h>
+
 module Elevate.Renderer.Texture;
 
 import Elevate.Foundations.Assert;
@@ -90,5 +92,47 @@ namespace Elevate
 								   .Build();
 
 		return CreateFromData(reinterpret_cast<const std::byte*>(pixels.data()), meta);
+	}
+
+	std::shared_ptr<Texture> Texture::CreateFromEncodedData(const std::byte* data, size_t size, TextureType usage, const std::string& name)
+	{
+		if (data == nullptr || size == 0)
+		{
+			return nullptr;
+		}
+
+		int width = 0;
+		int height = 0;
+		int channels = 0;
+		stbi_uc* pixels = stbi_load_from_memory(reinterpret_cast<const stbi_uc*>(data), static_cast<int>(size), &width, &height, &channels, 0);
+
+		if (pixels == nullptr || width <= 0 || height <= 0)
+		{
+			return nullptr;
+		}
+
+		TextureFormat format = TextureFormat::RGBA;
+		if (channels == 1 || channels == 2)
+		{
+			format = TextureFormat::GRAYSCALE;
+		}
+		else if (channels == 3)
+		{
+			format = TextureFormat::RGB;
+		}
+
+		TextureMetadata meta = TextureMetadataBuilder()
+								   .Name(name)
+								   .Path("")
+								   .size(static_cast<uint32_t>(width), static_cast<uint32_t>(height))
+								   .Format(format)
+								   .Usage(usage)
+								   .Source(TextureSource::Generated)
+								   .State(TextureState::Loaded)
+								   .Build();
+
+		std::shared_ptr<Texture> texture = CreateFromData(reinterpret_cast<const std::byte*>(pixels), meta);
+		stbi_image_free(pixels);
+		return texture;
 	}
 }

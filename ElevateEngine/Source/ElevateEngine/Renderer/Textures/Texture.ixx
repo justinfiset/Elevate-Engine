@@ -38,6 +38,11 @@ export namespace Elevate
 		static std::shared_ptr<Texture> CreateFromFile(const std::string& path, const TextureMetadata& metadata);
 		static std::shared_ptr<Texture> CreateFromColor(const glm::vec3& color, const std::string& name, uint32_t width = 1, uint32_t height = 1);
 		static std::shared_ptr<Texture> CreateFromColor(const glm::vec4& color, const std::string& name, uint32_t width = 1, uint32_t height = 1);
+
+		/// Decodes an encoded image (PNG/JPEG/...) held in memory. Used for
+		/// textures embedded in model files such as .glb.
+		static std::shared_ptr<Texture> CreateFromEncodedData(
+			const std::byte* data, size_t size, TextureType usage = TextureType::Diffuse, const std::string& name = {});
 		using DataFactory = std::function<std::shared_ptr<Texture>(const std::byte*, TextureMetadata&)>;
 
 		static void SetDataFactory(DataFactory factory)

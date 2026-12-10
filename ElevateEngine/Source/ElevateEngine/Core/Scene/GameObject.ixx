@@ -36,6 +36,12 @@ export namespace Elevate
 {
 	constexpr uint32_t INVALID_ENTITY_ID = ComponentRegistry::InvalidEntity;
 
+	enum class ReparentMode
+	{
+		KeepLocalTransform,
+		KeepWorldTransform
+	};
+
 	class GameObject : public ITransformable, public EEObject, public IAudioObject
 	{
 	public:
@@ -54,15 +60,15 @@ export namespace Elevate
 		std::vector<Component*> GetComponents();
 		std::vector<const Component*> GetComponents() const;
 
-		inline void SetName(std::string newName)
+		void SetName(const std::string& name) override
 		{
-			m_name = newName;
+			m_name = name;
 		}
 
 		std::string GetName() const override;
 		TypeLayout GetLayout() const override;
 
-		void SetParent(const std::weak_ptr<GameObject>& parent);
+		void SetParent(const std::weak_ptr<GameObject>& parent, ReparentMode mode = ReparentMode::KeepWorldTransform);
 		void Destroy();
 		void RemoveChild(const EEObjectPtr<GameObject>& child);
 

@@ -79,33 +79,6 @@
             ]
         },
         {
-            "guid": "87835190-aae6-42f8-84cc-e9f46e38b841",
-            "name": "Point Light",
-            "parent": "dfa40481-130e-4f21-9d4a-5e011a657f9a",
-            "position": [
-                -2.0,
-                0.0,
-                2.0
-            ],
-            "rotation": [
-                0.0,
-                0.0,
-                0.0,
-                1.0
-            ],
-            "scale": [
-                1.0,
-                1.0,
-                1.0
-            ],
-            "components": [
-                {
-                    "type": "Point Light",
-                    "properties": "{\"m_guid\":\"a65dba81-c61b-4831-b0fc-90785c152523\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":0.10000000149011612,\"m_attenuation\":{\"Constant\":1.0,\"Linear\":0.09000000357627869,\"Quadratic\":0.03200000151991844},\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0}}"
-                }
-            ]
-        },
-        {
             "guid": "e01e22ad-cb1c-4f92-a74b-4aa2936df287",
             "name": "Cube",
             "parent": "",
@@ -240,6 +213,34 @@
             ]
         },
         {
+            "guid": "7040b8aa-193f-40d3-a1a8-0f9538eb3716",
+            "name": "Weapon",
+            "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
+            "position": [
+                1.220919847488403,
+                -0.3846428394317627,
+                0.804007887840271
+            ],
+            "rotation": [
+                0.0,
+                -0.7071068286895752,
+                0.0,
+                0.7071067094802856
+            ],
+            "scale": [
+                1.399864673614502,
+                1.399999976158142,
+                1.399864673614502
+            ],
+            "components": [
+                {
+                    "type": "Model",
+                    "properties": "{\"m_guid\":\"f240ca9b-fac9-46c5-a056-3429705cd39d\",\"m_material\":\"e0000000-0000-0000-0000-000000000002\",\"m_modelAsset\":\"c68e7383-c88d-4bcf-8145-5eaeb7d32148\"}",
+                    "persistence": "-1 0.349999994 0.5 0 \"content://Models/Weapons/Pistol.glb\""
+                }
+            ]
+        },
+        {
             "guid": "8d00e6a1-5a5f-4c4f-9f0f-51a971c2682a",
             "name": "Player Visual",
             "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
@@ -250,7 +251,7 @@
             ],
             "rotation": [
                 0.0,
-                0.0,
+                -2.9103830456733704e-8,
                 0.0,
                 1.0
             ],
@@ -272,25 +273,25 @@
             "name": "Player Camera",
             "parent": "524db4a0-fa75-4d2d-bf07-578407f6dce9",
             "position": [
-                0.0,
-                0.0,
-                0.0
+                0.00004076957702636719,
+                -0.26571810245513916,
+                0.000007748603820800781
             ],
             "rotation": [
                 0.0,
                 -0.7071068286895752,
                 0.0,
-                0.7071068286895752
+                0.7071067094802856
             ],
             "scale": [
+                0.999989926815033,
                 1.0,
-                1.0,
-                1.0
+                0.999989926815033
             ],
             "components": [
                 {
                     "type": "First Person Camera",
-                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448}"
+                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448}"
                 }
             ]
         },
@@ -300,7 +301,7 @@
             "parent": "",
             "position": [
                 0.0,
-                1.6315674781799316,
+                1.522930383682251,
                 0.8193643689155579
             ],
             "rotation": [
@@ -329,19 +330,46 @@
                     "properties": "{\"m_guid\":\"9774cde7-d119-46cb-85b7-fb39f6576ada\",\"m_data\":{\"m_type\":0,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
                 }
             ]
+        },
+        {
+            "guid": "87835190-aae6-42f8-84cc-e9f46e38b841",
+            "name": "Point Light",
+            "parent": "",
+            "position": [
+                -2.2980828285217285,
+                1.1210978031158447,
+                -5.386000633239746
+            ],
+            "rotation": [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+            ],
+            "scale": [
+                0.44999998807907104,
+                0.44999998807907104,
+                0.44999998807907104
+            ],
+            "components": [
+                {
+                    "type": "Point Light",
+                    "properties": "{\"m_guid\":\"a65dba81-c61b-4831-b0fc-90785c152523\",\"m_color\":{\"x\":1.0,\"y\":1.0,\"z\":1.0},\"m_intensity\":0.10000000149011612,\"m_attenuation\":{\"Constant\":1.0,\"Linear\":0.09000000357627869,\"Quadratic\":0.03200000151991844},\"m_shadowSettings\":{\"CastShadows\":true,\"Resolution\":2048,\"ZPadding\":10.0}}"
+                }
+            ]
         }
     ],
     "editorView": {
         "position": [
-            -0.9239580631256104,
-            2.9128830432891846,
-            -0.880145251750946
+            -2.954292058944702,
+            2.4141733646392822,
+            0.3398674726486206
         ],
         "rotation": [
-            0.003990544471889734,
-            -0.9523141384124756,
-            -0.3048384487628937,
-            -0.012466446496546268
+            -0.36705052852630615,
+            -0.43680664896965027,
+            -0.20137082040309906,
+            0.7961933612823486
         ]
     }
 }
