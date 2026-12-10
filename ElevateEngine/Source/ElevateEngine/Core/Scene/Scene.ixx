@@ -11,6 +11,7 @@ export module Elevate.Core.Scene:Scene;
 import Elevate.Core.Events.Event;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
+import Elevate.Foundations.Guid;
 
 import :Fwd;
 import :ComponentRegistry;
@@ -44,10 +45,13 @@ export namespace Elevate
 		}
 
 		void AddObject(const EEObjectPtr<GameObject>& newObject, const std::weak_ptr<GameObject>& parent);
+		std::shared_ptr<GameObject> FindObjectByGuid(const Guid& guid) const;
 		const std::vector<EEObjectPtr<GameObject>>& GetRootObjects() const
 		{
 			return m_rootObjects;
 		}
+
+		static const std::vector<Scene*>& GetAliveScenes();
 
 		inline SceneType GetType() const
 		{

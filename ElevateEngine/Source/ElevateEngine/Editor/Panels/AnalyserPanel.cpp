@@ -8,6 +8,7 @@ module;
 #include <string>
 #include <string_view>
 #include <typeindex>
+#include <typeinfo>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -30,6 +31,7 @@ import Elevate.Foundations.Shell;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Enums;
 // Core
+import Elevate.Core.Application;
 import Elevate.Core.Scene;
 import Elevate.Core.Objects.Object;
 import Elevate.Core.Objects.ObjectPtr;
@@ -550,14 +552,39 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 	case EngineDataType::ObjectPtr:
 	{
-		// Convert to a non const EEObjectPtr of EEObject
-		auto* eePtr = const_cast<EEObjectPtr<EEObject>*>(reinterpret_cast<const EEObjectPtr<EEObject>*>(field.data));
-		auto assetPtr = const_cast<EEObjectPtr<Asset>*>(reinterpret_cast<const EEObjectPtr<Asset>*>(field.data));
+		// Use the virtual interface only; do NOT cast to a concrete EEObjectPtr<T>
+		// instantiation (field T may be GameObject/Asset/etc and layout differs).
+		auto* objPtr = static_cast<IEEObjectPtr*>(const_cast<void*>(field.data));
 
-		if (eePtr)
+		if (objPtr)
 		{
-			auto* assetEntry = assetPtr ? AssetRegistry::GetEntry(assetPtr->GetGuid()) : nullptr;
-			std::string displayName = (*eePtr) ? (assetEntry ? assetEntry->AssetName : "[Unknown Asset]") : "[None (EEObject)]";
+			const Guid guid = objPtr->GetGuid();
+			auto* assetEntry = AssetRegistry::GetEntry(guid);
+
+			std::shared_ptr<EEObject> resolved = nullptr;
+			if (guid.IsValid())
+			{
+				// Tries scene-object resolver first, then asset registry.
+				resolved = Detail::ResolveSceneObjectHelper(guid);
+			}
+
+			std::string displayName = "[None (EEObject)]";
+			if (guid.IsValid() || resolved)
+			{
+				if (assetEntry)
+				{
+					displayName = assetEntry->AssetName;
+				}
+				else if (resolved)
+				{
+					displayName = resolved->GetName();
+				}
+				else
+				{
+					displayName = "[Missing Reference]";
+				}
+			}
+
 			char buf[128];
 			strncpy(buf, displayName.c_str(), sizeof(buf) - 1);
 			buf[sizeof(buf) - 1] = '\0';
@@ -579,6 +606,23 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 			std::string inputID = "##" + field.name;
 			ImGui::InputText(inputID.c_str(), buf, sizeof(buf), ImGuiInputTextFlags_ReadOnly);
 
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+				{
+					if (payload->IsDelivery() && field.GetTargetType() == typeid(GameObject))
+					{
+						GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
+						if (draggedObject)
+						{
+							objPtr->SetObject(draggedObject->GetShared());
+							changed = true;
+						}
+					}
+				}
+				ImGui::EndDragDropTarget();
+			}
+
 			ImGui::PopStyleColor(2);
 
 			ImGui::SameLine(0, spacing);
@@ -589,13 +633,21 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 			ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
 
-			ImGui::BeginDisabled(!assetEntry || !assetEntry->isOnDisk);
-			if (ImGui::ImageButton("##navigateto", (ImTextureID)navigateToIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize)))
+			std::shared_ptr<Asset> resolvedAsset = std::dynamic_pointer_cast<Asset>(resolved);
+			const bool isAssetRef = (assetEntry != nullptr) || (resolvedAsset != nullptr);
+			if (isAssetRef)
 			{
-				AssetBrowserPanel::SelectAsset(assetPtr->get());
+				ImGui::BeginDisabled(!assetEntry || !assetEntry->isOnDisk);
+				if (ImGui::ImageButton("##navigateto", (ImTextureID)navigateToIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize)))
+				{
+					if (resolvedAsset)
+					{
+						AssetBrowserPanel::SelectAsset(resolvedAsset.get());
+					}
+				}
+				ImGui::EndDisabled();
+				ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
 			}
-			ImGui::EndDisabled();
-			ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
 			ImGui::TextUnformatted(field.GetDisplayName().c_str());
 
 			if (ImGui::BeginPopup("AssetPickerPopup"))
@@ -605,7 +657,7 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 				if (ImGui::Selectable("##"))
 				{
-					eePtr->reset();
+					objPtr->ResetObject();
 					changed = true;
 				}
 
@@ -614,19 +666,94 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 				ImGui::SameLine();
 				ImGui::Text("None");
 
-				for (auto& guid : AssetRegistry::GetAssetsOfType(field.GetTargetType()))
+				const std::type_index targetType = field.GetTargetType();
+				const bool isGameObjectTarget = targetType == typeid(GameObject);
+				bool hasOptions = false;
+
+				for (auto& assetGuid : AssetRegistry::GetAssetsOfType(targetType))
 				{
-					auto* entry = AssetRegistry::GetEntry(guid);
-					if (entry)
+					auto* entry = AssetRegistry::GetEntry(assetGuid);
+					if (!entry)
 					{
-						if (ImGui::Selectable(entry->AssetName.c_str()))
+						continue;
+					}
+
+					hasOptions = true;
+					if (ImGui::Selectable(entry->AssetName.c_str()))
+					{
+						objPtr->SetGuid(assetGuid);
+						changed = true;
+					}
+				}
+
+				if (isGameObjectTarget)
+				{
+					auto sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
+					if (sceneManager)
+					{
+						for (auto sceneIt = sceneManager->begin(); sceneIt != sceneManager->end(); ++sceneIt)
 						{
-							eePtr->SetGuid(guid);
-							changed = true;
+							const auto& scene = *sceneIt;
+							if (!scene || scene->GetType() != SceneType::RuntimeScene)
+							{
+								continue;
+							}
+
+							for (const auto& root : scene->GetRootObjects())
+							{
+								std::vector<EEObjectPtr<GameObject>> stack;
+								stack.push_back(root);
+
+								while (!stack.empty())
+								{
+									EEObjectPtr<GameObject> current = stack.back();
+									stack.pop_back();
+									if (!current)
+									{
+										continue;
+									}
+
+									hasOptions = true;
+									const bool isSelected = guid == current->GetGuid();
+									if (ImGui::Selectable(current->GetName().c_str(), isSelected))
+									{
+										objPtr->SetObject(current.ToShared());
+										changed = true;
+									}
+									if (isSelected)
+									{
+										ImGui::SetItemDefaultFocus();
+									}
+
+									for (const auto& child : current->GetChilds())
+									{
+										stack.push_back(child);
+									}
+								}
+							}
 						}
 					}
 				}
+
+				if (!hasOptions)
+				{
+					ImGui::TextDisabled("No compatible objects in this scene.");
+				}
+
 				ImGui::EndPopup();
+			}
+
+			if (field.GetTargetType() == typeid(GameObject))
+			{
+				auto resolvedGameObject = std::dynamic_pointer_cast<GameObject>(resolved);
+				if (resolvedGameObject)
+				{
+					ImGui::SameLine();
+					if (ImGui::SmallButton((std::string("Select##") + field.name).c_str()))
+					{
+						Selection::SelectObject(resolvedGameObject);
+					}
+				}
 			}
 		}
 		else

@@ -24,6 +24,51 @@ import Elevate.Core.Objects.ObjectPtr;
 
 namespace Elevate
 {
+	namespace
+	{
+		std::vector<Scene*>& SceneRegistry()
+		{
+			static std::vector<Scene*> scenes;
+			return scenes;
+		}
+
+		std::shared_ptr<EEObject> ResolveSceneObjectByGuidImpl(const Guid& guid)
+		{
+			if (!guid.IsValid())
+			{
+				return nullptr;
+			}
+
+			for (Scene* scene : SceneRegistry())
+			{
+				if (!scene)
+				{
+					continue;
+				}
+				if (auto obj = scene->FindObjectByGuid(guid))
+				{
+					return obj;
+				}
+			}
+			return nullptr;
+		}
+
+		struct SceneObjectResolverRegistrar
+		{
+			SceneObjectResolverRegistrar()
+			{
+				Detail::RegisterObjectResolver(&ResolveSceneObjectByGuidImpl);
+			}
+		};
+
+		SceneObjectResolverRegistrar s_sceneObjectResolverRegistrar;
+	}
+
+	const std::vector<Scene*>& Scene::GetAliveScenes()
+	{
+		return SceneRegistry();
+	}
+
 	std::uint32_t Scene::s_nextRegistryId = 1;
 
 	std::string Component::GetPersistenceData() const
@@ -54,11 +99,16 @@ namespace Elevate
 		s_nextRegistryId++;
 		m_sceneManager->GetComponentRegistry().CreateRegistry(m_registryId);
 
+		SceneRegistry().push_back(this);
+		Detail::RegisterObjectResolver(&ResolveSceneObjectByGuidImpl);
+
 		CoreLogger::Trace("Created scene '{}' with registry id: {}", m_name.c_str(), m_registryId);
 	}
 
 	Scene::~Scene()
 	{
+		auto& scenes = SceneRegistry();
+		scenes.erase(std::remove(scenes.begin(), scenes.end(), this), scenes.end());
 	}
 
 	void Scene::OnAwake()
@@ -80,6 +130,55 @@ namespace Elevate
 	std::string Scene::GetName() const
 	{
 		return m_name;
+	}
+
+	namespace
+	{
+		std::shared_ptr<GameObject> FindObjectByGuidRecursive(const EEObjectPtr<GameObject>& object, const Guid& guid)
+		{
+			if (!object)
+			{
+				return nullptr;
+			}
+
+			auto current = object.ToShared();
+			if (!current)
+			{
+				return nullptr;
+			}
+			if (current->GetGuid() == guid)
+			{
+				return current;
+			}
+
+			for (const auto& child : current->GetChilds())
+			{
+				if (auto found = FindObjectByGuidRecursive(child, guid))
+				{
+					return found;
+				}
+			}
+
+			return nullptr;
+		}
+	}
+
+	std::shared_ptr<GameObject> Scene::FindObjectByGuid(const Guid& guid) const
+	{
+		if (!guid.IsValid())
+		{
+			return nullptr;
+		}
+
+		for (const auto& root : m_rootObjects)
+		{
+			if (auto found = FindObjectByGuidRecursive(root, guid))
+			{
+				return found;
+			}
+		}
+
+		return nullptr;
 	}
 
 	void Scene::UpdateScene()

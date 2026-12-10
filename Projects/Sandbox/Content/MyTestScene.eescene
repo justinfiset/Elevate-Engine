@@ -291,7 +291,7 @@
             "components": [
                 {
                     "type": "First Person Camera",
-                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448}"
+                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448,\"m_follower\":\"7040b8aa-193f-40d3-a1a8-0f9538eb3716\",\"m_followSpeed\":24.0}"
                 }
             ]
         },
@@ -361,15 +361,15 @@
     ],
     "editorView": {
         "position": [
-            -2.954292058944702,
-            2.4141733646392822,
-            0.3398674726486206
+            -3.345989227294922,
+            3.001293659210205,
+            0.5799013376235962
         ],
         "rotation": [
-            -0.36705052852630615,
-            -0.43680664896965027,
-            -0.20137082040309906,
-            0.7961933612823486
+            -0.38247743248939514,
+            -0.43916988372802734,
+            -0.21419773995876312,
+            0.7841939926147461
         ]
     }
 }
