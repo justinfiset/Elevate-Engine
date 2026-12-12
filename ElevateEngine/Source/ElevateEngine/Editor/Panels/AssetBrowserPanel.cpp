@@ -78,13 +78,27 @@ namespace
 	bool IsInsideContentRoot(const fs::path& path, const fs::path& root)
 	{
 		std::error_code ec;
+
 		const fs::path canonical = fs::weakly_canonical(path, ec);
 		if (ec)
 		{
 			return false;
 		}
 
-		const fs::path relative = canonical.lexically_relative(root);
+		const fs::path canonicalRoot = fs::weakly_canonical(root, ec);
+		if (ec)
+		{
+			return false;
+		}
+
+		// The root itself is also a valid destination.
+		if (canonical == canonicalRoot)
+		{
+			return true;
+		}
+
+		const fs::path relative = canonical.lexically_relative(canonicalRoot);
+
 		if (relative.empty())
 		{
 			return false;
@@ -515,17 +529,22 @@ namespace Elevate::Editor
 				// Provide move payload (used by folder/breadcrumb drop targets).
 				ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEMS", dragIndices.data(), dragIndices.size() * sizeof(uint32_t));
 
-				// Also provide single-asset payload for ObjectPtr fields.
-				if (dragIndices.size() == 1 && AssetRegistry::IsPathRegistered(item.path))
+				// Provide asset/path payloads for Inspector ObjectPtr fields and other consumers.
+				if (dragIndices.size() == 1)
 				{
-					const Guid assetGuid = AssetRegistry::GetPathGuid(item.path);
-					const std::string guidStr = assetGuid.ToString();
-					ImGui::SetDragDropPayload("ASSET_BROWSER_ITEM", guidStr.c_str(), guidStr.size() + 1);
-				}
-				else if (dragIndices.size() == 1)
-				{
-					const std::string pathStr = item.path;
-					ImGui::SetDragDropPayload("CONTENT_BROWSER_PATH", pathStr.c_str(), pathStr.size() + 1);
+					if (AssetRegistry::IsPathRegistered(item.path))
+					{
+						const Guid assetGuid = AssetRegistry::GetPathGuid(item.path);
+						const std::string guidStr = assetGuid.ToString();
+
+						ImGui::SetDragDropPayload("ASSET_BROWSER_ITEM", guidStr.c_str(), guidStr.size() + 1);
+					}
+					else
+					{
+						const std::string pathStr = item.path;
+
+						ImGui::SetDragDropPayload("CONTENT_BROWSER_PATH", pathStr.c_str(), pathStr.size() + 1);
+					}
 				}
 
 				// Preview

@@ -63,6 +63,16 @@ export namespace Elevate::Editor
 			object->AddComponent<Model>(m_shape);
 
 			m_previousSelection = Selection::GetSelectedObject();
+
+			if (auto previous = m_previousSelection.lock())
+			{
+				std::shared_ptr<GameObject> previousGameObject = std::dynamic_pointer_cast<GameObject>(previous);
+				if (previousGameObject)
+				{
+					object->SetParent(previousGameObject);
+				}
+			}
+
 			Selection::SelectObject(object);
 
 			m_object = object;
