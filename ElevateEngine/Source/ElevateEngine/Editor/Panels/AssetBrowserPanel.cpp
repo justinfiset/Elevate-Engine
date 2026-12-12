@@ -191,6 +191,95 @@ namespace Elevate::Editor
 		}
 	}
 
+	bool AssetBrowserPanel::MoveItemToDirectory(const FileItem& item, const std::filesystem::path& targetDirectory)
+	{
+		namespace fs = std::filesystem;
+
+		const fs::path contentRoot = GetContentRoot();
+		const fs::path sourcePath = CanonicalizePath(fs::path(item.path));
+		const fs::path destDir = CanonicalizePath(targetDirectory);
+
+		if (!IsInsideContentRoot(destDir, contentRoot) || !IsInsideContentRoot(sourcePath, contentRoot))
+		{
+			return false;
+		}
+		if (!fs::exists(destDir) || !fs::is_directory(destDir))
+		{
+			return false;
+		}
+
+		const fs::path sourceParent = sourcePath.has_parent_path() ? sourcePath.parent_path() : sourcePath;
+		if (sourceParent == destDir)
+		{
+			return false;
+		}
+
+		// Prevent moving a folder into itself / its descendants.
+		if (item.type == Directory)
+		{
+			const std::string src = sourcePath.string();
+			const std::string dst = destDir.string();
+			if (dst == src || dst.rfind(src + std::string(1, fs::path::preferred_separator), 0) == 0)
+			{
+				return false;
+			}
+		}
+
+		fs::path newPath = destDir / sourcePath.filename();
+		if (fs::exists(newPath))
+		{
+			CoreLogger::Warn("AssetBrowser: cannot move '{}' to '{}': target already exists.", sourcePath.string(), newPath.string());
+			return false;
+		}
+
+		std::error_code ec;
+		fs::rename(sourcePath, newPath, ec);
+		if (ec)
+		{
+			CoreLogger::Error("AssetBrowser: failed to move '{}' to '{}': {}", sourcePath.string(), newPath.string(), ec.message());
+			return false;
+		}
+
+		// Keep registered assets / sidecars in sync.
+		if (item.type == Directory)
+		{
+			const fs::path oldSidecarDir = sourcePath.string() + ".eemeta";
+			const fs::path newSidecarDir = newPath.string() + ".eemeta";
+			if (fs::exists(oldSidecarDir))
+			{
+				std::error_code sidecarEc;
+				fs::rename(oldSidecarDir, newSidecarDir, sidecarEc);
+				if (sidecarEc)
+				{
+					CoreLogger::Warn("AssetBrowser: moved folder but failed to move sidecar folder '{}': {}", oldSidecarDir.string(), sidecarEc.message());
+				}
+			}
+
+			AssetRegistry::UpdateAssetPathsUnderDirectory(sourcePath, newPath);
+		}
+		else
+		{
+			const fs::path oldSidecar = sourcePath.string() + ".eemeta";
+			const fs::path newSidecar = newPath.string() + ".eemeta";
+			if (fs::exists(oldSidecar))
+			{
+				std::error_code sidecarEc;
+				fs::rename(oldSidecar, newSidecar, sidecarEc);
+				if (sidecarEc)
+				{
+					CoreLogger::Warn("AssetBrowser: moved file but failed to move sidecar '{}': {}", oldSidecar.string(), sidecarEc.message());
+				}
+			}
+
+			if (AssetRegistry::IsPathRegistered(sourcePath))
+			{
+				AssetRegistry::UpdateAssetPath(sourcePath, newPath);
+			}
+		}
+
+		return true;
+	}
+
 	void AssetBrowserPanel::OnImGuiRender()
 	{
 		EditorPanel::OnImGuiRender();
@@ -231,17 +320,64 @@ namespace Elevate::Editor
 		int id = 0;
 		for (auto it = m_relatedPaths.rbegin(); it != m_relatedPaths.rend(); ++it)
 		{
-			ImGui::BeginDisabled(it->Path == m_CurrentPath);
-			std::string buttonLabel = it->DisplayName + "##btn_" + std::to_string(id++);
-			if (ImGui::Button(buttonLabel.c_str()))
+			const bool isCurrent = (it->Path == m_CurrentPath);
+			ImGui::PushID(id++);
+			if (isCurrent)
 			{
-				m_CurrentPath = it->Path;
-				m_shouldUpdate = true;
+				ImGui::TextUnformatted(it->DisplayName.c_str());
 			}
-			ImGui::EndDisabled();
+			else
+			{
+				if (ImGui::SmallButton(it->DisplayName.c_str()))
+				{
+					m_CurrentPath = it->Path;
+					m_shouldUpdate = true;
+				}
+			}
 
+			// Drop files/folders onto breadcrumbs to move them.
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				{
+					if (payload->IsDelivery())
+					{
+						const char* data = static_cast<const char*>(payload->Data);
+						size_t count = payload->DataSize / sizeof(uint32_t);
+						std::vector<uint32_t> indices(count);
+						if (data && count > 0)
+						{
+							memcpy(indices.data(), data, count * sizeof(uint32_t));
+							// Avoid moving same index twice and handle shifting by resolving paths first.
+							std::sort(indices.begin(), indices.end());
+							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+							std::vector<FileItem> draggedItems;
+							draggedItems.reserve(indices.size());
+							for (uint32_t idx : indices)
+							{
+								const FileItem* dragged = GetItemFromIndex(idx);
+								if (dragged)
+									draggedItems.push_back(*dragged);
+							}
+							bool movedAny = false;
+							for (const auto& dragged : draggedItems)
+							{
+								movedAny |= MoveItemToDirectory(dragged, it->Path);
+							}
+							if (movedAny)
+							{
+								m_shouldUpdate = true;
+								m_selected.clear();
+							}
+						}
+					}
+				}
+				ImGui::EndDragDropTarget();
+			}
+
+			ImGui::PopID();
 			ImGui::SameLine();
-			ImGui::Text("/");
+			ImGui::TextDisabled("/");
 			ImGui::SameLine();
 		}
 		ImGui::EndGroup();
@@ -265,6 +401,45 @@ namespace Elevate::Editor
 			ImGui::PushID(index);
 			ImGui::BeginGroup();
 			ImGui::ImageButton("back", (ImTextureID)m_backTexture->GetNativeHandle(), buttonSize);
+
+			// Allow dropping files/folders on "Go Back" to move them to the parent directory.
+			if (ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				{
+					if (payload->IsDelivery())
+					{
+						const char* data = static_cast<const char*>(payload->Data);
+						size_t count = payload->DataSize / sizeof(uint32_t);
+						std::vector<uint32_t> indices(count);
+						if (data && count > 0)
+						{
+							memcpy(indices.data(), data, count * sizeof(uint32_t));
+							std::sort(indices.begin(), indices.end());
+							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+							std::vector<FileItem> draggedItems;
+							draggedItems.reserve(indices.size());
+							for (uint32_t idx : indices)
+							{
+								const FileItem* dragged = GetItemFromIndex(idx);
+								if (dragged)
+									draggedItems.push_back(*dragged);
+							}
+							bool movedAny = false;
+							for (const auto& dragged : draggedItems)
+							{
+								movedAny |= MoveItemToDirectory(dragged, parentPath);
+							}
+							if (movedAny)
+							{
+								m_shouldUpdate = true;
+								m_selected.clear();
+							}
+						}
+					}
+				}
+				ImGui::EndDragDropTarget();
+			}
 
 			if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
 			{
@@ -322,6 +497,87 @@ namespace Elevate::Editor
 			if (ImGui::ImageButton("file_item", icon, buttonSize, uv0, uv1))
 			{
 			}
+
+			// Drag source: internal move (supports multi-selection) + asset ref payload for inspector fields.
+			if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
+			{
+				// Build internal move payload (indices). If dragging an unselected item, drag just that item.
+				std::vector<uint32_t> dragIndices;
+				if (isSelected && !m_selected.empty())
+				{
+					dragIndices.assign(m_selected.begin(), m_selected.end());
+				}
+				else
+				{
+					dragIndices.push_back(itemIndex);
+				}
+
+				// Provide move payload (used by folder/breadcrumb drop targets).
+				ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEMS", dragIndices.data(), dragIndices.size() * sizeof(uint32_t));
+
+				// Also provide single-asset payload for ObjectPtr fields.
+				if (dragIndices.size() == 1 && AssetRegistry::IsPathRegistered(item.path))
+				{
+					const Guid assetGuid = AssetRegistry::GetPathGuid(item.path);
+					const std::string guidStr = assetGuid.ToString();
+					ImGui::SetDragDropPayload("ASSET_BROWSER_ITEM", guidStr.c_str(), guidStr.size() + 1);
+				}
+				else if (dragIndices.size() == 1)
+				{
+					const std::string pathStr = item.path;
+					ImGui::SetDragDropPayload("CONTENT_BROWSER_PATH", pathStr.c_str(), pathStr.size() + 1);
+				}
+
+				// Preview
+				ImGui::Image(icon, ImVec2(32, 32), uv0, uv1);
+				ImGui::SameLine();
+				if (dragIndices.size() > 1)
+					ImGui::Text("%u items", (unsigned)dragIndices.size());
+				else
+					ImGui::TextUnformatted(item.name.c_str());
+
+				ImGui::EndDragDropSource();
+			}
+
+			// Drop target on directories (including "Go Back" handled separately) to move items into this folder.
+			if (item.type == Directory && ImGui::BeginDragDropTarget())
+			{
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				{
+					if (payload->IsDelivery())
+					{
+						const char* data = static_cast<const char*>(payload->Data);
+						size_t count = payload->DataSize / sizeof(uint32_t);
+						std::vector<uint32_t> indices(count);
+						if (data && count > 0)
+						{
+							memcpy(indices.data(), data, count * sizeof(uint32_t));
+							std::sort(indices.begin(), indices.end());
+							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
+							std::vector<FileItem> draggedItems;
+							draggedItems.reserve(indices.size());
+							for (uint32_t idx : indices)
+							{
+								const FileItem* dragged = GetItemFromIndex(idx);
+								if (dragged)
+									draggedItems.push_back(*dragged);
+							}
+							bool movedAny = false;
+							for (const auto& dragged : draggedItems)
+							{
+								movedAny |= MoveItemToDirectory(dragged, fs::path(item.path));
+							}
+							if (movedAny)
+							{
+								m_shouldUpdate = true;
+								m_selected.clear();
+							}
+						}
+					}
+				}
+				ImGui::EndDragDropTarget();
+			}
+
 			const float itemWidth = ImGui::GetItemRectSize().x;
 
 			if (isSelected)

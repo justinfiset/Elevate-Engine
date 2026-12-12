@@ -7,6 +7,7 @@ module;
 #include <cmath>
 #include <memory>
 #include <format>
+#include <vector>
 
 #include <imgui.h>
 #include <ImGuizmo.h>
@@ -20,6 +21,7 @@ module Elevate.Editor.Panels.ScenePanel;
 // Core
 import Elevate.Core.Application;
 import Elevate.Core.Objects.Object;
+import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Core.Scene;
 // Renderer
 import Elevate.Renderer.Renderer;
@@ -105,6 +107,133 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 	ImVec2 pos = ImGui::GetCursorScreenPos();
 	ImGui::Image((ImTextureID)framebuffer.GetColorAttachmentHandle(), ImVec2((float)window_width, (float)window_height), ImVec2(0, 1), ImVec2(1, 0));
 
+	const bool imageHovered = ImGui::IsItemHovered();
+	const ImVec2 imageMin = ImGui::GetItemRectMin();
+	const ImVec2 imageMax = ImGui::GetItemRectMax();
+	const ImVec2 mousePos = ImGui::GetMousePos();
+
+	// Viewport object picking (click to select). Skip when gizmo is active/hovered.
+	if (Application::GetGameState() == EditorMode && imageHovered && ImGui::IsMouseClicked(ImGuiMouseButton_Left) && !ImGuizmo::IsOver() &&
+		!ImGuizmo::IsUsingAny())
+	{
+		Camera* pickCam = CameraManager::GetEditor();
+		auto sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
+		auto runtimeScene = sceneManager ? sceneManager->GetCurrentScene(SceneType::RuntimeScene) : nullptr;
+		if (pickCam && pickCam->GetProjection() && runtimeScene)
+		{
+			const float localX = mousePos.x - imageMin.x;
+			const float localY = mousePos.y - imageMin.y;
+			const float viewW = (imageMax.x - imageMin.x);
+			const float viewH = (imageMax.y - imageMin.y);
+			if (localX >= 0.0f && localY >= 0.0f && localX < viewW && localY < viewH && viewW > 1.0f && viewH > 1.0f)
+			{
+				// NDC in [-1,1], flip Y (screen space top-left -> NDC top = +1)
+				const float ndcX = (localX / viewW) * 2.0f - 1.0f;
+				const float ndcY = 1.0f - (localY / viewH) * 2.0f;
+
+				const glm::mat4 proj = pickCam->GetProjection()->GetProjectionMatrix();
+				const glm::mat4 view = pickCam->GenViewMatrix();
+				const glm::mat4 invVP = glm::inverse(proj * view);
+
+				glm::vec4 nearPoint = invVP * glm::vec4(ndcX, ndcY, -1.0f, 1.0f);
+				glm::vec4 farPoint = invVP * glm::vec4(ndcX, ndcY, 1.0f, 1.0f);
+				if (std::abs(nearPoint.w) > 0.00001f)
+					nearPoint /= nearPoint.w;
+				if (std::abs(farPoint.w) > 0.00001f)
+					farPoint /= farPoint.w;
+
+				const glm::vec3 rayOrigin = glm::vec3(nearPoint);
+				glm::vec3 rayDir = glm::vec3(farPoint - nearPoint);
+				const float rayLen = glm::length(rayDir);
+				if (rayLen > 0.00001f)
+				{
+					rayDir /= rayLen;
+
+					std::shared_ptr<GameObject> best;
+					float bestDist = 1e30f;
+
+					std::vector<EEObjectPtr<GameObject>> stack;
+					for (const auto& root : runtimeScene->GetRootObjects())
+					{
+						stack.push_back(root);
+					}
+
+					while (!stack.empty())
+					{
+						EEObjectPtr<GameObject> current = stack.back();
+						stack.pop_back();
+						if (!current)
+							continue;
+
+						auto go = current.ToShared();
+						if (go)
+						{
+							// Simple AABB picking in world space (good enough for editor selection without an ID buffer).
+							glm::vec3 center = go->GetPosition();
+							glm::vec3 scale = glm::abs(go->GetScale());
+							// Avoid zero-size boxes (cameras/empties)
+							scale = glm::max(scale, glm::vec3(0.25f));
+							glm::vec3 half = scale * 0.5f;
+							glm::vec3 minB = center - half;
+							glm::vec3 maxB = center + half;
+
+							float tmin = 0.0f;
+							float tmax = 100000.0f;
+							bool hit = true;
+							for (int axis = 0; axis < 3; ++axis)
+							{
+								const float originA = rayOrigin[axis];
+								const float dirA = rayDir[axis];
+								const float minA = minB[axis];
+								const float maxA = maxB[axis];
+
+								if (std::abs(dirA) < 0.0001f)
+								{
+									if (originA < minA || originA > maxA)
+									{
+										hit = false;
+										break;
+									}
+								}
+								else
+								{
+									float invD = 1.0f / dirA;
+									float t1 = (minA - originA) * invD;
+									float t2 = (maxA - originA) * invD;
+									if (t1 > t2)
+										std::swap(t1, t2);
+									tmin = std::max(tmin, t1);
+									tmax = std::min(tmax, t2);
+									if (tmin > tmax)
+									{
+										hit = false;
+										break;
+									}
+								}
+							}
+
+							if (hit && tmin >= 0.0f && tmin < bestDist)
+							{
+								bestDist = tmin;
+								best = go;
+							}
+
+							for (const auto& child : go->GetChilds())
+							{
+								stack.push_back(child);
+							}
+						}
+					}
+
+					if (best)
+					{
+						Editor::Selection::SelectObject(best);
+					}
+				}
+			}
+		}
+	}
+
 	// ImGuizmo //////////////////////////////////////////
 	if (Application::GetGameState() == EditorMode)
 	{
@@ -116,7 +245,7 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 		}
 
 		Camera* cam = CameraManager::GetEditor();
-		if (selectedShared)
+		if (selectedShared && cam)
 		{
 			ImGuizmo::SetDrawlist(ImGui::GetWindowDrawList());
 			ImGuizmo::SetOrthographic(false); // TODO SET DINAMICLY FROM THE EDITOR AND SETUP THE CAMERA ACCORDINGLY

@@ -142,6 +142,7 @@ export namespace Elevate
 		static Guid ResolveAlias(const Guid& guid);
 
 		static void UpdateAssetPath(std::filesystem::path oldPath, std::filesystem::path newPath);
+		static void UpdateAssetPathsUnderDirectory(const std::filesystem::path& oldDirectory, const std::filesystem::path& newDirectory);
 
 		static void UnregisterAsset(const Guid& guid);
 		static void UnregisterAssetByPath(const std::filesystem::path& path);

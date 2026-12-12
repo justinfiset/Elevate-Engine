@@ -126,6 +126,7 @@ export namespace Elevate::Editor
 		// Update the paths at the top of the browser
 		void UpdateRelatedPaths();
 		void AddParentPaths(std::filesystem::path path);
+		bool MoveItemToDirectory(const FileItem& item, const std::filesystem::path& targetDirectory);
 
 		void SelectItemInEditor(const FileItem& item);
 

@@ -1,5 +1,7 @@
 module;
 
+#include <algorithm>
+#include <cctype>
 #include <cstring>
 #include <functional>
 #include <map>
@@ -48,6 +50,7 @@ import Elevate.Editor.Layer;
 import Elevate.Editor.Types.EditorTypeTrait;
 import Elevate.Editor.Commands.ComponentCommand;
 import Elevate.Editor.Panels.AssetBrowserPanel;
+import Elevate.Editor.Renderer.AssetPreviewSystem;
 // Widgets
 import Elevate.Editor.Widgets.LockButton;
 import Elevate.Editor.Widgets.CollapsingHeader;
@@ -568,7 +571,7 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 				resolved = Detail::ResolveSceneObjectHelper(guid);
 			}
 
-			std::string displayName = "[None (EEObject)]";
+			std::string displayName = "None";
 			if (guid.IsValid() || resolved)
 			{
 				if (assetEntry)
@@ -581,36 +584,121 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 				}
 				else
 				{
-					displayName = "[Missing Reference]";
+					displayName = "Missing Reference";
 				}
 			}
 
-			char buf[128];
-			strncpy(buf, displayName.c_str(), sizeof(buf) - 1);
-			buf[sizeof(buf) - 1] = '\0';
+			const std::type_index targetType = field.GetTargetType();
+			const bool isGameObjectTarget = targetType == typeid(GameObject);
+			const std::string targetTypeName = isGameObjectTarget ? "GameObject" : std::string(targetType.name());
 
-			float buttonSize = ImGui::GetFontSize();
-			float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
-			float totalWidth = ImGui::CalcItemWidth();
+			auto accentForExt = [](const std::string& ext) -> glm::vec4
+			{
+				if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".tga" || ext == ".hdr")
+					return {0.70f, 0.35f, 0.80f, 1.0f};
+				if (ext == ".glb" || ext == ".gltf" || ext == ".fbx" || ext == ".obj")
+					return {0.30f, 0.65f, 0.95f, 1.0f};
+				if (ext == ".mat")
+					return {0.90f, 0.55f, 0.20f, 1.0f};
+				if (ext == ".eescene")
+					return {0.35f, 0.75f, 0.45f, 1.0f};
+				if (ext == ".wav" || ext == ".mp3" || ext == ".ogg")
+					return {0.95f, 0.75f, 0.20f, 1.0f};
+				return {0.45f, 0.62f, 0.95f, 1.0f};
+			};
 
-			ImGui::SetNextItemWidth(totalWidth - buttonSize - spacing);
+			glm::vec4 accent = isGameObjectTarget ? glm::vec4(0.35f, 0.75f, 0.45f, 1.0f) : glm::vec4(0.45f, 0.62f, 0.95f, 1.0f);
+			if (assetEntry)
+			{
+				accent = accentForExt(assetEntry->FilePath.extension().string());
+			}
+
+			ImGui::PushID(field.name.c_str());
+
+			const float rowHeight = ImGui::GetFrameHeight();
+			const float iconBox = rowHeight - 2.0f;
+			const float pickerBtnSize = rowHeight;
+			const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
+			const float totalWidth = ImGui::CalcItemWidth();
+			const float objectFieldWidth = std::max(100.0f, totalWidth - pickerBtnSize - spacing);
+
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
+			ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.17f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.20f, 0.20f, 0.22f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.24f, 0.24f, 0.26f, 1.0f));
+			ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.10f, 0.10f, 0.10f, 1.0f));
+			ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+
+			const bool openPicker = ImGui::Button("##objfield", ImVec2(objectFieldWidth, rowHeight));
+			const ImVec2 fieldMin = ImGui::GetItemRectMin();
+			const ImVec2 fieldMax = ImGui::GetItemRectMax();
+			auto* dl = ImGui::GetWindowDrawList();
+
+			// Icon/preview (game objects use a generic object/circle marker, not the picker "adjust" icon)
+			ImTextureID iconTex = (ImTextureID)noneIcon->GetNativeHandle();
+			bool hasPreview = false;
+			if (std::shared_ptr<Asset> resolvedAsset = std::dynamic_pointer_cast<Asset>(resolved))
+			{
+				auto previewSystem = Application::Get().GetServices().Resolve<AssetPreviewSystem>();
+				if (previewSystem)
+				{
+					if (void* preview = previewSystem->GetPreview(resolvedAsset, 64))
+					{
+						iconTex = (ImTextureID)preview;
+						hasPreview = true;
+					}
+				}
+			}
+
+			const float pad = 3.0f;
+			const ImVec2 iconMin(fieldMin.x + pad, fieldMin.y + pad);
+			const ImVec2 iconMax(fieldMin.x + pad + iconBox - pad * 2.0f, fieldMax.y - pad - 2.0f); // leave room for accent line
+			if (hasPreview)
+			{
+				dl->AddImage(iconTex, iconMin, iconMax, ImVec2(0, 1), ImVec2(1, 0));
+			}
+			else if (isGameObjectTarget || resolved)
+			{
+				// Simple object icon (cube-ish dot) so it doesn't reuse the picker button icon.
+				const ImVec2 c((iconMin.x + iconMax.x) * 0.5f, (iconMin.y + iconMax.y) * 0.5f);
+				const float r = (iconMax.x - iconMin.x) * 0.28f;
+				dl->AddCircleFilled(c, r, IM_COL32((int)(accent.r * 255), (int)(accent.g * 255), (int)(accent.b * 255), 255), 12);
+				dl->AddCircle(c, r, IM_COL32(20, 20, 20, 220), 12, 1.0f);
+			}
+			else
+			{
+				dl->AddImage(iconTex, iconMin, iconMax, ImVec2(0, 1), ImVec2(1, 0));
+			}
+
+			// Colored type line at the very bottom (does not overlap text)
+			dl->AddRectFilled(ImVec2(fieldMin.x + 2.0f, fieldMax.y - 2.0f), ImVec2(fieldMax.x - 2.0f, fieldMax.y),
+				IM_COL32((int)(accent.r * 255), (int)(accent.g * 255), (int)(accent.b * 255), 230), 1.0f);
+
+			// Label text (vertically centered above accent line)
+			const std::string labelText = (guid.IsValid() || resolved) ? displayName : std::string("None (" + targetTypeName + ")");
 			ImGuiStyle& style = ImGui::GetStyle();
+			ImVec4 textCol = (guid.IsValid() || resolved) ? style.Colors[ImGuiCol_Text] : style.Colors[ImGuiCol_TextDisabled];
+			if (!resolved && guid.IsValid())
+				textCol = ImVec4(0.95f, 0.55f, 0.25f, 1.0f);
+			const float textX = fieldMin.x + iconBox + 4.0f;
+			const float textY = fieldMin.y + ((rowHeight - 2.0f) - ImGui::GetTextLineHeight()) * 0.5f;
+			// Clip text to field bounds
+			ImGui::PushClipRect(ImVec2(textX, fieldMin.y + 1.0f), ImVec2(fieldMax.x - 4.0f, fieldMax.y - 3.0f), true);
+			dl->AddText(ImVec2(textX, textY), ImGui::GetColorU32(textCol), labelText.c_str());
+			ImGui::PopClipRect();
 
-			ImVec4 textDisabled = style.Colors[ImGuiCol_TextDisabled];
-			ImVec4 frameBgDisabled = style.Colors[ImGuiCol_FrameBg];
-			frameBgDisabled.w *= style.DisabledAlpha;
+			if (openPicker)
+			{
+				ImGui::OpenPopup("ObjectPickerPopup");
+			}
 
-			ImGui::PushStyleColor(ImGuiCol_FrameBg, frameBgDisabled);
-			ImGui::PushStyleColor(ImGuiCol_Text, textDisabled);
-
-			std::string inputID = "##" + field.name;
-			ImGui::InputText(inputID.c_str(), buf, sizeof(buf), ImGuiInputTextFlags_ReadOnly);
-
+			// Drag-drop target on the field
 			if (ImGui::BeginDragDropTarget())
 			{
 				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
 				{
-					if (payload->IsDelivery() && field.GetTargetType() == typeid(GameObject))
+					if (payload->IsDelivery() && isGameObjectTarget)
 					{
 						GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
 						if (draggedObject)
@@ -620,72 +708,205 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 						}
 					}
 				}
+
+				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("ASSET_BROWSER_ITEM"))
+				{
+					if (payload->IsDelivery())
+					{
+						const char* guidStr = static_cast<const char*>(payload->Data);
+						if (guidStr && *guidStr)
+						{
+							Guid droppedGuid = Guid::FromString(std::string(guidStr));
+							if (droppedGuid.IsValid())
+							{
+								// Only assign if the asset type matches the field target (or if target isn't a known asset type match).
+								auto* entry = AssetRegistry::GetEntry(droppedGuid);
+								bool typeOk = (entry == nullptr); // unknown -> let resolver decide
+								if (entry)
+								{
+									auto compatible = AssetRegistry::GetAssetsOfType(targetType);
+									typeOk = std::find(compatible.begin(), compatible.end(), droppedGuid) != compatible.end();
+								}
+
+								if (!isGameObjectTarget && typeOk)
+								{
+									objPtr->SetGuid(droppedGuid);
+									changed = true;
+								}
+							}
+						}
+					}
+				}
 				ImGui::EndDragDropTarget();
 			}
 
-			ImGui::PopStyleColor(2);
+			ImGui::PopStyleVar(); // FrameBorderSize
+			ImGui::PopStyleColor(4);
+			ImGui::PopStyleVar(2); // FramePadding, FrameRounding
 
+			// Small picker button (compact, same row height)
 			ImGui::SameLine(0, spacing);
-			if (ImGui::ImageButton("##picker", (ImTextureID)pickerIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize)))
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
+			const bool pickerPressed = ImGui::Button("##pickerbtn", ImVec2(pickerBtnSize, rowHeight));
+			const ImVec2 bMin = ImGui::GetItemRectMin();
+			const ImVec2 bMax = ImGui::GetItemRectMax();
+			// Draw a small circle-dot picker glyph (no oversized icon texture)
+			const ImVec2 bc((bMin.x + bMax.x) * 0.5f, (bMin.y + bMax.y) * 0.5f);
+			const float br = (rowHeight * 0.22f);
+			const ImU32 glyphCol = ImGui::GetColorU32(ImGuiCol_Text);
+			dl->AddCircle(bc, br, glyphCol, 12, 1.4f);
+			dl->AddCircleFilled(bc, br * 0.35f, glyphCol, 8);
+			ImGui::PopStyleVar();
+			if (pickerPressed)
 			{
-				ImGui::OpenPopup("AssetPickerPopup");
+				ImGui::OpenPopup("ObjectPickerPopup");
 			}
 
-			ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
-
-			std::shared_ptr<Asset> resolvedAsset = std::dynamic_pointer_cast<Asset>(resolved);
-			const bool isAssetRef = (assetEntry != nullptr) || (resolvedAsset != nullptr);
-			if (isAssetRef)
-			{
-				ImGui::BeginDisabled(!assetEntry || !assetEntry->isOnDisk);
-				if (ImGui::ImageButton("##navigateto", (ImTextureID)navigateToIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize)))
-				{
-					if (resolvedAsset)
-					{
-						AssetBrowserPanel::SelectAsset(resolvedAsset.get());
-					}
-				}
-				ImGui::EndDisabled();
-				ImGui::SameLine(0, ImGui::GetStyle().ItemSpacing.x);
-			}
+			ImGui::SameLine(0, ImGui::GetStyle().ItemInnerSpacing.x);
 			ImGui::TextUnformatted(field.GetDisplayName().c_str());
 
-			if (ImGui::BeginPopup("AssetPickerPopup"))
+			// Picker popup (content-browser-like)
+			const ImGuiViewport* vp = ImGui::GetMainViewport();
+			const ImVec2 popupSize(460.0f, 380.0f);
+			ImGui::SetNextWindowSize(popupSize, ImGuiCond_Always);
+			ImGui::SetNextWindowPos(
+				ImVec2(vp->WorkPos.x + (vp->WorkSize.x - popupSize.x) * 0.5f, vp->WorkPos.y + (vp->WorkSize.y - popupSize.y) * 0.5f), ImGuiCond_Appearing);
+			if (ImGui::BeginPopup("ObjectPickerPopup"))
 			{
-				ImGui::TextDisabled("Select %s", field.GetDisplayName().c_str());
+				static char searchBuf[128] = {};
+				static const void* searchOwner = nullptr;
+
+				// Reset search when opening for a different field
+				if (searchOwner != (const void*)objPtr)
+				{
+					searchOwner = (const void*)objPtr;
+					searchBuf[0] = '\0';
+				}
+
+				ImGui::Text("%s", field.GetDisplayName().c_str());
+				ImGui::SameLine();
+				ImGui::TextDisabled("(%s)", targetTypeName.c_str());
 				ImGui::Separator();
 
-				if (ImGui::Selectable("##"))
+				ImGui::SetNextItemWidth(-1.0f);
+				ImGui::InputTextWithHint("##objsearch", "Search...", searchBuf, sizeof(searchBuf));
+
+				auto matchesSearch = [&](const std::string& name) -> bool
+				{
+					if (searchBuf[0] == '\0')
+						return true;
+					std::string hay = name;
+					std::string needle = searchBuf;
+					std::transform(hay.begin(), hay.end(), hay.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+					std::transform(needle.begin(), needle.end(), needle.begin(), [](unsigned char c) { return (char)std::tolower(c); });
+					return hay.find(needle) != std::string::npos;
+				};
+
+				if (ImGui::Button("None"))
 				{
 					objPtr->ResetObject();
 					changed = true;
+					ImGui::CloseCurrentPopup();
 				}
-
-				ImGui::SameLine(ImGui::GetStyle().ItemSpacing.x);
-				ImGui::Image((ImTextureID)noneIcon->GetNativeHandle(), ImVec2(buttonSize, buttonSize));
 				ImGui::SameLine();
-				ImGui::Text("None");
+				ImGui::TextDisabled("Clear reference");
 
-				const std::type_index targetType = field.GetTargetType();
-				const bool isGameObjectTarget = targetType == typeid(GameObject);
+				ImGui::Separator();
+				ImGui::BeginChild("##objpicker_list", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
+
+				const float tileSize = 64.0f;
+				const float cellWidth = 92.0f;
+				const float cellHeight = 104.0f;
+				const float avail = ImGui::GetContentRegionAvail().x;
+				const int columns = std::max(1, (int)(avail / cellWidth));
+				int index = 0;
+
+				auto drawTile =
+					[&](const std::string& name, ImTextureID tex, bool hasTex, const glm::vec4& tileAccent, bool selected, const std::function<void()>& onClick)
+				{
+					ImGui::PushID(index++);
+					ImGui::BeginGroup();
+
+					const ImVec2 cursor = ImGui::GetCursorScreenPos();
+					const ImVec2 tileMin = cursor;
+					const ImVec2 tileMax = ImVec2(cursor.x + cellWidth - 6.0f, cursor.y + cellHeight - 6.0f);
+					auto* listDl = ImGui::GetWindowDrawList();
+					const ImU32 bg = selected ? IM_COL32(66, 88, 128, 255) : IM_COL32(44, 44, 46, 255);
+					listDl->AddRectFilled(tileMin, tileMax, bg, 4.0f);
+					listDl->AddRect(tileMin, tileMax, selected ? IM_COL32(120, 160, 220, 255) : IM_COL32(26, 26, 28, 255), 4.0f);
+
+					const ImVec2 imgMin(cursor.x + (cellWidth - tileSize) * 0.5f - 3.0f, cursor.y + 8.0f);
+					const ImVec2 imgMax(imgMin.x + tileSize, imgMin.y + tileSize);
+					if (hasTex && tex)
+					{
+						ImGui::SetCursorScreenPos(imgMin);
+						ImGui::Image(tex, ImVec2(tileSize, tileSize), ImVec2(0, 1), ImVec2(1, 0));
+					}
+					else
+					{
+						const ImVec2 c((imgMin.x + imgMax.x) * 0.5f, (imgMin.y + imgMax.y) * 0.5f);
+						listDl->AddCircleFilled(c, 14.0f, IM_COL32((int)(tileAccent.r * 255), (int)(tileAccent.g * 255), (int)(tileAccent.b * 255), 255), 16);
+						listDl->AddCircle(c, 14.0f, IM_COL32(20, 20, 20, 220), 16, 1.2f);
+					}
+
+					// accent line at tile bottom
+					listDl->AddRectFilled(ImVec2(tileMin.x + 4.0f, tileMax.y - 5.0f), ImVec2(tileMax.x - 4.0f, tileMax.y - 2.0f),
+						IM_COL32((int)(tileAccent.r * 255), (int)(tileAccent.g * 255), (int)(tileAccent.b * 255), 255), 2.0f);
+
+					ImGui::SetCursorScreenPos(ImVec2(cursor.x + 5.0f, cursor.y + tileSize + 14.0f));
+					ImGui::PushTextWrapPos(cursor.x + cellWidth - 10.0f);
+					ImGui::TextUnformatted(name.c_str());
+					ImGui::PopTextWrapPos();
+
+					ImGui::SetCursorScreenPos(cursor);
+					if (ImGui::InvisibleButton("##tile", ImVec2(cellWidth - 6.0f, cellHeight - 6.0f)))
+					{
+						onClick();
+					}
+
+					ImGui::EndGroup();
+					ImGui::PopID();
+
+					const int col = (index - 1) % columns;
+					if (col != columns - 1)
+						ImGui::SameLine();
+				};
+
 				bool hasOptions = false;
 
+				// Assets
 				for (auto& assetGuid : AssetRegistry::GetAssetsOfType(targetType))
 				{
 					auto* entry = AssetRegistry::GetEntry(assetGuid);
-					if (!entry)
-					{
+					if (!entry || !matchesSearch(entry->AssetName))
 						continue;
-					}
 
 					hasOptions = true;
-					if (ImGui::Selectable(entry->AssetName.c_str()))
+					glm::vec4 tileAccent = accentForExt(entry->FilePath.extension().string());
+
+					ImTextureID tex = (ImTextureID)0;
+					bool hasTex = false;
+					auto previewSystem = Application::Get().GetServices().Resolve<AssetPreviewSystem>();
+					if (previewSystem)
 					{
-						objPtr->SetGuid(assetGuid);
-						changed = true;
+						if (void* preview = previewSystem->GetPreview(assetGuid, 64))
+						{
+							tex = (ImTextureID)preview;
+							hasTex = true;
+						}
 					}
+
+					const bool selected = (guid == assetGuid);
+					drawTile(entry->AssetName, tex, hasTex, tileAccent, selected,
+						[&]()
+						{
+							objPtr->SetGuid(assetGuid);
+							changed = true;
+							ImGui::CloseCurrentPopup();
+						});
 				}
 
+				// Scene GameObjects
 				if (isGameObjectTarget)
 				{
 					auto sceneManager = Application::Get().GetServices().Resolve<SceneManager>();
@@ -695,9 +916,7 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 						{
 							const auto& scene = *sceneIt;
 							if (!scene || scene->GetType() != SceneType::RuntimeScene)
-							{
 								continue;
-							}
 
 							for (const auto& root : scene->GetRootObjects())
 							{
@@ -709,26 +928,28 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 									EEObjectPtr<GameObject> current = stack.back();
 									stack.pop_back();
 									if (!current)
+										continue;
+
+									std::string name = current->GetName();
+									if (!matchesSearch(name))
 									{
+										for (const auto& child : current->GetChilds())
+											stack.push_back(child);
 										continue;
 									}
 
 									hasOptions = true;
-									const bool isSelected = guid == current->GetGuid();
-									if (ImGui::Selectable(current->GetName().c_str(), isSelected))
-									{
-										objPtr->SetObject(current.ToShared());
-										changed = true;
-									}
-									if (isSelected)
-									{
-										ImGui::SetItemDefaultFocus();
-									}
+									const bool selected = (guid == current->GetGuid());
+									drawTile(name, (ImTextureID)0, false, glm::vec4(0.35f, 0.75f, 0.45f, 1.0f), selected,
+										[&]()
+										{
+											objPtr->SetObject(current.ToShared());
+											changed = true;
+											ImGui::CloseCurrentPopup();
+										});
 
 									for (const auto& child : current->GetChilds())
-									{
 										stack.push_back(child);
-									}
 								}
 							}
 						}
@@ -737,24 +958,14 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 				if (!hasOptions)
 				{
-					ImGui::TextDisabled("No compatible objects in this scene.");
+					ImGui::TextDisabled("No compatible objects found.");
 				}
 
+				ImGui::EndChild();
 				ImGui::EndPopup();
 			}
 
-			if (field.GetTargetType() == typeid(GameObject))
-			{
-				auto resolvedGameObject = std::dynamic_pointer_cast<GameObject>(resolved);
-				if (resolvedGameObject)
-				{
-					ImGui::SameLine();
-					if (ImGui::SmallButton((std::string("Select##") + field.name).c_str()))
-					{
-						Selection::SelectObject(resolvedGameObject);
-					}
-				}
-			}
+			ImGui::PopID();
 		}
 		else
 		{

@@ -884,4 +884,33 @@ namespace Elevate
 
 		entry.AssetName = FormatAssetNameForUI(entry.FilePath);
 	}
+
+	void AssetRegistry::UpdateAssetPathsUnderDirectory(const std::filesystem::path& oldDirectory, const std::filesystem::path& newDirectory)
+	{
+		const fs::path oldNorm = NormalizePath(oldDirectory);
+		const fs::path newNorm = NormalizePath(newDirectory);
+
+		// Copy keys first because UpdateAssetPath mutates s_pathRegistry.
+		std::vector<std::pair<fs::path, fs::path>> moves;
+		for (const auto& [path, guid] : s_pathRegistry)
+		{
+			(void)guid;
+			const std::string pathStr = path.generic_string();
+			const std::string oldStr = oldNorm.generic_string();
+			if (pathStr == oldStr || pathStr.rfind(oldStr + "/", 0) == 0)
+			{
+				std::filesystem::path relative = std::filesystem::relative(path, oldNorm);
+				moves.emplace_back(path, newNorm / relative);
+			}
+		}
+
+		// Avoid duplicate updates (file path and sidecar path map to same guid/entry but are separate keys).
+		std::sort(moves.begin(), moves.end(), [](const auto& a, const auto& b) { return a.first.string() < b.first.string(); });
+		moves.erase(std::unique(moves.begin(), moves.end(), [](const auto& a, const auto& b) { return a.first == b.first; }), moves.end());
+
+		for (const auto& [from, to] : moves)
+		{
+			UpdateAssetPath(from, to);
+		}
+	}
 }
