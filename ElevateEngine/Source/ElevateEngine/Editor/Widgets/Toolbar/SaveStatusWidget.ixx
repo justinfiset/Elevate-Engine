@@ -3,6 +3,7 @@ module;
 
 #include <functional>
 #include <string_view>
+#include "imgui.h"
 
 export module Elevate.Editor.Widgets.SaveStatus;
 
