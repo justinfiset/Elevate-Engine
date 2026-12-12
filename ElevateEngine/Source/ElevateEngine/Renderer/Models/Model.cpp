@@ -15,6 +15,7 @@ module Elevate.Renderer.Models.Model;
 // Foundations
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Paths;
+import Elevate.Foundations.Guid;
 // Core
 import Elevate.Core.Assets.AssetRegistry;
 // Renderer

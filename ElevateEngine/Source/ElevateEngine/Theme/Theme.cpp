@@ -16,9 +16,9 @@ namespace Elevate
 		return currentTheme;
 	}
 
-	static Elevate::EditorFonts s_fonts;
+	static EditorFonts s_fonts;
 
-	void Elevate::ApplyFont()
+	void ApplyFont()
 	{
 #ifdef EE_EDITOR_BUILD
 		ImGuiIO& io = ImGui::GetIO();
@@ -34,7 +34,7 @@ namespace Elevate
 #endif
 	}
 
-	const Elevate::EditorFonts& Elevate::GetEditorFonts()
+	const EditorFonts& GetEditorFonts()
 	{
 		return s_fonts;
 	}
