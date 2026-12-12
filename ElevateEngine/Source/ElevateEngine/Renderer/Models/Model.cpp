@@ -69,9 +69,9 @@ namespace Elevate
 			for (const ModelMaterialTexture& binding : source.Textures)
 			{
 				const char* uniform = GetTextureUniform(binding.Slot);
-				if (uniform != nullptr && binding.Texture)
+				if (uniform != nullptr && binding.MaterialTexture)
 				{
-					material.SetTexture(uniform, binding.Texture);
+					material.SetTexture(uniform, binding.MaterialTexture);
 				}
 			}
 		}

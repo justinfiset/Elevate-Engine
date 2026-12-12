@@ -29,7 +29,7 @@ export namespace Elevate
 	struct ModelMaterialTexture
 	{
 		ModelTextureSlot Slot = ModelTextureSlot::Diffuse;
-		std::shared_ptr<Texture> Texture;
+		std::shared_ptr<Texture> MaterialTexture;
 	};
 
 	/// Engine-owned description of an imported material. Keeping this free of
