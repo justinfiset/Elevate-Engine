@@ -16,14 +16,31 @@ namespace Elevate
 		return currentTheme;
 	}
 
+	static EditorFonts s_fonts;
+
 	void ApplyFont()
 	{
 #ifdef EE_EDITOR_BUILD
-		static std::string fontPath = "editor://Fonts/FiraCode/FiraCode-Regular.ttf";
 		ImGuiIO& io = ImGui::GetIO();
-		ImFont* font = io.Fonts->AddFontFromFileTTF(PathResolver::Resolve(fontPath).string().c_str(), 14.0f);
-		io.FontDefault = font;
+
+		const std::string regularPath = PathResolver::Resolve("editor://Fonts/FiraCode/FiraCode-Regular.ttf").string();
+
+		const std::string boldPath = PathResolver::Resolve("editor://Fonts/FiraCode/FiraCode-Bold.ttf").string();
+
+		s_fonts.Regular = io.Fonts->AddFontFromFileTTF(regularPath.c_str(), 14.0f);
+		s_fonts.Bold = io.Fonts->AddFontFromFileTTF(boldPath.c_str(), 14.0f);
+
+		io.FontDefault = s_fonts.Regular;
 #endif
+	}
+
+	const EditorFonts& GetEditorFonts()
+	{
+		return s_fonts;
+	}
+
+	void ApplyBoldFont()
+	{
 	}
 
 	void SetDarkTheme()

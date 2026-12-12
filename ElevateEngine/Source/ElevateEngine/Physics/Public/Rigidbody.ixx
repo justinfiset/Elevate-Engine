@@ -19,9 +19,11 @@ import Elevate.Core.Types.TypeRegistry;
 import Elevate.Editor.Resources;
 import Elevate.Editor.Types.EditorTypeTrait;
 #endif
+import Elevate.Foundations.Bytes;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Enums;
 import Elevate.Renderer.Texture;
+import Elevate.Serialization.ISerializer;
 import Elevate.Serialization.PropertyField;
 import Elevate.Core.Scene;
 

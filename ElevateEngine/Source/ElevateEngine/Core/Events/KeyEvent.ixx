@@ -16,12 +16,17 @@ export namespace Elevate
 	class KeyEvent : public Event
 	{
 	public:
-		inline KeyCode GetKeyCode() const { return m_KeyCode; }
+		inline KeyCode GetKeyCode() const
+		{
+			return m_KeyCode;
+		}
 
 		EVENT_CLASS_CATEGORY(EventCategoryKeyboard | EventCategoryInput)
 
 	protected:
-		KeyEvent(KeyCode keycode) : m_KeyCode(keycode) {}
+		KeyEvent(KeyCode keycode) : m_KeyCode(keycode)
+		{
+		}
 
 		KeyCode m_KeyCode;
 	};
@@ -29,12 +34,14 @@ export namespace Elevate
 	class KeyPressedEvent : public KeyEvent
 	{
 	public:
-		KeyPressedEvent(KeyCode keycode, int repeatCount)
-			: KeyEvent(keycode), m_RepeatCount(repeatCount)
+		KeyPressedEvent(KeyCode keycode, int repeatCount) : KeyEvent(keycode), m_RepeatCount(repeatCount)
 		{
 		}
 
-		inline int GetRepeatCount() const { return m_RepeatCount; }
+		inline int GetRepeatCount() const
+		{
+			return m_RepeatCount;
+		}
 
 		std::string ToString() const override
 		{
@@ -52,8 +59,7 @@ export namespace Elevate
 	class KeyReleasedEvent : public KeyEvent
 	{
 	public:
-		KeyReleasedEvent(KeyCode keycode)
-			: KeyEvent(keycode)
+		KeyReleasedEvent(KeyCode keycode) : KeyEvent(keycode)
 		{
 		}
 
@@ -73,8 +79,7 @@ export namespace Elevate
 	class KeyTypedEvent : public KeyEvent
 	{
 	public:
-		KeyTypedEvent(KeyCode keycode)
-			: KeyEvent(keycode)
+		KeyTypedEvent(KeyCode keycode) : KeyEvent(keycode)
 		{
 		}
 

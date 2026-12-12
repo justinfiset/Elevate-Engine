@@ -1,5 +1,6 @@
 module;
 
+#include <algorithm>
 #include <vector>
 #include <set>
 #include <memory>
@@ -35,16 +36,19 @@ export namespace Elevate
 {
 	constexpr uint32_t INVALID_ENTITY_ID = ComponentRegistry::InvalidEntity;
 
+	enum class ReparentMode
+	{
+		KeepLocalTransform,
+		KeepWorldTransform
+	};
+
 	class GameObject : public ITransformable, public EEObject, public IAudioObject
 	{
 	public:
 		BEGIN_OBJECT(GameObject);
 		using Super = EEObject;
 
-		GameObject(
-			std::string name,
-			std::shared_ptr<Scene> scene,
-			std::shared_ptr<GameObject> parent = nullptr);
+		GameObject(std::string name, std::shared_ptr<Scene> scene, std::shared_ptr<GameObject> parent = nullptr);
 
 		~GameObject();
 
@@ -56,37 +60,55 @@ export namespace Elevate
 		std::vector<Component*> GetComponents();
 		std::vector<const Component*> GetComponents() const;
 
-		inline void SetName(std::string newName)
+		void SetName(const std::string& name) override
 		{
-			m_name = newName;
+			m_name = name;
 		}
 
 		std::string GetName() const override;
 		TypeLayout GetLayout() const override;
 
-		void SetParent(const std::weak_ptr<GameObject>& parent);
+		void SetParent(const std::weak_ptr<GameObject>& parent, ReparentMode mode = ReparentMode::KeepWorldTransform);
 		void Destroy();
 		void RemoveChild(const EEObjectPtr<GameObject>& child);
 
-		inline uint32_t GetEntityId() { return m_entityId; }
-		inline uint32_t GetObjectId() override { return m_goId; }
+		inline uint32_t GetEntityId()
+		{
+			return m_entityId;
+		}
+		inline uint32_t GetObjectId() override
+		{
+			return m_goId;
+		}
 
-		glm::vec3& GetPosition() override { return ITransformable::GetPosition(); }
-		glm::vec3 GetUp() const override { return GetTransform().GetUp(); }
-		glm::vec3 GetForward() const override { return GetTransform().GetForward(); }
+		glm::vec3& GetPosition() override
+		{
+			return ITransformable::GetPosition();
+		}
+		glm::vec3 GetUp() const override
+		{
+			return GetTransform().GetUp();
+		}
+		glm::vec3 GetForward() const override
+		{
+			return GetTransform().GetForward();
+		}
 
-		inline const bool HasChild() const { return m_childs.empty(); }
+		inline const bool HasChild() const
+		{
+			return !m_childs.empty();
+		}
 		inline std::set<EEObjectPtr<GameObject>> GetChilds() const
 		{
 			return m_childs;
 		}
 
-		static std::shared_ptr<GameObject> Create(
-			std::string name,
-			std::shared_ptr<Scene> scene,
-			std::shared_ptr<GameObject> parent = nullptr);
+		static std::shared_ptr<GameObject> Create(std::string name, std::shared_ptr<Scene> scene, std::shared_ptr<GameObject> parent = nullptr);
 
-		Scene* GetScene() { return m_scene; }
+		Scene* GetScene()
+		{
+			return m_scene;
+		}
 
 		glm::mat4 GenGlobalMatrix() const;
 		void SetFromGlobalMatrix(const glm::mat4& newWorld);
@@ -94,19 +116,19 @@ export namespace Elevate
 
 		// Component operations: definitions in GameObjectImpl
 
-		template<typename T, typename... Args>
+		template <typename T, typename... Args>
 		T& AddComponent(Args&&... args);
 
-		template<typename T>
+		template <typename T>
 		T* GetComponent(bool onlyReturnActive = false);
 
-		template<typename T>
+		template <typename T>
 		const T* GetComponent(bool onlyReturnActive = false) const;
 
-		template<typename T>
+		template <typename T>
 		bool HasComponent();
 
-		template<typename T>
+		template <typename T>
 		void RemoveComponent();
 
 	protected:
@@ -123,6 +145,7 @@ export namespace Elevate
 
 		// Editor Rendering
 		void RenderInEditor();
+
 	public:
 		void RenderWhenSelected();
 
@@ -145,6 +168,11 @@ export namespace Elevate
 
 		uint32_t m_entityId = INVALID_ENTITY_ID;
 		uint32_t m_goId = INVALID_ENTITY_ID;
+
+		// Only the component traits actually present on this object. Iterating
+		// TypeRegistry::GetEntries() for every Update/Render/Notify call made
+		// input events extremely expensive while rotating the camera.
+		std::vector<ComponentTypeTrait*> m_componentTraits;
 
 		static uint32_t s_goIdCount;
 		bool m_isInitialized = false;
@@ -176,6 +204,13 @@ namespace Elevate
 
 		T& comp = registry.Add<T>(registryId, m_entityId, std::forward<Args>(args)...);
 		comp.gameObject = this;
+
+		ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().template GetTrait<ComponentTypeTrait>();
+		if (trait && std::find(m_componentTraits.begin(), m_componentTraits.end(), trait) == m_componentTraits.end())
+		{
+			m_componentTraits.push_back(trait);
+		}
+
 		comp.Init();
 		return comp;
 	}
@@ -226,5 +261,10 @@ namespace Elevate
 
 		component->Destroy();
 		registry.Remove<T>(registryId, m_entityId);
+
+		if (ComponentTypeTrait* trait = TypeRegistry::GetEntry<T>().template GetTrait<ComponentTypeTrait>())
+		{
+			m_componentTraits.erase(std::remove(m_componentTraits.begin(), m_componentTraits.end(), trait), m_componentTraits.end());
+		}
 	}
 }

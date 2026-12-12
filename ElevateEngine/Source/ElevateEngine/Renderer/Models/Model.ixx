@@ -1,15 +1,10 @@
 module;
 
+#include <cstdint>
 #include <memory>
-#include <mutex>
-#include <vector>
 #include <string>
-#include <filesystem>
+#include <vector>
 
-// Opaque Assimp declarations live in a header so the global module fragment
-// contains only preprocessor directives. Including the real Assimp headers
-// here would expose TU-local inline helpers on GCC.
-#include "AssimpForward.h"
 #include "Reflection.h"
 
 export module Elevate.Renderer.Models.Model;
@@ -24,6 +19,8 @@ import Elevate.Renderer.Texture;
 import Elevate.Renderer.Buffers;
 import Elevate.Renderer.Materials.Material;
 import Elevate.Renderer.Meshes.Mesh;
+import Elevate.Renderer.Models.ModelAsset;
+import Elevate.Renderer.Models.ModelResource;
 import Elevate.Renderer.Vertex;
 
 export namespace Elevate
@@ -37,31 +34,61 @@ export namespace Elevate
 		Model() = default;
 		Model(PrimitiveType type, MaterialPtr material = nullptr);
 		Model(std::string path, MaterialPtr material = nullptr);
+		Model(std::shared_ptr<ModelAsset> modelAsset, MaterialPtr material = nullptr);
 
-		~Model();
+		~Model() override = default;
 
 		void SetMaterial(MaterialPtr material);
 
+		/// Binds this component to a ModelAsset. The asset owns the source GUID,
+		/// import settings and the cached engine-side resource.
+		void SetModelAsset(std::shared_ptr<ModelAsset> modelAsset);
+		std::shared_ptr<ModelAsset> GetModelAsset() const;
+
+		std::string GetPersistenceData() const override;
+		void SetPersistenceData(const std::string& data) override;
+
 		void Render() override;
 
+		// Capsule-specific constructor: dimensions match Elevate::CapsuleShape.
+		Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY = 0.0f, MaterialPtr material = nullptr);
+
 	private:
+		void RebuildMesh();
 		void LoadModel(const std::string& path);
-		static bool ParseModel(const std::filesystem::path& path, MeshData& data);
-		static void ProcessNode(std::string basePath, aiNode* node, const aiScene* scene, MeshData& data);
-		static void ProcessMesh(std::string basePath, aiMesh* mesh, const aiScene* scene, MeshData& data);
-		static void ExtractMeshVertex(aiMesh* mesh, Vertex& vertex, int index);
-		static void LoadMaterialTextures(std::string basePath, aiMaterial* mat, unsigned int type, TextureType texType, MeshData& data);
-
-		void PublishModel(std::string directory, const MeshData& data);
+		void RefreshMeshFromAsset();
+		void BuildImportedMaterials(const ModelResource& resource);
+		bool IsUsingDefaultMaterial() const;
+		void ClearImportedGeometry();
 
 	private:
-		std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
-
 		EEObjectPtr<Material> m_material;
 		PROPERTY(m_material);
 
+		EEObjectPtr<ModelAsset> m_modelAsset;
+		PROPERTY(m_modelAsset);
+
 		Mesh m_batchedMesh;
-		std::string m_Directory;
+
+		// Imported models are split into one draw per imported material. Runtime
+		// materials are owned here (not the shared default material) so swapping
+		// model assets cannot leave another model's textures bound.
+		std::vector<Mesh> m_submeshes;
+		std::vector<std::uint32_t> m_submeshMaterialIndices;
+		std::vector<MaterialPtr> m_importedMaterials;
+
+		// Non-reflected source description used to rebuild m_batchedMesh after load.
+		int m_primitiveType = -1;
+		float m_capsuleRadius = 0.35f;
+		float m_capsuleHalfHeight = 0.5f;
+		float m_capsuleCenterY = 0.0f;
+		std::string m_modelPath;
+		bool m_meshLoaded = false;
+
+		// Resource instance m_batchedMesh was built from. Comparing it each frame
+		// lets the component react when the asset reimports (for example after its
+		// import settings are edited) or when the referenced asset is swapped.
+		std::shared_ptr<const ModelResource> m_boundResource;
 
 		END_COMPONENT();
 	};

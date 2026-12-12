@@ -20,8 +20,7 @@ export namespace Elevate
 	class ServiceProvider
 	{
 	public:
-		explicit ServiceProvider(std::unordered_map<std::type_index, Internal::ServiceDescriptor> descriptors)
-			: m_descriptors(std::move(descriptors))
+		explicit ServiceProvider(std::unordered_map<std::type_index, Internal::ServiceDescriptor> descriptors) : m_descriptors(std::move(descriptors))
 		{
 		}
 
@@ -59,12 +58,12 @@ export namespace Elevate
 					it = m_singletons.emplace(type, std::move(instance)).first;
 					m_singletonCreationOrder.push_back(type);
 				}
-				return static_cast<Internal::ServiceInstance<TService> &>(*it->second).Get();
+				return static_cast<Internal::ServiceInstance<TService>&>(*it->second).Get();
 			}
 			case Internal::ServiceLifetime::Transient:
 			{
 				auto instance = descriptor.Create(*this);
-				return static_cast<Internal::ServiceInstance<TService> &>(*instance).Get();
+				return static_cast<Internal::ServiceInstance<TService>&>(*instance).Get();
 			}
 			case Internal::ServiceLifetime::Scoped:
 			{

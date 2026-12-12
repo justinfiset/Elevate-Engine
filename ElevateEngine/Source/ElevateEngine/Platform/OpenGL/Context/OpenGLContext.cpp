@@ -12,8 +12,7 @@
 import Elevate.Foundations.Assert;
 import Elevate.Foundations.CoreLogger;
 
-Elevate::OpenGLContext::OpenGLContext(GLFWwindow* windowHandle)
-	: m_WindowHandle(windowHandle)
+Elevate::OpenGLContext::OpenGLContext(GLFWwindow* windowHandle) : m_WindowHandle(windowHandle)
 {
 	Assert::That(windowHandle, "Window handle is null");
 }
@@ -36,14 +35,14 @@ void Elevate::OpenGLContext::Init()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+	GraphicsContext::Init();
+
 	const char* version = reinterpret_cast<const char*>(glGetString(GL_VERSION));
 	const char* vendor = reinterpret_cast<const char*>(glGetString(GL_VENDOR));
 	const char* renderer = reinterpret_cast<const char*>(glGetString(GL_RENDERER));
 
 	CoreLogger::Trace("OpenGL version : {}", version ? version : "Unknown");
-	CoreLogger::Info("OpenGL Renderer Initialized: {}, {}",
-		vendor ? vendor : "Unknown",
-		renderer ? renderer : "Unknown");
+	CoreLogger::Info("OpenGL Renderer Initialized: {}, {}", vendor ? vendor : "Unknown", renderer ? renderer : "Unknown");
 }
 
 void Elevate::OpenGLContext::SwapBuffers()

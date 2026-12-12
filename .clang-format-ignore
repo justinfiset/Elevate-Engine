@@ -1,0 +1,14 @@
+# Third-party, generated and build output is never formatted.
+(^|/)Vendor/
+(^|/)vendor/
+(^|/)ThirdParty/
+(^|/)third_party/
+(^|/)External/
+(^|/)external/
+(^|/)Docs/
+(^|/)docs/
+(^|/)Build/
+(^|/)build/
+(^|/)Generated/
+(^|/)generated/
+(^|/)Audio/Ak/

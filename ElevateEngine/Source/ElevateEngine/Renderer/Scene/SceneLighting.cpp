@@ -3,6 +3,7 @@ module;
 #include <memory>
 #include <span>
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 #include <glm/gtc/matrix_transform.hpp>
@@ -99,45 +100,50 @@ namespace Elevate
 		}
 		center /= static_cast<float>(corners.size());
 
-		float radius = 0.0f;
+		// A world-space sphere is rotation-invariant. Deriving the ortho size
+		// from a light-space AABB instead makes the texel size change as the
+		// camera turns, which is visible as shadow popping.
+		float radius = 0.01f;
 		for (const glm::vec3& corner : corners)
 		{
 			radius = std::max(radius, glm::distance(center, corner));
 		}
 
-		glm::vec3 centerLightSpace = glm::vec3(lightView * glm::vec4(center, 1.0f));
-
-		float shadowSize = radius * 2.0f;
-		float texelSize = shadowSize / static_cast<float>(settings.Resolution);
-
-		float minX = centerLightSpace.x - radius;
-		float maxX = centerLightSpace.x + radius;
-		float minY = centerLightSpace.y - radius;
-		float maxY = centerLightSpace.y + radius;
-
-		minX = std::floor(minX / texelSize) * texelSize;
-		maxX = minX + shadowSize;
-
-		minY = std::floor(minY / texelSize) * texelSize;
-		maxY = minY + shadowSize;
+		const glm::vec3 centerLightSpace = glm::vec3(lightView * glm::vec4(center, 1.0f));
+		const float resolution = glm::max(1.0f, static_cast<float>(settings.Resolution));
+		const float texelSize = (radius * 2.0f) / resolution;
 
 		float minZ = std::numeric_limits<float>::max();
 		float maxZ = std::numeric_limits<float>::lowest();
-
 		for (const glm::vec3& corner : corners)
 		{
-			glm::vec3 lightSpaceCorner = glm::vec3(lightView * glm::vec4(corner, 1.0f));
-			minZ = std::min(minZ, lightSpaceCorner.z);
-			maxZ = std::max(maxZ, lightSpaceCorner.z);
+			const float lightZ = (lightView * glm::vec4(corner, 1.0f)).z;
+			minZ = std::min(minZ, lightZ);
+			maxZ = std::max(maxZ, lightZ);
 		}
 
-		minZ -= settings.ZPadding;
-		maxZ += settings.ZPadding;
+		// Add one texel of margin so floor/ceil snapping cannot clip a corner.
+		const float halfSize = radius + texelSize;
+		float minX = centerLightSpace.x - halfSize;
+		float maxX = centerLightSpace.x + halfSize;
+		float minY = centerLightSpace.y - halfSize;
+		float maxY = centerLightSpace.y + halfSize;
 
-		float nearPlane = -maxZ;
-		float farPlane = -minZ;
+		const float padding = std::max(0.0f, settings.ZPadding);
+		minZ -= padding;
+		maxZ += padding;
 
-		return glm::ortho(minX, maxX, minY, maxY, nearPlane, farPlane);
+		const float snappedMinX = std::floor(minX / texelSize) * texelSize;
+		const float snappedMaxX = std::ceil(maxX / texelSize) * texelSize;
+		const float snappedMinY = std::floor(minY / texelSize) * texelSize;
+		const float snappedMaxY = std::ceil(maxY / texelSize) * texelSize;
+		const float snappedMinZ = std::floor(minZ / texelSize) * texelSize;
+		const float snappedMaxZ = std::ceil(maxZ / texelSize) * texelSize;
+
+		const float nearPlane = -snappedMaxZ;
+		const float farPlane = -snappedMinZ;
+
+		return glm::ortho(snappedMinX, snappedMaxX, snappedMinY, snappedMaxY, nearPlane, farPlane);
 	}
 
 	void SceneLighting::AddDirectionalLight(IDirectionalLight* light)

@@ -17,9 +17,12 @@ export namespace Elevate
 		BEGIN_COMPONENT(PointLight, EE_EditorTag(EditorIconTag(Editor::Resources::Icons::Light::Lightbulb)));
 		DECLARE_BASE(Light);
 		EECATEGORY("Lighting");
+
 	public:
 		PointLight() = default;
-		PointLight(const glm::vec3& color) : Light(color) {}
+		PointLight(const glm::vec3& color) : Light(color)
+		{
+		}
 
 		void Init() override;
 		void Destroy() override;

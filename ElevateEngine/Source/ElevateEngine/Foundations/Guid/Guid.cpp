@@ -17,7 +17,7 @@ namespace Elevate
 	Guid Guid::New()
 	{
 		static std::random_device rd;
-		static std::seed_seq seed{ rd(), rd(), rd(), rd() };
+		static std::seed_seq seed{rd(), rd(), rd(), rd()};
 		static std::mt19937 generator(seed);
 		uuids::uuid_random_generator gen(generator);
 		uuids::uuid id = gen();

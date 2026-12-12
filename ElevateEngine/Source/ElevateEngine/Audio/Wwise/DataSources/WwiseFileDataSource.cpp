@@ -75,23 +75,25 @@ namespace Elevate
 			return;
 		}
 
-		rapidxml::
-			file<> workUnitFile(workUnitPath.string().c_str());
+		rapidxml::file<> workUnitFile(workUnitPath.string().c_str());
 		flxml::xml_document<> doc;
 		doc.parse<0>(workUnitFile.data());
 
 		// Get the second node as the first one is the xml
 		// todo check the document type to check if really workunit
 		auto optDocNode = doc.first_node();
-		if (!optDocNode) return;
+		if (!optDocNode)
+			return;
 		flxml::xml_node<char>* docNode = optDocNode.get();
 
 		auto optTypeNode = docNode->first_node();
-		if (!optTypeNode) return;
+		if (!optTypeNode)
+			return;
 		flxml::xml_node<char>* typeNode = optTypeNode.get();
 
 		auto optWorkUnitNode = typeNode->first_node();
-		if (!optWorkUnitNode) return;
+		if (!optWorkUnitNode)
+			return;
 		flxml::xml_node<char>* workUnitNode = optWorkUnitNode.get();
 
 		auto optIdAttr = workUnitNode->first_attribute("ID");
@@ -193,7 +195,7 @@ namespace Elevate
 
 	WwiseItemPtr WwiseFileDataSource::ProcessBus(WwiseItemPtr parent, flxml::xml_node<>* node)
 	{
-		return WwiseBus::Create(); 
+		return WwiseBus::Create();
 	}
 
 	WwiseItemPtr WwiseFileDataSource::ProcessAuxBus(WwiseItemPtr parent, flxml::xml_node<>* node)
@@ -233,9 +235,7 @@ namespace Elevate
 
 	bool WwiseFileDataSource::IsValidDirectory(std::string directoryName)
 	{
-		constexpr std::array<std::string_view, 6> validDirectories = {
-			"Busses", "Events", "SoundBanks", "States", "Switches"
-		};
+		constexpr std::array<std::string_view, 6> validDirectories = {"Busses", "Events", "SoundBanks", "States", "Switches"};
 
 		for (const auto& name : validDirectories)
 		{
@@ -249,21 +249,36 @@ namespace Elevate
 
 	WwiseType WwiseFileDataSource::GetTypeFromName(std::string name)
 	{
-		if (name == "Bus")					return WwiseType::Bus;
-		if (name == "AuxBus")				return WwiseType::AuxBus;
-		else if (name == "SoundBank")		return WwiseType::SoundBank;
-		else if (name == "WorkUnit")		return WwiseType::WorkUnit;
-		else if (name == "AudioDevice")		return WwiseType::AudioDevice;
-		else if (name == "Event")			return WwiseType::Event;
-		else if (name == "SwitchGroup")		return WwiseType::SwitchGroup;
-		else if (name == "Switch")			return WwiseType::Switch;
-		else if (name == "StateGroup")		return WwiseType::StateGroup;
-		else if (name == "State")			return WwiseType::State;
-		else if (name == "GameParameter")	return WwiseType::GameParameter;
-		else if (name == "Effect")			return WwiseType::Effect;
-		else if (name == "Trigger")			return WwiseType::Trigger;
-		else if (name == "Folder")			return WwiseType::VirtualFolder;
-		else return WwiseType::Unknown;
+		if (name == "Bus")
+			return WwiseType::Bus;
+		if (name == "AuxBus")
+			return WwiseType::AuxBus;
+		else if (name == "SoundBank")
+			return WwiseType::SoundBank;
+		else if (name == "WorkUnit")
+			return WwiseType::WorkUnit;
+		else if (name == "AudioDevice")
+			return WwiseType::AudioDevice;
+		else if (name == "Event")
+			return WwiseType::Event;
+		else if (name == "SwitchGroup")
+			return WwiseType::SwitchGroup;
+		else if (name == "Switch")
+			return WwiseType::Switch;
+		else if (name == "StateGroup")
+			return WwiseType::StateGroup;
+		else if (name == "State")
+			return WwiseType::State;
+		else if (name == "GameParameter")
+			return WwiseType::GameParameter;
+		else if (name == "Effect")
+			return WwiseType::Effect;
+		else if (name == "Trigger")
+			return WwiseType::Trigger;
+		else if (name == "Folder")
+			return WwiseType::VirtualFolder;
+		else
+			return WwiseType::Unknown;
 	}
 
 	void WwiseFileDataSource::InitializeSource()

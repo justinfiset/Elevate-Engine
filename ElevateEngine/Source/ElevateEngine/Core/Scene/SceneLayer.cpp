@@ -17,12 +17,10 @@ import Elevate.Serialization.JsonSerializer;
 import Elevate.Core.Events;
 import Elevate.Input;
 
-
 namespace Elevate
 {
 	void SceneLayer::OnAttach()
 	{
-
 	}
 
 	void SceneLayer::OnDetach()

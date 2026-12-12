@@ -49,11 +49,13 @@ namespace Elevate
 
 	void FileDialogImpl::SetResult(const std::string& result)
 	{
+		m_isOpen = false;
 		m_hasResult = true;
 		m_result = result;
 	}
 
-	std::string FileDialog::RequestOpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription, bool allowMultiple)
+	std::string FileDialog::RequestOpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+		const std::string& filterDescription, bool allowMultiple)
 	{
 		if (ValidateImpl())
 		{
@@ -62,7 +64,8 @@ namespace Elevate
 		return "";
 	}
 
-	std::string FileDialog::RequestSaveFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
+	std::string FileDialog::RequestSaveFile(
+		const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters, const std::string& filterDescription)
 	{
 		if (ValidateImpl())
 		{
@@ -83,6 +86,11 @@ namespace Elevate
 	bool FileDialog::DisplayAndGetResult(std::string& outPath)
 	{
 		return s_impl->DisplayAndGetResult(outPath);
+	}
+
+	bool FileDialog::IsOpen()
+	{
+		return s_impl->IsOpen();
 	}
 
 	bool FileDialog::ValidateImpl()

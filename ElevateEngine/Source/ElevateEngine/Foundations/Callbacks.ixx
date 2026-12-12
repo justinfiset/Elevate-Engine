@@ -12,8 +12,7 @@ export namespace Elevate
 
 		CallbackID() = default;
 
-		CallbackID(uint64_t value)
-			: Value(value)
+		CallbackID(uint64_t value) : Value(value)
 		{
 		}
 

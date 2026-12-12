@@ -7,6 +7,7 @@ module;
 #include <vector>
 #include <algorithm>
 #include <memory>
+#include <ranges>
 
 module Elevate.Core.Scene;
 
@@ -23,9 +24,71 @@ import Elevate.Core.Objects.ObjectPtr;
 
 namespace Elevate
 {
+	namespace
+	{
+		std::vector<Scene*>& SceneRegistry()
+		{
+			static std::vector<Scene*> scenes;
+			return scenes;
+		}
+
+		std::shared_ptr<EEObject> ResolveSceneObjectByGuidImpl(const Guid& guid)
+		{
+			if (!guid.IsValid())
+			{
+				return nullptr;
+			}
+
+			for (Scene* scene : SceneRegistry())
+			{
+				if (!scene)
+				{
+					continue;
+				}
+				if (auto obj = scene->FindObjectByGuid(guid))
+				{
+					return obj;
+				}
+			}
+			return nullptr;
+		}
+
+		struct SceneObjectResolverRegistrar
+		{
+			SceneObjectResolverRegistrar()
+			{
+				Detail::RegisterObjectResolver(&ResolveSceneObjectByGuidImpl);
+			}
+		};
+
+		SceneObjectResolverRegistrar s_sceneObjectResolverRegistrar;
+	}
+
+	const std::vector<Scene*>& Scene::GetAliveScenes()
+	{
+		return SceneRegistry();
+	}
+
 	std::uint32_t Scene::s_nextRegistryId = 1;
 
-	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene) {}
+	std::string Component::GetPersistenceData() const
+	{
+		return {};
+	}
+
+	void Component::SetPersistenceData(const std::string&)
+	{
+	}
+
+	void Component::Reinitialize()
+	{
+		Destroy();
+		Init();
+	}
+
+	Scene::Scene() : Scene(nullptr, "DefaultScene", SceneType::RuntimeScene)
+	{
+	}
 
 	Scene::Scene(SceneManager* sceneManager, std::string name, SceneType type) : m_name(name), m_type(type)
 	{
@@ -36,11 +99,16 @@ namespace Elevate
 		s_nextRegistryId++;
 		m_sceneManager->GetComponentRegistry().CreateRegistry(m_registryId);
 
+		SceneRegistry().push_back(this);
+		Detail::RegisterObjectResolver(&ResolveSceneObjectByGuidImpl);
+
 		CoreLogger::Trace("Created scene '{}' with registry id: {}", m_name.c_str(), m_registryId);
 	}
 
 	Scene::~Scene()
 	{
+		auto& scenes = SceneRegistry();
+		scenes.erase(std::remove(scenes.begin(), scenes.end(), this), scenes.end());
 	}
 
 	void Scene::OnAwake()
@@ -64,11 +132,74 @@ namespace Elevate
 		return m_name;
 	}
 
+	namespace
+	{
+		std::shared_ptr<GameObject> FindObjectByGuidRecursive(const EEObjectPtr<GameObject>& object, const Guid& guid)
+		{
+			if (!object)
+			{
+				return nullptr;
+			}
+
+			auto current = object.ToShared();
+			if (!current)
+			{
+				return nullptr;
+			}
+			if (current->GetGuid() == guid)
+			{
+				return current;
+			}
+
+			for (const auto& child : current->GetChilds())
+			{
+				if (auto found = FindObjectByGuidRecursive(child, guid))
+				{
+					return found;
+				}
+			}
+
+			return nullptr;
+		}
+	}
+
+	std::shared_ptr<GameObject> Scene::FindObjectByGuid(const Guid& guid) const
+	{
+		if (!guid.IsValid())
+		{
+			return nullptr;
+		}
+
+		for (const auto& root : m_rootObjects)
+		{
+			if (auto found = FindObjectByGuidRecursive(root, guid))
+			{
+				return found;
+			}
+		}
+
+		return nullptr;
+	}
+
 	void Scene::UpdateScene()
 	{
-		if (m_type == SceneType::RuntimeScene && GetGameState() != Runtime)
+		const GameContextState gameState = GetGameState();
+		switch (m_type)
 		{
-			return;
+		case SceneType::EditorScene:
+			if (gameState != GameContextState::EditorMode)
+			{
+				return;
+			}
+			break;
+		case SceneType::RuntimeScene:
+			if (gameState != GameContextState::Runtime)
+			{
+				return;
+			}
+			break;
+		case SceneType::DebugScene:
+			break;
 		}
 
 		for (const auto& obj : m_rootObjects)
@@ -158,6 +289,16 @@ namespace Elevate
 
 	void Scene::AddRootObject(const EEObjectPtr<GameObject>& newRootObject)
 	{
+		if (!newRootObject)
+		{
+			return;
+		}
+
+		if (std::ranges::find(m_rootObjects, newRootObject) != m_rootObjects.end())
+		{
+			return;
+		}
+
 		newRootObject->m_parent.reset();
 		newRootObject->m_scene = this;
 		m_rootObjects.push_back(newRootObject);

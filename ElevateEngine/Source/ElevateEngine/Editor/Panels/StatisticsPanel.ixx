@@ -2,11 +2,11 @@ module;
 
 export module Elevate.Editor.Panels.StatisticsPanel;
 
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 
 export namespace Elevate::Editor
 {
-	class StatisticsPanel : public Widget
+	class StatisticsPanel : public EditorPanel
 	{
 	public:
 		void OnImGuiRender() override;

@@ -1,6 +1,9 @@
 module;
 
+#include <typeinfo>
+#include <optional>
 #include <memory>
+#include <string>
 #include <type_traits>
 #include <vector>
 
@@ -21,8 +24,9 @@ import Elevate.Renderer.Texture;
 import Elevate.Renderer.Shaders;
 // Editor
 import Elevate.Editor.Commands.Command;
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Camera;
+import Elevate.Editor.Settings;
 
 #ifdef EE_USES_WWISE
 import Elevate.Editor.Panels.Audio.WwiseBrowser;
@@ -37,40 +41,64 @@ export namespace Elevate::Editor
 
 		void InitUI();
 
+		void StartPlayMode();
+		void StopPlayMode();
+
 		virtual void OnAttach() override;
-		//virtual void OnDetach() {}
+		virtual void Cleanup() override;
+		// virtual void OnDetach() {}
 		virtual void OnUpdate() override;
 		virtual void OnRender() override;
 		virtual void OnImGuiRender() override;
 		virtual void OnEvent(Event& event) override;
 
 		EditorCamera* GetCamera();
-		inline std::weak_ptr<Scene> GetScene() { return m_EditorScene; }
-		inline std::weak_ptr<EEObject> GetSelectedObject() { return m_SelectedObject; }
-		void SelectObject(const EEObjectPtr<EEObject>& newSelection);
+		inline std::weak_ptr<Scene> GetScene()
+		{
+			return m_EditorScene;
+		}
 
-		inline static EditorLayer& Get() { return *s_Instance; }
+		inline static EditorLayer& Get()
+		{
+			return *s_Instance;
+		}
 
 		template <typename T>
-		inline static void CreateWidget()
+			requires std::derived_from<T, EditorPanel>
+		static T& CreatePanel()
 		{
-			bool isValid = std::is_base_of_v<Widget, T>;
-			Assert::That(isValid, "An attemp to add a non widget element to the widget stack was detected.");
-			Get().m_widgets.push_back(std::make_unique<T>());
+			auto panel = std::make_unique<T>();
+			T& ref = *panel;
+			Get().m_widgets.push_back(std::move(panel));
+			return ref;
 		}
+
+	private:
+		void RequestSaveSettings();
+		void RestoreUserSettings();
+
+		void RequestSaveScene(bool openAfterSave = false);
+		void RequestOpenScene();
+		void RequestOpenScene(const std::string& path);
+		void PollSceneFileDialog();
+
+		bool SaveSceneToFile(const std::string& path);
+		bool LoadSceneFromFile(const std::string& path);
+		void DrawSceneOpenConfirmation();
 
 	private:
 		std::shared_ptr<SceneManager> m_sceneManager;
 
-		std::vector<std::unique_ptr<Widget>> m_widgets;
+		std::vector<std::unique_ptr<EditorPanel>> m_widgets;
+		EditorPanel* m_scenePanel;
+		EditorPanel* m_assetBrowserPanel;
+
 		std::shared_ptr<Texture> m_playTexture;
 		std::shared_ptr<Texture> m_pauseTexture;
 		std::shared_ptr<Texture> m_stopTexture;
 		std::shared_ptr<Texture> m_coloredStopTexture;
 
 		std::shared_ptr<GameObject> m_CameraObject;
-
-		std::weak_ptr<EEObject> m_SelectedObject;
 
 		// Editor Scene
 		std::shared_ptr<Scene> m_EditorScene;
@@ -80,6 +108,14 @@ export namespace Elevate::Editor
 		std::shared_ptr<GameObject> m_GridObject;
 
 		bool m_themeIsSet = false;
+
+		std::string m_currentScenePath;
+		bool m_pendingSceneSave = false;
+
+		std::string m_pendingSceneOpenPath;
+		std::string m_sceneToOpenAfterSave;
+		bool m_openScenePrompt = false;
+		std::optional<std::string> m_runtimeSceneSnapshot;
 
 		static EditorLayer* s_Instance;
 	};

@@ -22,6 +22,25 @@ namespace Elevate
 		return fields;
 	}
 
+	std::vector<TypeField> GetFieldsForTypeKey(const char* typeKey)
+	{
+		if (!typeKey)
+		{
+			return {};
+		}
+
+		const auto& indexes = GetTypeIndexes();
+		const auto indexIt = indexes.find(typeKey);
+		if (indexIt == indexes.end())
+		{
+			return {};
+		}
+
+		const auto& reflected = GetReflectedTypes();
+		const auto fieldsIt = reflected.find(indexIt->second);
+		return fieldsIt == reflected.end() ? std::vector<TypeField>{} : fieldsIt->second;
+	}
+
 	std::type_index TypeField::GetTargetType() const
 	{
 		auto& types = GetTypeIndexes();

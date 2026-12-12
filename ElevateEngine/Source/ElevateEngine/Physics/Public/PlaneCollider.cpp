@@ -23,10 +23,10 @@ namespace Elevate
 		glm::vec3 upperRight = origin - left + front;
 		glm::vec3 lowerRight = origin - left - front;
 
-		DebugRenderer::AddDebugLine({ upperLeft, upperRight, s_OutlineColor });
-		DebugRenderer::AddDebugLine({ upperRight, lowerRight, s_OutlineColor });
-		DebugRenderer::AddDebugLine({ lowerRight, lowerLeft, s_OutlineColor });
-		DebugRenderer::AddDebugLine({ lowerLeft, upperLeft, s_OutlineColor });
+		DebugRenderer::AddDebugLine({upperLeft, upperRight, s_OutlineColor});
+		DebugRenderer::AddDebugLine({upperRight, lowerRight, s_OutlineColor});
+		DebugRenderer::AddDebugLine({lowerRight, lowerLeft, s_OutlineColor});
+		DebugRenderer::AddDebugLine({lowerLeft, upperLeft, s_OutlineColor});
 	}
 #endif
 }

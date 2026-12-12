@@ -16,6 +16,7 @@ import Elevate.Renderer.Materials.Material;
 // Editor
 import Elevate.Editor.Renderer.AssetPreviewSystem;
 import Elevate.Editor.Renderer.MaterialPreviewRenderer;
+import Elevate.Editor.Settings;
 
 export namespace Elevate
 {
@@ -24,12 +25,15 @@ export namespace Elevate
 	public:
 		void Register(ServiceCollection& services) override
 		{
-			services.RegisterSingleton<AssetPreviewSystem>([this](ServiceProvider& provider)
+			services.RegisterSingleton<AssetPreviewSystem>(
+				[this](ServiceProvider& provider)
 				{
 					auto previewSystem = std::make_shared<AssetPreviewSystem>();
 					RegisterPreviewRenderers(*previewSystem);
 					return previewSystem;
 				});
+
+			services.RegisterSingleton<Editor::Settings::SettingStore, Editor::Settings::SettingStore>();
 
 			CoreLogger::Info("Editor Service Module Registered.");
 		}

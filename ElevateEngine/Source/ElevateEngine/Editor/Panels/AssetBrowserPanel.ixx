@@ -20,7 +20,7 @@ import Elevate.Core.Assets.Asset;
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Framebuffers;
 // Editor
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 
 export namespace Elevate::Editor
 {
@@ -36,7 +36,7 @@ export namespace Elevate::Editor
 	{
 		FileType type;
 		std::string iconPath;
-		glm::vec4 color{ 1.0f, 1.0f, 1.0f, 0.0f };
+		glm::vec4 color{1.0f, 1.0f, 1.0f, 0.0f};
 
 		FileMetadata() = default;
 		FileMetadata(FileType type, std::string iconPath)
@@ -77,7 +77,8 @@ export namespace Elevate::Editor
 		FileType type = File;
 
 		FileItem() = default;
-		FileItem(std::string filePath, std::string fileName, std::string fileExtension, std::string icon, FileType type) : path(filePath), name(fileName), extension(fileExtension), iconPath(icon), type(type)
+		FileItem(std::string filePath, std::string fileName, std::string fileExtension, std::string icon, FileType type)
+			: path(filePath), name(fileName), extension(fileExtension), iconPath(icon), type(type)
 		{
 		}
 	};
@@ -88,7 +89,7 @@ export namespace Elevate::Editor
 		std::string DisplayName;
 	};
 
-	class AssetBrowserPanel : public Widget
+	class AssetBrowserPanel : public EditorPanel
 	{
 	public:
 		AssetBrowserPanel();
@@ -97,6 +98,16 @@ export namespace Elevate::Editor
 		void OnImGuiRender() override;
 
 		static void SelectAsset(const Asset* asset);
+		static void RequestRefresh();
+
+		const std::filesystem::path& GetCurrentPath() const
+		{
+			return m_CurrentPath;
+		}
+
+		// Restores the browser to a previously saved folder, falling back to the
+		// content root when the folder no longer exists.
+		void SetCurrentPath(const std::filesystem::path& path);
 
 	private:
 		inline static AssetBrowserPanel* s_instance;
@@ -115,6 +126,7 @@ export namespace Elevate::Editor
 		// Update the paths at the top of the browser
 		void UpdateRelatedPaths();
 		void AddParentPaths(std::filesystem::path path);
+		bool MoveItemToDirectory(const FileItem& item, const std::filesystem::path& targetDirectory);
 
 		void SelectItemInEditor(const FileItem& item);
 
@@ -138,6 +150,7 @@ export namespace Elevate::Editor
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_currentTextures;
 		std::vector<std::string> m_ignoredExtensions;
 		std::shared_ptr<Texture> m_folderTexture;
+		std::shared_ptr<Texture> m_backTexture;
 
 		std::vector<FileItem> m_FileItems;
 		std::unordered_map<std::string, FileMetadata> m_FileMetadata;
@@ -156,6 +169,7 @@ export namespace Elevate::Editor
 		uint32_t m_lastSelected = 0;
 		uint32_t m_nextId = 0;
 
+		std::shared_ptr<Texture> m_createTexture;
 		std::shared_ptr<Texture> m_newFolderTexture;
 		std::shared_ptr<Texture> m_renameTexture;
 		std::shared_ptr<Texture> m_deleteTexture;

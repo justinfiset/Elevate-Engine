@@ -1,8 +1,9 @@
 {
-    "right": "engine://Textures/Skybox/Default/side.jpg",
-    "left": "engine://Textures/Skybox/Default/side.jpg",
-    "up": "engine://Textures/Skybox/Default/top.jpg",
-    "down": "engine://Textures/Skybox/Default/bottom.jpg",
-    "front": "engine://Textures/Skybox/Default/side.jpg",
-    "back": "engine://Textures/Skybox/Default/side.jpg"
+    "m_guid": "00000000-0000-0000-0000-000000000010",
+    "m_right": "engine://Textures/Skybox/Default/side.jpg",
+    "m_left": "engine://Textures/Skybox/Default/side.jpg",
+    "m_up": "engine://Textures/Skybox/Default/top.jpg",
+    "m_down": "engine://Textures/Skybox/Default/bottom.jpg",
+    "m_front": "engine://Textures/Skybox/Default/side.jpg",
+    "m_back": "engine://Textures/Skybox/Default/side.jpg"
 }

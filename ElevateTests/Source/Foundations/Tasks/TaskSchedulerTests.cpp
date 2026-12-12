@@ -68,9 +68,9 @@ namespace
 TEST_CASE("TaskQueue pops higher priorities first", "[Tasks][Queue]")
 {
 	TaskQueue queue;
-	queue.Push(TaskHandle{ 1, 1 }, TaskPriority::Low);
-	queue.Push(TaskHandle{ 2, 1 }, TaskPriority::Normal);
-	queue.Push(TaskHandle{ 3, 1 }, TaskPriority::High);
+	queue.Push(TaskHandle{1, 1}, TaskPriority::Low);
+	queue.Push(TaskHandle{2, 1}, TaskPriority::Normal);
+	queue.Push(TaskHandle{3, 1}, TaskPriority::High);
 
 	TaskHandle out;
 	REQUIRE(queue.TryPop(out));
@@ -86,7 +86,7 @@ TEST_CASE("TaskQueue is FIFO within the same priority", "[Tasks][Queue]")
 	TaskQueue queue;
 	for (std::uint32_t i = 0; i < 5; ++i)
 	{
-		queue.Push(TaskHandle{ i, 1 }, TaskPriority::Normal);
+		queue.Push(TaskHandle{i, 1}, TaskPriority::Normal);
 	}
 
 	for (std::uint32_t i = 0; i < 5; ++i)
@@ -100,7 +100,7 @@ TEST_CASE("TaskQueue is FIFO within the same priority", "[Tasks][Queue]")
 TEST_CASE("TaskQueue TryPop on an empty queue fails and leaves the output untouched", "[Tasks][Queue]")
 {
 	TaskQueue queue;
-	TaskHandle out{ 42, 7 };
+	TaskHandle out{42, 7};
 
 	CHECK(queue.IsEmpty());
 	CHECK_FALSE(queue.TryPop(out));
@@ -164,7 +164,7 @@ TEST_CASE("TaskPool Resolve rejects an out of range handle", "[Tasks][Pool]")
 {
 	TaskPool pool;
 
-	CHECK(pool.Resolve(TaskHandle{ 999, 1 }) == nullptr);
+	CHECK(pool.Resolve(TaskHandle{999, 1}) == nullptr);
 	CHECK(pool.Resolve(TaskHandle{}) == nullptr);
 }
 
@@ -175,10 +175,9 @@ TEST_CASE("TaskPool Resolve rejects an out of range handle", "[Tasks][Pool]")
 TEST_CASE("TaskScheduler runs a simple task", "[Tasks][Scheduler]")
 {
 	TaskScheduler scheduler(2);
-	std::atomic<bool> ran{ false };
+	std::atomic<bool> ran{false};
 
-	const TaskHandle handle = scheduler.Submit(MakeDescriptor(), [&]
-		{ ran = true; });
+	const TaskHandle handle = scheduler.Submit(MakeDescriptor(), [&] { ran = true; });
 
 	REQUIRE(WaitFor(scheduler, handle));
 	CHECK(ran);
@@ -197,9 +196,7 @@ TEST_CASE("TaskScheduler runs Any tasks off the calling thread", "[Tasks][Schedu
 	TaskScheduler scheduler(2);
 	std::thread::id taskThread;
 
-	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::Any),
-		[&]
-		{ taskThread = std::this_thread::get_id(); });
+	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::Any), [&] { taskThread = std::this_thread::get_id(); });
 
 	REQUIRE(WaitFor(scheduler, handle));
 	CHECK(taskThread != std::this_thread::get_id());
@@ -210,9 +207,7 @@ TEST_CASE("TaskScheduler runs IOThread tasks off the calling thread", "[Tasks][S
 	TaskScheduler scheduler(1);
 	std::thread::id taskThread;
 
-	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::IOThread),
-		[&]
-		{ taskThread = std::this_thread::get_id(); });
+	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::IOThread), [&] { taskThread = std::this_thread::get_id(); });
 
 	REQUIRE(WaitFor(scheduler, handle));
 	CHECK(taskThread != std::this_thread::get_id());
@@ -221,13 +216,15 @@ TEST_CASE("TaskScheduler runs IOThread tasks off the calling thread", "[Tasks][S
 TEST_CASE("TaskScheduler runs MainThread tasks only inside Update", "[Tasks][Scheduler][Threads]")
 {
 	TaskScheduler scheduler(2);
-	std::atomic<bool> ran{ false };
+	std::atomic<bool> ran{false};
 	std::thread::id taskThread;
 
-	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::MainThread), [&]
+	const TaskHandle handle = scheduler.Submit(MakeDescriptor(TaskAffinity::MainThread),
+		[&]
 		{
 			ran = true;
-			taskThread = std::this_thread::get_id(); });
+			taskThread = std::this_thread::get_id();
+		});
 
 	std::this_thread::sleep_for(50ms);
 	CHECK_FALSE(ran);
@@ -245,36 +242,34 @@ TEST_CASE("TaskScheduler respects a dependency chain across affinities", "[Tasks
 	TaskScheduler scheduler(2);
 	OrderLog log;
 
-	const TaskHandle read = scheduler.Submit(MakeDescriptor(TaskAffinity::IOThread), [&]
-		{ log.Add("read"); });
-	const TaskHandle parse = scheduler.Submit(MakeDescriptor(TaskAffinity::Any), [&]
-		{ log.Add("parse"); }, std::array{ read });
-	const TaskHandle upload = scheduler.Submit(MakeDescriptor(TaskAffinity::MainThread), [&]
-		{ log.Add("upload"); }, std::array{ parse });
+	const TaskHandle read = scheduler.Submit(MakeDescriptor(TaskAffinity::IOThread), [&] { log.Add("read"); });
+	const TaskHandle parse = scheduler.Submit(MakeDescriptor(TaskAffinity::Any), [&] { log.Add("parse"); }, std::array{read});
+	const TaskHandle upload = scheduler.Submit(MakeDescriptor(TaskAffinity::MainThread), [&] { log.Add("upload"); }, std::array{parse});
 
 	REQUIRE(WaitFor(scheduler, upload));
 
-	const std::vector<std::string> expected{ "read", "parse", "upload" };
+	const std::vector<std::string> expected{"read", "parse", "upload"};
 	CHECK(log.Get() == expected);
 }
 
 TEST_CASE("TaskScheduler waits for every dependency (fan-in)", "[Tasks][Scheduler][Dependencies]")
 {
 	TaskScheduler scheduler(4);
-	std::atomic<int> finished{ 0 };
-	std::atomic<int> seenByJoin{ -1 };
+	std::atomic<int> finished{0};
+	std::atomic<int> seenByJoin{-1};
 
 	std::array<TaskHandle, 3> parents;
 	for (auto& parent : parents)
 	{
-		parent = scheduler.Submit(MakeDescriptor(), [&]
+		parent = scheduler.Submit(MakeDescriptor(),
+			[&]
 			{
 				std::this_thread::sleep_for(10ms);
-				++finished; });
+				++finished;
+			});
 	}
 
-	const TaskHandle join = scheduler.Submit(MakeDescriptor(), [&]
-		{ seenByJoin = finished.load(); }, parents);
+	const TaskHandle join = scheduler.Submit(MakeDescriptor(), [&] { seenByJoin = finished.load(); }, parents);
 
 	REQUIRE(WaitFor(scheduler, join));
 	CHECK(seenByJoin == 3);
@@ -286,9 +281,8 @@ TEST_CASE("TaskScheduler accepts a dependency that already completed", "[Tasks][
 	const TaskHandle first = scheduler.Submit(MakeDescriptor(), [] {});
 	REQUIRE(WaitFor(scheduler, first));
 
-	std::atomic<bool> ran{ false };
-	const TaskHandle second = scheduler.Submit(MakeDescriptor(), [&]
-		{ ran = true; }, std::array{ first });
+	std::atomic<bool> ran{false};
+	const TaskHandle second = scheduler.Submit(MakeDescriptor(), [&] { ran = true; }, std::array{first});
 
 	REQUIRE(WaitFor(scheduler, second));
 	CHECK(ran);
@@ -298,49 +292,46 @@ TEST_CASE("TaskScheduler runs higher priority tasks first", "[Tasks][Scheduler][
 {
 	TaskScheduler scheduler(1);
 	OrderLog log;
-	std::atomic<bool> gateStarted{ false };
-	std::atomic<bool> gateRelease{ false };
+	std::atomic<bool> gateStarted{false};
+	std::atomic<bool> gateRelease{false};
 
-	const TaskHandle gate = scheduler.Submit(MakeDescriptor(), [&]
+	const TaskHandle gate = scheduler.Submit(MakeDescriptor(),
+		[&]
 		{
 			gateStarted = true;
 			while (!gateRelease)
 			{
 				std::this_thread::yield();
-			} });
-
-			while (!gateStarted)
-			{
-				std::this_thread::yield();
 			}
+		});
 
-			const TaskHandle low = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::Low), [&]
-				{ log.Add("low"); });
-			const TaskHandle normal = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::Normal), [&]
-				{ log.Add("normal"); });
-			const TaskHandle high = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::High), [&]
-				{ log.Add("high"); });
+	while (!gateStarted)
+	{
+		std::this_thread::yield();
+	}
 
-			gateRelease = true;
+	const TaskHandle low = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::Low), [&] { log.Add("low"); });
+	const TaskHandle normal = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::Normal), [&] { log.Add("normal"); });
+	const TaskHandle high = scheduler.Submit(MakeDescriptor(TaskAffinity::Any, TaskPriority::High), [&] { log.Add("high"); });
 
-			REQUIRE(WaitFor(scheduler, gate));
-			REQUIRE(WaitFor(scheduler, low));
-			REQUIRE(WaitFor(scheduler, normal));
-			REQUIRE(WaitFor(scheduler, high));
+	gateRelease = true;
 
-			const std::vector<std::string> expected{ "high", "normal", "low" };
-			CHECK(log.Get() == expected);
+	REQUIRE(WaitFor(scheduler, gate));
+	REQUIRE(WaitFor(scheduler, low));
+	REQUIRE(WaitFor(scheduler, normal));
+	REQUIRE(WaitFor(scheduler, high));
+
+	const std::vector<std::string> expected{"high", "normal", "low"};
+	CHECK(log.Get() == expected);
 }
 
 TEST_CASE("TaskScheduler still releases dependents when a task throws", "[Tasks][Scheduler][Errors]")
 {
 	TaskScheduler scheduler(2);
-	std::atomic<bool> dependentRan{ false };
+	std::atomic<bool> dependentRan{false};
 
-	const TaskHandle thrower = scheduler.Submit(MakeDescriptor(), []
-		{ throw std::runtime_error("Boom. This is normal."); });
-	const TaskHandle dependent = scheduler.Submit(MakeDescriptor(), [&]
-		{ dependentRan = true; }, std::array{ thrower });
+	const TaskHandle thrower = scheduler.Submit(MakeDescriptor(), [] { throw std::runtime_error("Boom. This is normal."); });
+	const TaskHandle dependent = scheduler.Submit(MakeDescriptor(), [&] { dependentRan = true; }, std::array{thrower});
 
 	REQUIRE(WaitFor(scheduler, dependent));
 	CHECK(scheduler.IsComplete(thrower));
@@ -351,14 +342,13 @@ TEST_CASE("TaskScheduler runs many independent tasks", "[Tasks][Scheduler][Stres
 {
 	constexpr int count = 10000;
 	TaskScheduler scheduler(4);
-	std::atomic<int> counter{ 0 };
+	std::atomic<int> counter{0};
 	std::vector<TaskHandle> handles;
 	handles.reserve(count);
 
 	for (int i = 0; i < count; ++i)
 	{
-		handles.push_back(scheduler.Submit(MakeDescriptor(), [&]
-			{ ++counter; }));
+		handles.push_back(scheduler.Submit(MakeDescriptor(), [&] { ++counter; }));
 	}
 
 	for (const TaskHandle handle : handles)
@@ -375,7 +365,7 @@ TEST_CASE("TaskScheduler can be destroyed with tasks that never became ready", "
 		TaskScheduler scheduler(2);
 
 		const TaskHandle neverRuns = scheduler.Submit(MakeDescriptor(TaskAffinity::MainThread), [] {});
-		scheduler.Submit(MakeDescriptor(), [] {}, std::array{ neverRuns });
+		scheduler.Submit(MakeDescriptor(), [] {}, std::array{neverRuns});
 	}
 
 	SUCCEED();

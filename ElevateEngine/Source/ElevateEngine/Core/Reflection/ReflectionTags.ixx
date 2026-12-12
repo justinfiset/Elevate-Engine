@@ -13,13 +13,17 @@ import Elevate.Core.Assets.AssetMetadata;
 
 export namespace Elevate
 {
-	struct EmptyTag {};
+	struct EmptyTag
+	{
+	};
 
+	// clang-format off
 #ifdef EE_EDITOR_BUILD
 #define EE_EditorTag(x) x
 #else
 #define EE_EditorTag(x) ::Elevate::EmptyTag{}
 #endif
+	// clang-format on
 
 	// Assets tags
 
@@ -28,13 +32,18 @@ export namespace Elevate
 		AssetMetadata Meta;
 		AssetTag(const AssetMetadata& meta);
 	};
-	struct CreateAssetMenuTag { const char* Path; const char* Ext; };
-	struct AssetColorTag { float r, g, b; };
-	using AssetOption = std::variant<
-		CreateAssetMenuTag, AssetColorTag
-	>;
+	struct CreateAssetMenuTag
+	{
+		const char* Path;
+		const char* Ext;
+	};
+	struct AssetColorTag
+	{
+		float r, g, b;
+	};
+	using AssetOption = std::variant<CreateAssetMenuTag, AssetColorTag>;
 
-	template<typename T, typename... Args>
+	template <typename T, typename... Args>
 	inline AssetMetadata BuildAssetMetadata(const std::string& name, const std::string& ext, Args&&... args)
 	{
 		AssetMetadata meta;
@@ -43,17 +52,17 @@ export namespace Elevate
 		meta.TypeIndex = typeid(T);
 
 		auto processTag = [&meta](const auto& tag)
+		{
+			using Tag = std::decay_t<decltype(tag)>;
+			if constexpr (std::is_same_v<Tag, CreateAssetMenuTag>)
 			{
-				using Tag = std::decay_t<decltype(tag)>;
-				if constexpr (std::is_same_v<Tag, CreateAssetMenuTag>)
-				{
-					meta.Flags |= AssetFlags::CreateAssetMenu;
-				}
-				else if constexpr (std::is_same_v<Tag, AssetColorTag>)
-				{
-					meta.AssetColor = glm::vec4(tag.r, tag.g, tag.b, 1.0f);
-				}
-			};
+				meta.Flags |= AssetFlags::CreateAssetMenu;
+			}
+			else if constexpr (std::is_same_v<Tag, AssetColorTag>)
+			{
+				meta.AssetColor = glm::vec4(tag.r, tag.g, tag.b, 1.0f);
+			}
+		};
 		(..., processTag(args));
 
 		return meta;
@@ -61,23 +70,39 @@ export namespace Elevate
 
 	// Editor Analyser Tags
 
-	struct HideInInspectorTag {};
-	struct FlattenTag {};
-	struct DisplayNameTag { const char* value; };
-	struct TooltipTag { const char* text; };
-	struct ReadOnlyTag {};
-	struct ColorTag {};
-	struct EditorIconTag { const char* Path; };
+	struct HideInInspectorTag
+	{
+	};
+	struct FlattenTag
+	{
+	};
+	struct DisplayNameTag
+	{
+		const char* value;
+	};
+	struct TooltipTag
+	{
+		const char* text;
+	};
+	struct ReadOnlyTag
+	{
+	};
+	struct ColorTag
+	{
+	};
+	struct EditorIconTag
+	{
+		const char* Path;
+	};
 
-	struct NoSerializeTag {};
+	struct NoSerializeTag
+	{
+	};
 
-	using FieldOption = std::variant<
-		EmptyTag, // To allow empty types depending on compilation settings
-		AssetTag, // Allow specification for assets
+	using FieldOption = std::variant<EmptyTag, // To allow empty types depending on compilation settings
+		AssetTag,							   // Allow specification for assets
 		// Analyser Panel
-		HideInInspectorTag, EditorIconTag,
-		FlattenTag, DisplayNameTag, TooltipTag, ReadOnlyTag, ColorTag,
+		HideInInspectorTag, EditorIconTag, FlattenTag, DisplayNameTag, TooltipTag, ReadOnlyTag, ColorTag,
 		// Serialization
-		NoSerializeTag
-	>;
+		NoSerializeTag>;
 }

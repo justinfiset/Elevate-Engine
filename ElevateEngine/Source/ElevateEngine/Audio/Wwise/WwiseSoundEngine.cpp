@@ -14,7 +14,7 @@ module;
 // Sound Engine
 #include <AK/SoundEngine/Common/AkSoundEngine.h>
 #include <AK/SoundEngine/Common/AkMemoryMgr.h>
-#include <AK/SoundEngine/Common/IAkStreamMgr.h>	
+#include <AK/SoundEngine/Common/IAkStreamMgr.h>
 #include <AK/SoundEngine/Common/AkMemoryMgrModule.h>
 #include <AK/SoundEngine/Common/AkStreamMgrModule.h>
 
@@ -25,10 +25,10 @@ module;
 // Decoders
 #if EE_AUDIO_VORBIS
 #include <AK/Plugin/AkVorbisDecoderFactory.h> // This is necessary to be able to play vorbis files
-#endif // EE_AUDIO_VORBIS
+#endif										  // EE_AUDIO_VORBIS
 #if EE_AUDIO_OPUS
-#include <AK/Plugin/AkOpusDecoderFactory.h>   // This is necessary to be able to play opus files
-#endif // EE_AUDIO_OPUS
+#include <AK/Plugin/AkOpusDecoderFactory.h> // This is necessary to be able to play opus files
+#endif										// EE_AUDIO_OPUS
 
 // Wwise Communication
 #ifndef AK_OPTIMIZED // Keep the following header out in release mode
@@ -298,7 +298,8 @@ namespace Elevate
 
 			if (AK::SoundEngine::SetPosition(id, soundPosition) == AK_InvalidParameter)
 			{
-				CoreLogger::Error("SoundEngine Error : could not set the transform values for {} with values [{}, {}, {}]", obj->GetName(), objectPosition.x, objectPosition.y, objectPosition.z);
+				CoreLogger::Error("SoundEngine Error : could not set the transform values for {} with values [{}, {}, {}]", obj->GetName(), objectPosition.x,
+					objectPosition.y, objectPosition.z);
 			}
 		}
 	}

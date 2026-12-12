@@ -44,7 +44,7 @@ goto :configured
 if errorlevel 1 goto :build_failed
 
 :configured
-"%EE_CMAKE_EXECUTABLE%" --build --preset web --config %EE_WEB_CONFIG% --target %EE_WEB_TARGET%
+"%EE_CMAKE_EXECUTABLE%" --build --preset web --config %EE_WEB_CONFIG% --target %EE_WEB_TARGET% --parallel 2
 if errorlevel 1 goto :build_failed
 popd
 

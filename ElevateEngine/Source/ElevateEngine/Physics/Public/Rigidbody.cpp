@@ -28,6 +28,17 @@ namespace Elevate
 		return m_data.m_type;
 	}
 
+	void Rigidbody::SetType(RigidbodyType type)
+	{
+		if (m_data.m_type == type)
+		{
+			return;
+		}
+
+		m_data.m_type = type;
+		PhysicsSystem::Get().RebuildRigidbody(this);
+	}
+
 	bool Rigidbody::IsDynamic() const
 	{
 		return m_data.m_type == RigidbodyType::Dynamic;
@@ -60,7 +71,7 @@ namespace Elevate
 
 	void Rigidbody::SetRotation(const glm::quat& rotation)
 	{
-		gameObject->GetTransform().SetRotationQuaternion(rotation);
+		gameObject->GetTransform().SetRotationQuat(rotation);
 	}
 
 	const std::vector<const IPhysicsCollider*>& Rigidbody::GetPhysicsColliders() const
@@ -70,6 +81,11 @@ namespace Elevate
 
 	void Rigidbody::AddCollider(const IPhysicsCollider* collider)
 	{
+		if (!collider || std::find(m_Colliders.begin(), m_Colliders.end(), collider) != m_Colliders.end())
+		{
+			return;
+		}
+
 		m_Colliders.push_back(collider);
 		PhysicsSystem::Get().RebuildRigidbody(this);
 	}

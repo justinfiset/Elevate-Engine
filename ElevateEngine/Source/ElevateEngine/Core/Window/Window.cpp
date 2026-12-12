@@ -4,6 +4,7 @@ module;
 #include <format>
 #include <functional>
 #include <string>
+#include <filesystem>
 
 #include <rapidjson/document.h>
 #include <rapidjson/allocators.h>
@@ -21,13 +22,15 @@ namespace Elevate
 {
 	WindowProps::WindowProps(const std::string appConfigFilePath)
 	{
-		// TODO put this part in a util somehwerre to get the document
-		// todo : use impl in foundations to read file content;
-		///////////////////////////////////////////////////////
+		std::filesystem::path configPath = appConfigFilePath;
+		if (!std::filesystem::exists(configPath))
+		{
+			return;
+		}
+
 		FILE* fp = fopen(appConfigFilePath.c_str(), "r");
 		char readBuffer[65536];
-		rapidjson::FileReadStream is(fp, readBuffer,
-			sizeof(readBuffer));
+		rapidjson::FileReadStream is(fp, readBuffer, sizeof(readBuffer));
 		rapidjson::Document doc;
 		doc.ParseStream(is);
 		fclose(fp);
