@@ -1,7 +1,6 @@
 module;
 
 #include <cstdint>
-#include <cstring>
 #include <memory>
 #include <string>
 
@@ -20,23 +19,28 @@ import Elevate.Editor.Selection;
 import Elevate.Editor.Resources;
 import Elevate.Editor.Layer;
 import Elevate.Editor.Widgets.ContextMenu;
+import Elevate.Editor.DragDrop;
 
 namespace Elevate::Editor
 {
+	static std::shared_ptr<GameObject> ResolveDraggedGameObject(const EditorPayload& payload, Scene* scene)
+	{
+		if (payload.GameObjectGuids.empty() || !scene)
+			return nullptr;
+		return scene->FindObjectByGuid(payload.GameObjectGuids.front());
+	}
+
 	static void HandleSceneDragDrop(const EEObjectPtr<Scene>& scene)
 	{
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+			bool delivered = false;
+			const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+			if (delivered && payload && payload->HasGameObjects())
 			{
-				if (payload->IsDelivery())
+				if (auto draggedObject = ResolveDraggedGameObject(*payload, scene.get()))
 				{
-					GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
-
-					if (draggedObject)
-					{
-						draggedObject->SetParent({});
-					}
+					draggedObject->SetParent({});
 				}
 			}
 
@@ -49,25 +53,22 @@ namespace Elevate::Editor
 		// Drag source
 		if (ImGui::BeginDragDropSource())
 		{
-			GameObject* draggedObject = object.get();
-
-			ImGui::SetDragDropPayload("GAMEOBJECT_HIERARCHY", &draggedObject, sizeof(GameObject*));
-
+			EditorDragDrop::BeginPayload(EditorDragDrop::MakeGameObjectPayload(object->GetGuid()));
 			ImGui::Text("%s", object->GetName().c_str());
-
 			ImGui::EndDragDropSource();
 		}
 
 		// Drop target
 		if (ImGui::BeginDragDropTarget())
 		{
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+			bool delivered = false;
+			const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+			if (delivered && payload && payload->HasGameObjects())
 			{
-				if (payload->IsDelivery())
+				auto* scene = object ? object->GetScene() : nullptr;
+				if (auto draggedObject = ResolveDraggedGameObject(*payload, scene))
 				{
-					GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
-
-					if (draggedObject != object.get())
+					if (draggedObject.get() != object.get())
 					{
 						draggedObject->SetParent(object.ToWeak());
 					}
@@ -221,16 +222,13 @@ namespace Elevate::Editor
 
 					if (ImGui::BeginDragDropTarget())
 					{
-						if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+						bool delivered = false;
+						const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+						if (delivered && payload && payload->HasGameObjects())
 						{
-							if (payload->IsDelivery())
+							if (auto draggedObject = ResolveDraggedGameObject(*payload, scene.get()))
 							{
-								GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
-
-								if (draggedObject)
-								{
-									draggedObject->SetParent({});
-								}
+								draggedObject->SetParent({});
 							}
 						}
 

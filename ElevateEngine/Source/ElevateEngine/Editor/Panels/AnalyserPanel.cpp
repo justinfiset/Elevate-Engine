@@ -51,6 +51,7 @@ import Elevate.Editor.Types.EditorTypeTrait;
 import Elevate.Editor.Commands.ComponentCommand;
 import Elevate.Editor.Panels.AssetBrowserPanel;
 import Elevate.Editor.Renderer.AssetPreviewSystem;
+import Elevate.Editor.DragDrop;
 // Widgets
 import Elevate.Editor.Widgets.LockButton;
 import Elevate.Editor.Widgets.CollapsingHeader;
@@ -696,43 +697,46 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 			// Drag-drop target on the field
 			if (ImGui::BeginDragDropTarget())
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("GAMEOBJECT_HIERARCHY"))
+				bool delivered = false;
+				const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+				if (delivered && payload)
 				{
-					if (payload->IsDelivery() && isGameObjectTarget)
+					if (isGameObjectTarget && payload->HasGameObjects())
 					{
-						GameObject* draggedObject = *static_cast<GameObject**>(payload->Data);
-						if (draggedObject)
+						const Guid goGuid = payload->GameObjectGuids.front();
+						std::shared_ptr<GameObject> resolvedGo = nullptr;
+						for (Scene* scene : Scene::GetAliveScenes())
 						{
-							objPtr->SetObject(draggedObject->GetShared());
+							if (!scene)
+								continue;
+							resolvedGo = scene->FindObjectByGuid(goGuid);
+							if (resolvedGo)
+								break;
+						}
+						if (resolvedGo)
+						{
+							objPtr->SetObject(resolvedGo);
 							changed = true;
 						}
 					}
-				}
-
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("ASSET_BROWSER_ITEM"))
-				{
-					if (payload->IsDelivery())
+					else if (!isGameObjectTarget && payload->HasAssets())
 					{
-						const char* guidStr = static_cast<const char*>(payload->Data);
-						if (guidStr && *guidStr)
+						const Guid droppedGuid = payload->AssetGuids.front();
+						if (droppedGuid.IsValid())
 						{
-							Guid droppedGuid = Guid::FromString(std::string(guidStr));
-							if (droppedGuid.IsValid())
+							// Only assign if the asset type matches the field target (or if target isn't a known asset type match).
+							auto* entry = AssetRegistry::GetEntry(droppedGuid);
+							bool typeOk = (entry == nullptr); // unknown -> let resolver decide
+							if (entry)
 							{
-								// Only assign if the asset type matches the field target (or if target isn't a known asset type match).
-								auto* entry = AssetRegistry::GetEntry(droppedGuid);
-								bool typeOk = (entry == nullptr); // unknown -> let resolver decide
-								if (entry)
-								{
-									auto compatible = AssetRegistry::GetAssetsOfType(targetType);
-									typeOk = std::find(compatible.begin(), compatible.end(), droppedGuid) != compatible.end();
-								}
+								auto compatible = AssetRegistry::GetAssetsOfType(targetType);
+								typeOk = std::find(compatible.begin(), compatible.end(), droppedGuid) != compatible.end();
+							}
 
-								if (!isGameObjectTarget && typeOk)
-								{
-									objPtr->SetGuid(droppedGuid);
-									changed = true;
-								}
+							if (typeOk)
+							{
+								objPtr->SetGuid(droppedGuid);
+								changed = true;
 							}
 						}
 					}

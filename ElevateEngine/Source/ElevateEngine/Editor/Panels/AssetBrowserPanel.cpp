@@ -51,6 +51,7 @@ import Elevate.Editor.Widgets.IconMenuItem;
 import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.AssetPreviewSystem;
 import Elevate.Editor.Systems.AssetOpenSystem;
+import Elevate.Editor.DragDrop;
 
 namespace fs = std::filesystem;
 
@@ -352,38 +353,28 @@ namespace Elevate::Editor
 			// Drop files/folders onto breadcrumbs to move them.
 			if (ImGui::BeginDragDropTarget())
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				bool delivered = false;
+				const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+				if (delivered && payload && payload->HasFilePaths())
 				{
-					if (payload->IsDelivery())
+					bool movedAny = false;
+					for (const auto& pathStr : payload->FilePaths)
 					{
-						const char* data = static_cast<const char*>(payload->Data);
-						size_t count = payload->DataSize / sizeof(uint32_t);
-						std::vector<uint32_t> indices(count);
-						if (data && count > 0)
+						const fs::path srcPath = fs::path(pathStr);
+						FileItem dragged;
+						dragged.path = srcPath.string();
+						dragged.name = srcPath.filename().string();
+						dragged.type = fs::is_directory(srcPath) ? Directory : File;
+						if (dragged.type == File)
 						{
-							memcpy(indices.data(), data, count * sizeof(uint32_t));
-							// Avoid moving same index twice and handle shifting by resolving paths first.
-							std::sort(indices.begin(), indices.end());
-							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
-							std::vector<FileItem> draggedItems;
-							draggedItems.reserve(indices.size());
-							for (uint32_t idx : indices)
-							{
-								const FileItem* dragged = GetItemFromIndex(idx);
-								if (dragged)
-									draggedItems.push_back(*dragged);
-							}
-							bool movedAny = false;
-							for (const auto& dragged : draggedItems)
-							{
-								movedAny |= MoveItemToDirectory(dragged, it->Path);
-							}
-							if (movedAny)
-							{
-								m_shouldUpdate = true;
-								m_selected.clear();
-							}
+							dragged.extension = srcPath.extension().string();
 						}
+						movedAny |= MoveItemToDirectory(dragged, it->Path);
+					}
+					if (movedAny)
+					{
+						m_shouldUpdate = true;
+						m_selected.clear();
 					}
 				}
 				ImGui::EndDragDropTarget();
@@ -419,37 +410,28 @@ namespace Elevate::Editor
 			// Allow dropping files/folders on "Go Back" to move them to the parent directory.
 			if (ImGui::BeginDragDropTarget())
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				bool delivered = false;
+				const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+				if (delivered && payload && payload->HasFilePaths())
 				{
-					if (payload->IsDelivery())
+					bool movedAny = false;
+					for (const auto& pathStr : payload->FilePaths)
 					{
-						const char* data = static_cast<const char*>(payload->Data);
-						size_t count = payload->DataSize / sizeof(uint32_t);
-						std::vector<uint32_t> indices(count);
-						if (data && count > 0)
+						const fs::path srcPath = fs::path(pathStr);
+						FileItem dragged;
+						dragged.path = srcPath.string();
+						dragged.name = srcPath.filename().string();
+						dragged.type = fs::is_directory(srcPath) ? Directory : File;
+						if (dragged.type == File)
 						{
-							memcpy(indices.data(), data, count * sizeof(uint32_t));
-							std::sort(indices.begin(), indices.end());
-							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
-							std::vector<FileItem> draggedItems;
-							draggedItems.reserve(indices.size());
-							for (uint32_t idx : indices)
-							{
-								const FileItem* dragged = GetItemFromIndex(idx);
-								if (dragged)
-									draggedItems.push_back(*dragged);
-							}
-							bool movedAny = false;
-							for (const auto& dragged : draggedItems)
-							{
-								movedAny |= MoveItemToDirectory(dragged, parentPath);
-							}
-							if (movedAny)
-							{
-								m_shouldUpdate = true;
-								m_selected.clear();
-							}
+							dragged.extension = srcPath.extension().string();
 						}
+						movedAny |= MoveItemToDirectory(dragged, parentPath);
+					}
+					if (movedAny)
+					{
+						m_shouldUpdate = true;
+						m_selected.clear();
 					}
 				}
 				ImGui::EndDragDropTarget();
@@ -512,10 +494,10 @@ namespace Elevate::Editor
 			{
 			}
 
-			// Drag source: internal move (supports multi-selection) + asset ref payload for inspector fields.
+			// Drag source: one standardized editor payload (ImGui supports one payload at a time).
 			if (ImGui::BeginDragDropSource(ImGuiDragDropFlags_SourceAllowNullID))
 			{
-				// Build internal move payload (indices). If dragging an unselected item, drag just that item.
+				// Build payload from selection. If dragging an unselected item, drag just that item.
 				std::vector<uint32_t> dragIndices;
 				if (isSelected && !m_selected.empty())
 				{
@@ -526,26 +508,23 @@ namespace Elevate::Editor
 					dragIndices.push_back(itemIndex);
 				}
 
-				// Provide move payload (used by folder/breadcrumb drop targets).
-				ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEMS", dragIndices.data(), dragIndices.size() * sizeof(uint32_t));
-
-				// Provide asset/path payloads for Inspector ObjectPtr fields and other consumers.
-				if (dragIndices.size() == 1)
+				std::vector<std::string> paths;
+				std::vector<Guid> assetGuids;
+				paths.reserve(dragIndices.size());
+				assetGuids.reserve(dragIndices.size());
+				for (uint32_t idx : dragIndices)
 				{
-					if (AssetRegistry::IsPathRegistered(item.path))
+					const FileItem* dragged = GetItemFromIndex(idx);
+					if (!dragged)
+						continue;
+					paths.push_back(dragged->path);
+					if (AssetRegistry::IsPathRegistered(dragged->path))
 					{
-						const Guid assetGuid = AssetRegistry::GetPathGuid(item.path);
-						const std::string guidStr = assetGuid.ToString();
-
-						ImGui::SetDragDropPayload("ASSET_BROWSER_ITEM", guidStr.c_str(), guidStr.size() + 1);
-					}
-					else
-					{
-						const std::string pathStr = item.path;
-
-						ImGui::SetDragDropPayload("CONTENT_BROWSER_PATH", pathStr.c_str(), pathStr.size() + 1);
+						assetGuids.push_back(AssetRegistry::GetPathGuid(dragged->path));
 					}
 				}
+
+				EditorDragDrop::BeginPayload(EditorDragDrop::MakeContentBrowserPayload(std::move(paths), std::move(assetGuids)));
 
 				// Preview
 				ImGui::Image(icon, ImVec2(32, 32), uv0, uv1);
@@ -561,37 +540,28 @@ namespace Elevate::Editor
 			// Drop target on directories (including "Go Back" handled separately) to move items into this folder.
 			if (item.type == Directory && ImGui::BeginDragDropTarget())
 			{
-				if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEMS"))
+				bool delivered = false;
+				const EditorPayload* payload = EditorDragDrop::AcceptPayload(0, &delivered);
+				if (delivered && payload && payload->HasFilePaths())
 				{
-					if (payload->IsDelivery())
+					bool movedAny = false;
+					for (const auto& pathStr : payload->FilePaths)
 					{
-						const char* data = static_cast<const char*>(payload->Data);
-						size_t count = payload->DataSize / sizeof(uint32_t);
-						std::vector<uint32_t> indices(count);
-						if (data && count > 0)
+						const fs::path srcPath = fs::path(pathStr);
+						FileItem dragged;
+						dragged.path = srcPath.string();
+						dragged.name = srcPath.filename().string();
+						dragged.type = fs::is_directory(srcPath) ? Directory : File;
+						if (dragged.type == File)
 						{
-							memcpy(indices.data(), data, count * sizeof(uint32_t));
-							std::sort(indices.begin(), indices.end());
-							indices.erase(std::unique(indices.begin(), indices.end()), indices.end());
-							std::vector<FileItem> draggedItems;
-							draggedItems.reserve(indices.size());
-							for (uint32_t idx : indices)
-							{
-								const FileItem* dragged = GetItemFromIndex(idx);
-								if (dragged)
-									draggedItems.push_back(*dragged);
-							}
-							bool movedAny = false;
-							for (const auto& dragged : draggedItems)
-							{
-								movedAny |= MoveItemToDirectory(dragged, fs::path(item.path));
-							}
-							if (movedAny)
-							{
-								m_shouldUpdate = true;
-								m_selected.clear();
-							}
+							dragged.extension = srcPath.extension().string();
 						}
+						movedAny |= MoveItemToDirectory(dragged, fs::path(item.path));
+					}
+					if (movedAny)
+					{
+						m_shouldUpdate = true;
+						m_selected.clear();
 					}
 				}
 				ImGui::EndDragDropTarget();
