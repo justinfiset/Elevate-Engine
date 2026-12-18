@@ -23,6 +23,12 @@ namespace Elevate
 		{
 			ModelSourceTypeRegistration()
 			{
+				// Ensure the reflected type/factory is registered. The reflection
+				// statics live in the ModelAsset module interface; referencing them
+				// from this implementation TU forces their instantiation so the
+				// AssetRegistry can construct ModelAsset instances at load time.
+				ModelAsset::EnsureTypeRegistration();
+
 				constexpr const char* SidecarExtension = ".eemodel";
 
 				for (const char* extension : {".glb", ".gltf", ".fbx", ".obj"})

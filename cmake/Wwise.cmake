@@ -94,6 +94,27 @@ function(ee_wwise_prepare)
   file(MAKE_DIRECTORY "${ee_wwise_dest}")
   file(COPY "${EE_WWISE_SDK}/samples/SoundEngine/Common" DESTINATION "${ee_wwise_dest}")
   file(COPY "${EE_WWISE_SDK}/samples/SoundEngine/${ee_wwise_sample_platform}" DESTINATION "${ee_wwise_dest}")
+
+  # Wwise 2025.1 SDK samples call AK::IsBankCodecID(), which is defined inline
+  # in AkCommonDefs.h but not consistently visible in all include/module contexts.
+  # Replace with the equivalent codec-id check for robustness.
+  file(GLOB_RECURSE _ee_wwise_sample_sources
+    "${ee_wwise_dest}/*.cpp"
+    "${ee_wwise_dest}/*.inl"
+    "${ee_wwise_dest}/*.h"
+  )
+  foreach(_ee_wwise_src IN LISTS _ee_wwise_sample_sources)
+    file(READ "${_ee_wwise_src}" _ee_wwise_src_content)
+    if(_ee_wwise_src_content MATCHES "IsBankCodecID")
+      set(_ee_wwise_patched "${_ee_wwise_src_content}")
+      string(REPLACE "AK::IsBankCodecID(in_pFlags->uCodecID)" "((in_pFlags->uCodecID) == AKCODECID_BANK || (in_pFlags->uCodecID) == AKCODECID_BANK_EVENT || (in_pFlags->uCodecID) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      string(REPLACE "AK::IsBankCodecID(in_codecId)" "((in_codecId) == AKCODECID_BANK || (in_codecId) == AKCODECID_BANK_EVENT || (in_codecId) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      string(REPLACE "AK::IsBankCodecID(in_FileOpen.pFlags->uCodecID)" "((in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK || (in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK_EVENT || (in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      if(NOT "${_ee_wwise_patched}" STREQUAL "${_ee_wwise_src_content}")
+        file(WRITE "${_ee_wwise_src}" "${_ee_wwise_patched}")
+      endif()
+    endif()
+  endforeach()
 endfunction()
 
 function(ee_wwise_configure_engine target)

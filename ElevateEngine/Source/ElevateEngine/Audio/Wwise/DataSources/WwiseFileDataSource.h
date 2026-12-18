@@ -5,6 +5,8 @@
 #include <ElevateEngine/Audio/Wwise/DataSources/WwiseDataSource.h>
 #include <ElevateEngine/Audio/Wwise/WwiseItem.h>
 
+import Elevate.Foundations.Paths;
+
 namespace flxml
 {
 	template <class Ch>
@@ -16,9 +18,10 @@ namespace Elevate
 	class WwiseFileDataSource : public WwiseDataSource
 	{
 	public:
-		WwiseFileDataSource(const std::string projectPath) : m_projectPath(projectPath)
+		WwiseFileDataSource(const std::string projectPath) : m_projectPath(PathResolver::Resolve(projectPath).string())
 		{
 		}
+
 		~WwiseFileDataSource() = default;
 
 		virtual void InitializeSource() override;

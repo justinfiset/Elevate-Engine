@@ -5,6 +5,10 @@
 #include "Reflection.h"
 
 import Elevate.Core.Scene;
+import Elevate.Core.Objects.ObjectPtr;
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Wwise.WwiseEventAsset;
+#endif
 
 namespace Sandbox
 {
@@ -39,6 +43,10 @@ namespace Sandbox
 
 		float m_crouchSpeedMultiplier = 0.55f;
 		PROPERTY(m_crouchSpeedMultiplier);
+
+		// Movement speed multiplier while fully aimed down sights.
+		float m_aimSpeedMultiplier = 0.45f;
+		PROPERTY(m_aimSpeedMultiplier);
 
 		float m_jumpSpeed = 7.0f;
 		PROPERTY(m_jumpSpeed);
@@ -109,6 +117,12 @@ namespace Sandbox
 		float m_maxSlopeAngle = 45.0f;
 		PROPERTY(m_maxSlopeAngle);
 
+#ifdef EE_USES_WWISE
+		// Wwise event posted on each footstep while moving on the ground.
+		Elevate::EEObjectPtr<Elevate::WwiseEventAsset> m_footstepEvent{nullptr};
+		PROPERTY(m_footstepEvent);
+#endif
+
 		bool m_isGrounded = true;
 		bool m_isCrouching = false;
 		bool m_wasGamepadJumpDown = false;
@@ -123,6 +137,14 @@ namespace Sandbox
 		float m_jumpBufferTimer = 0.0f;
 
 		glm::vec3 m_spawnPosition = {0.0f, 1.8f, 0.0f};
+
+		// Authored local Y of the camera/visual children. The controller only
+		// layers crouch/head-bob offsets on top so the saved view (and the
+		// weapon following it) keeps the editor's height.
+		float m_viewBaseY = 0.0f;
+		float m_visualBaseY = 0.0f;
+		bool m_hasViewBaseY = false;
+		bool m_hasVisualBaseY = false;
 
 		END_COMPONENT();
 	};

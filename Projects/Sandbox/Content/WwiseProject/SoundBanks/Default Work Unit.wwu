@@ -5,7 +5,12 @@
 			<ChildrenList>
 				<SoundBank Name="Global" ID="{4792C0E0-7E4D-4D8A-BA8B-F1BE994172E6}">
 					<ObjectInclusionList>
-						<ObjectRef Name="Play_Test_SFX" ID="{69D9786F-5531-487F-926B-A38D34BF2E27}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Footstep_Wood" ID="{ABF2157F-AEE2-40F7-80CA-8A782E928CA4}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Wind_Loop" ID="{5B167FD6-2A5D-485F-8C11-DB9910A419C8}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Object_Destruction" ID="{AB318D4D-0DBD-4918-A064-9C928281083F}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Pistol_Cartridge_On_Concrete" ID="{BEEE98A0-105C-4BE3-B567-AE67C2D4ECC3}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Pistol_Shot" ID="{DF71CABA-F98E-4C11-A97A-1167C936AA19}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Impact_Metal_Cinematic" ID="{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
 					</ObjectInclusionList>
 					<ObjectExclusionList/>
 					<GameSyncExclusionList/>

@@ -2,13 +2,14 @@
 
 #ifdef EE_USES_WWISE
 
-import Elevate.Foundations;
-
 #ifndef WWISE_DB_STANDARD_TYPES
 #define WWISE_DB_STANDARD_TYPES
 #endif
 
 #include <WwiseProjectDatabase/WwiseProjectDatabase.h>
+
+#include <filesystem>
+#include <string>
 
 #include <ElevateEngine/Audio/Wwise/DataSources/WwiseDataSource.h>
 #include <ElevateEngine/Audio/Wwise/WwiseItem.h>
@@ -20,9 +21,8 @@ namespace Elevate
 	class WwiseProjectDBDataSource : public WwiseDataSource
 	{
 	public:
-		WwiseProjectDBDataSource(const std::string& rootOutputPath, const std::string& platform)
+		WwiseProjectDBDataSource(const std::string& rootOutputPath, const std::string& platform) : m_rootOutputPath(rootOutputPath), m_platform(platform)
 		{
-			Init(rootOutputPath.c_str(), platform.c_str());
 		}
 		~WwiseProjectDBDataSource() = default;
 
@@ -35,6 +35,13 @@ namespace Elevate
 			m_treeRoot.reset(new WwiseItem());
 			m_treeRoot->Type = WwiseType::TreeRoot;
 			m_treeRoot->IsInBank = true;
+
+			if (!std::filesystem::is_directory(m_rootOutputPath))
+			{
+				return;
+			}
+
+			Init(m_rootOutputPath.c_str(), m_platform.c_str());
 
 			PopulateSoundbanks(); // This also populates the events
 
@@ -105,7 +112,7 @@ namespace Elevate
 			void* arr = (void*)GetAllSwitchGroupRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefGroup* ref = GetSwitchGroup(arr, i);
+				const WwiseCRefGroup* ref = GetStateGroup(arr, i);
 				if (ref)
 				{
 					WwiseSwitchGroupPtr item = WwiseSwitchGroup::Create();
@@ -137,7 +144,7 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteSwitchArrayRef(arr);
+			DeleteStateArrayRef(arr);
 		}
 
 		void PopulateStateGroups()
@@ -146,7 +153,7 @@ namespace Elevate
 			void* arr = (void*)GetAllStateGroupRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefGroup* ref = GetSwitchGroup(arr, i);
+				const WwiseCRefGroup* ref = GetStateGroup(arr, i);
 				if (ref)
 				{
 					WwiseStateGroupPtr item = WwiseStateGroup::Create();
@@ -178,7 +185,7 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteSwitchArrayRef(arr);
+			DeleteStateArrayRef(arr);
 		}
 
 		void PopulateGameParameters()
@@ -240,6 +247,10 @@ namespace Elevate
 			}
 			DeleteAuxBusArrayRef(arr);
 		}
+
+	private:
+		std::string m_rootOutputPath;
+		std::string m_platform;
 	};
 }
 

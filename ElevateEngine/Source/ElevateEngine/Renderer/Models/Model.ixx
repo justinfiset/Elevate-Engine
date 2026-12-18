@@ -5,6 +5,8 @@ module;
 #include <string>
 #include <vector>
 
+#include <glm/vec3.hpp>
+
 #include "Reflection.h"
 
 export module Elevate.Renderer.Models.Model;
@@ -45,10 +47,17 @@ export namespace Elevate
 		void SetModelAsset(std::shared_ptr<ModelAsset> modelAsset);
 		std::shared_ptr<ModelAsset> GetModelAsset() const;
 
+		/// Local-space bounds of the geometry this component currently renders.
+		/// Returns false when the component has no geometry (e.g. model "None").
+		bool GetLocalBounds(glm::vec3& min, glm::vec3& max) const;
+
 		std::string GetPersistenceData() const override;
 		void SetPersistenceData(const std::string& data) override;
 
 		void Render() override;
+
+		/// Draws the geometry with another material (editor selection outline).
+		void RenderOutline(const MaterialPtr& material) const;
 
 		// Capsule-specific constructor: dimensions match Elevate::CapsuleShape.
 		Model(float capsuleRadius, float capsuleHalfHeight, float capsuleCenterY = 0.0f, MaterialPtr material = nullptr);

@@ -618,10 +618,34 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 			const float rowHeight = ImGui::GetFrameHeight();
 			const float iconBox = rowHeight - 2.0f;
-			const float pickerBtnSize = rowHeight;
+			const float smallBtnSize = rowHeight;
 			const float spacing = ImGui::GetStyle().ItemInnerSpacing.x;
 			const float totalWidth = ImGui::CalcItemWidth();
-			const float objectFieldWidth = std::max(100.0f, totalWidth - pickerBtnSize - spacing);
+			const float objectFieldWidth = std::max(80.0f, totalWidth - smallBtnSize * 2.0f - spacing * 2.0f);
+
+			auto elideText = [](const std::string& text, float maxWidth) -> std::string
+			{
+				if (maxWidth <= 0.0f)
+				{
+					return {};
+				}
+				if (ImGui::CalcTextSize(text.c_str()).x <= maxWidth)
+				{
+					return text;
+				}
+				const char* ellipsis = "...";
+				const float ellipsisW = ImGui::CalcTextSize(ellipsis).x;
+				if (maxWidth <= ellipsisW)
+				{
+					return ellipsis;
+				}
+				std::string out = text;
+				while (!out.empty() && ImGui::CalcTextSize(out.c_str()).x + ellipsisW > maxWidth)
+				{
+					out.pop_back();
+				}
+				return out + ellipsis;
+			};
 
 			ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 3.0f);
 			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0.0f, 0.0f));
@@ -684,14 +708,12 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 				textCol = ImVec4(0.95f, 0.55f, 0.25f, 1.0f);
 			const float textX = fieldMin.x + iconBox + 4.0f;
 			const float textY = fieldMin.y + ((rowHeight - 2.0f) - ImGui::GetTextLineHeight()) * 0.5f;
-			// Clip text to field bounds
-			ImGui::PushClipRect(ImVec2(textX, fieldMin.y + 1.0f), ImVec2(fieldMax.x - 4.0f, fieldMax.y - 3.0f), true);
-			dl->AddText(ImVec2(textX, textY), ImGui::GetColorU32(textCol), labelText.c_str());
-			ImGui::PopClipRect();
+			const std::string clippedLabel = elideText(labelText, (fieldMax.x - 6.0f) - textX);
+			dl->AddText(ImVec2(textX, textY), ImGui::GetColorU32(textCol), clippedLabel.c_str());
 
 			if (openPicker)
 			{
-				ImGui::OpenPopup("ObjectPickerPopup");
+				ImGui::OpenPopup("Select Object##ObjectPickerPopup");
 			}
 
 			// Drag-drop target on the field
@@ -751,7 +773,7 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 			// Small picker button (compact, same row height)
 			ImGui::SameLine(0, spacing);
 			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
-			const bool pickerPressed = ImGui::Button("##pickerbtn", ImVec2(pickerBtnSize, rowHeight));
+			const bool pickerPressed = ImGui::Button("##pickerbtn", ImVec2(smallBtnSize, rowHeight));
 			const ImVec2 bMin = ImGui::GetItemRectMin();
 			const ImVec2 bMax = ImGui::GetItemRectMax();
 			// Draw a small circle-dot picker glyph (no oversized icon texture)
@@ -763,7 +785,32 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 			ImGui::PopStyleVar();
 			if (pickerPressed)
 			{
-				ImGui::OpenPopup("ObjectPickerPopup");
+				ImGui::OpenPopup("Select Object##ObjectPickerPopup");
+			}
+
+			// Clear reference button (keeps the row compact, no extra "None" button inside the popup needed)
+			ImGui::SameLine(0, spacing);
+			ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(2.0f, 2.0f));
+			const bool hasReference = guid.IsValid() || resolved;
+			ImGui::BeginDisabled(!hasReference);
+			const bool clearPressed = ImGui::Button("##clearref", ImVec2(smallBtnSize, rowHeight));
+			ImGui::EndDisabled();
+			if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && hasReference)
+			{
+				ImGui::SetTooltip("Clear reference");
+			}
+			const ImVec2 cMin = ImGui::GetItemRectMin();
+			const ImVec2 cMax = ImGui::GetItemRectMax();
+			const ImU32 clearCol = ImGui::GetColorU32(hasReference ? ImGuiCol_Text : ImGuiCol_TextDisabled);
+			const ImVec2 cc((cMin.x + cMax.x) * 0.5f, (cMin.y + cMax.y) * 0.5f);
+			const float cr = rowHeight * 0.18f;
+			dl->AddLine(ImVec2(cc.x - cr, cc.y - cr), ImVec2(cc.x + cr, cc.y + cr), clearCol, 1.4f);
+			dl->AddLine(ImVec2(cc.x - cr, cc.y + cr), ImVec2(cc.x + cr, cc.y - cr), clearCol, 1.4f);
+			ImGui::PopStyleVar();
+			if (clearPressed)
+			{
+				objPtr->ResetObject();
+				changed = true;
 			}
 
 			ImGui::SameLine(0, ImGui::GetStyle().ItemInnerSpacing.x);
@@ -771,11 +818,12 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 
 			// Picker popup (content-browser-like)
 			const ImGuiViewport* vp = ImGui::GetMainViewport();
-			const ImVec2 popupSize(460.0f, 380.0f);
-			ImGui::SetNextWindowSize(popupSize, ImGuiCond_Always);
+			const ImVec2 popupSize(480.0f, 400.0f);
+			ImGui::SetNextWindowSize(popupSize, ImGuiCond_Appearing);
 			ImGui::SetNextWindowPos(
 				ImVec2(vp->WorkPos.x + (vp->WorkSize.x - popupSize.x) * 0.5f, vp->WorkPos.y + (vp->WorkSize.y - popupSize.y) * 0.5f), ImGuiCond_Appearing);
-			if (ImGui::BeginPopup("ObjectPickerPopup"))
+			bool pickerOpen = true;
+			if (ImGui::BeginPopupModal("Select Object##ObjectPickerPopup", &pickerOpen, ImGuiWindowFlags_NoSavedSettings))
 			{
 				static char searchBuf[128] = {};
 				static const void* searchOwner = nullptr;
@@ -819,8 +867,10 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 				ImGui::BeginChild("##objpicker_list", ImVec2(0.0f, 0.0f), false, ImGuiWindowFlags_AlwaysVerticalScrollbar);
 
 				const float tileSize = 64.0f;
-				const float cellWidth = 92.0f;
+				const float cellWidth = 96.0f;
 				const float cellHeight = 104.0f;
+				const float tileWidth = cellWidth - 6.0f;
+				const float tileHeight = cellHeight - 6.0f;
 				const float avail = ImGui::GetContentRegionAvail().x;
 				const int columns = std::max(1, (int)(avail / cellWidth));
 				int index = 0;
@@ -829,22 +879,27 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 					[&](const std::string& name, ImTextureID tex, bool hasTex, const glm::vec4& tileAccent, bool selected, const std::function<void()>& onClick)
 				{
 					ImGui::PushID(index++);
-					ImGui::BeginGroup();
 
 					const ImVec2 cursor = ImGui::GetCursorScreenPos();
 					const ImVec2 tileMin = cursor;
-					const ImVec2 tileMax = ImVec2(cursor.x + cellWidth - 6.0f, cursor.y + cellHeight - 6.0f);
+					const ImVec2 tileMax = ImVec2(cursor.x + tileWidth, cursor.y + tileHeight);
 					auto* listDl = ImGui::GetWindowDrawList();
-					const ImU32 bg = selected ? IM_COL32(66, 88, 128, 255) : IM_COL32(44, 44, 46, 255);
+
+					if (ImGui::InvisibleButton("##tile", ImVec2(tileWidth, tileHeight)))
+					{
+						onClick();
+					}
+					const bool hovered = ImGui::IsItemHovered();
+
+					const ImU32 bg = selected ? IM_COL32(66, 88, 128, 255) : (hovered ? IM_COL32(54, 54, 58, 255) : IM_COL32(44, 44, 46, 255));
 					listDl->AddRectFilled(tileMin, tileMax, bg, 4.0f);
 					listDl->AddRect(tileMin, tileMax, selected ? IM_COL32(120, 160, 220, 255) : IM_COL32(26, 26, 28, 255), 4.0f);
 
-					const ImVec2 imgMin(cursor.x + (cellWidth - tileSize) * 0.5f - 3.0f, cursor.y + 8.0f);
+					const ImVec2 imgMin(cursor.x + (tileWidth - tileSize) * 0.5f, cursor.y + 8.0f);
 					const ImVec2 imgMax(imgMin.x + tileSize, imgMin.y + tileSize);
 					if (hasTex && tex)
 					{
-						ImGui::SetCursorScreenPos(imgMin);
-						ImGui::Image(tex, ImVec2(tileSize, tileSize), ImVec2(0, 1), ImVec2(1, 0));
+						listDl->AddImage(tex, imgMin, imgMax, ImVec2(0, 1), ImVec2(1, 0));
 					}
 					else
 					{
@@ -857,18 +912,17 @@ bool Elevate::Editor::AnalyserPanel::RenderField(const TypeField& field)
 					listDl->AddRectFilled(ImVec2(tileMin.x + 4.0f, tileMax.y - 5.0f), ImVec2(tileMax.x - 4.0f, tileMax.y - 2.0f),
 						IM_COL32((int)(tileAccent.r * 255), (int)(tileAccent.g * 255), (int)(tileAccent.b * 255), 255), 2.0f);
 
-					ImGui::SetCursorScreenPos(ImVec2(cursor.x + 5.0f, cursor.y + tileSize + 14.0f));
-					ImGui::PushTextWrapPos(cursor.x + cellWidth - 10.0f);
-					ImGui::TextUnformatted(name.c_str());
-					ImGui::PopTextWrapPos();
+					const std::string elidedName = elideText(name, tileWidth - 8.0f);
+					const float textW = ImGui::CalcTextSize(elidedName.c_str()).x;
+					const float textX = cursor.x + std::max(4.0f, (tileWidth - textW) * 0.5f);
+					const float textY = cursor.y + tileSize + 14.0f;
+					listDl->AddText(ImVec2(textX, textY), ImGui::GetColorU32(ImGuiCol_Text), elidedName.c_str());
 
-					ImGui::SetCursorScreenPos(cursor);
-					if (ImGui::InvisibleButton("##tile", ImVec2(cellWidth - 6.0f, cellHeight - 6.0f)))
+					if (hovered && elidedName != name)
 					{
-						onClick();
+						ImGui::SetTooltip("%s", name.c_str());
 					}
 
-					ImGui::EndGroup();
 					ImGui::PopID();
 
 					const int col = (index - 1) % columns;

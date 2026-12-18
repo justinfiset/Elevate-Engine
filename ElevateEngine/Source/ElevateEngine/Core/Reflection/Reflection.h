@@ -38,7 +38,9 @@ import Elevate.Editor.Resources;
 
 #define EE_CreateAssetMenu EE_EditorTag(::Elevate::CreateAssetMenuTag{})
 #define EE_AssetColor(r, g, b) EE_EditorTag((::Elevate::AssetColorTag{r, g, b}))
-#define EE_Asset(name, extension, ...) EE_EditorTag(::Elevate::AssetTag{::Elevate::BuildAssetMetadata<ThisType>(name, extension, ##__VA_ARGS__)})
+// Asset metadata is needed at runtime too so file-backed assets can be scanned
+// and loaded by GUID. Only the editor-only options are gated.
+#define EE_Asset(name, extension, ...) ::Elevate::AssetTag{::Elevate::BuildAssetMetadata<ThisType>(name, extension, ##__VA_ARGS__)}
 
 // =======================================================
 // BEGIN_ENUM / ENUM_VALUE / END_ENUM
@@ -183,6 +185,7 @@ private: \
         } \
     } generated_classEntryEnd; \
 public: \
+    static void EnsureTypeRegistration() { (void)generated_classEntry; (void)generated_classEntryEnd; } \
     virtual std::type_index GetTypeIndex() const override { return typeid(ThisType); } \
     EE_REQUIRE_SEMICOLON
 

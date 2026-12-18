@@ -65,6 +65,10 @@ export namespace Elevate
 		{
 			return m_data.Textures;
 		}
+		const MeshData& GetData() const
+		{
+			return m_data;
+		}
 
 		static Mesh GenerateCube(float size = 1.0f);
 		static Mesh GenerateUVSphere(float radius, int latitudes, int longitudes);

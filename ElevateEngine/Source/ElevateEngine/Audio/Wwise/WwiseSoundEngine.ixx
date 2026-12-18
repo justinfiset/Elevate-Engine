@@ -2,6 +2,9 @@ module;
 
 #include <string>
 #include <memory>
+#include <chrono>
+#include <cstdint>
+#include <filesystem>
 
 #ifdef EE_USES_WWISE
 
@@ -33,10 +36,11 @@ export namespace Elevate
 		bool LoadBank(const wchar_t* bankName);
 		bool LoadBank(const std::wstring& bankName);
 		bool LoadBank(const char* bankName);
-		bool LoadBank(std::string& bankName);
+		bool LoadBank(const std::string& bankName);
 
 #ifdef EE_EDITOR_BUILD
 		virtual std::shared_ptr<WwiseDataSource> GetDataSource();
+		void SyncSoundBankAssets(bool forceRefresh = false);
 #endif
 
 	protected:
@@ -63,11 +67,14 @@ export namespace Elevate
 		void PrepareAudio();
 
 	private:
-		AkGameObjectID m_currentListenerID;
+		AkGameObjectID m_currentListenerID = AK_INVALID_GAME_OBJECT;
 		std::unique_ptr<CAkFilePackageLowLevelIODeferred> m_lowLevelIO;
 
 #ifdef EE_EDITOR_BUILD
 		std::shared_ptr<WwiseMergedDataSource> m_mergedDataSource;
+		std::filesystem::path m_soundBanksRootPath;
+		std::uint64_t m_soundBanksFingerprint = 0;
+		std::chrono::steady_clock::time_point m_lastSoundBankCheck{};
 #endif
 	};
 }

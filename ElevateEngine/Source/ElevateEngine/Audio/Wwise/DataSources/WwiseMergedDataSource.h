@@ -20,6 +20,10 @@ namespace Elevate
 		virtual void InitializeSource() override;
 		virtual void RefreshSource() override;
 		virtual std::weak_ptr<WwiseItem> GetItems() const override;
+		std::weak_ptr<WwiseItem> GetProjectDBItems() const
+		{
+			return m_projectDataSource ? m_projectDataSource->GetItems() : std::weak_ptr<WwiseItem>{};
+		}
 
 		void ProcessChildrenMerge(WwiseItemPtr parent, std::map<std::string, WwiseItemPtr>& projectDBRefs);
 

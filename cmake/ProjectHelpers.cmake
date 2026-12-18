@@ -60,7 +60,6 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
       set(projectGameTarget "${target}_Game")
       add_library(${projectGameTarget} STATIC ${projectGameSources})
       ee_common_settings(${projectGameTarget})
-      target_compile_definitions(${projectGameTarget} PRIVATE EE_NO_SOUNDENGINE)
       target_link_libraries(${projectGameTarget} PUBLIC ElevateEngine)
       target_include_directories(${projectGameTarget} PUBLIC
         "${projectDir}/Source"
@@ -71,6 +70,8 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
 
       if(useSoundEngine AND ee_wwise_enabled)
         target_compile_definitions(${projectGameTarget} PRIVATE EE_USES_WWISE)
+      else()
+        target_compile_definitions(${projectGameTarget} PRIVATE EE_NO_SOUNDENGINE)
       endif()
 
       set_property(GLOBAL APPEND PROPERTY EE_PROJECT_GAME_LIBRARIES ${projectGameTarget})
@@ -84,7 +85,6 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
     FOLDER "${eeTargetFolder}"
   )
 
-  target_compile_definitions(${target} PRIVATE EE_NO_SOUNDENGINE)
   target_link_libraries(${target} PRIVATE ElevateEngine)
   target_include_directories(${target} PRIVATE
     "${CMAKE_SOURCE_DIR}/ElevateEngine/Source"
@@ -109,6 +109,8 @@ function(ee_add_project target projectDir useSoundEngine useWaapi isTests projec
         "Set EE_ENABLE_WWISE=ON with a valid WWISESDK, or disable usesSoundEngine in the .eeproj."
       )
     endif()
+  else()
+    target_compile_definitions(${target} PRIVATE EE_NO_SOUNDENGINE)
   endif()
 
   if(isTests)

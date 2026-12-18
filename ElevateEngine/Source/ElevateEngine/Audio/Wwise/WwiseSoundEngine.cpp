@@ -42,11 +42,19 @@ module Elevate.Audio.Wwise.SoundEngine;
 import Elevate.Audio.Object;
 import Elevate.Foundations.Assert;
 import Elevate.Foundations.CoreLogger;
+import Elevate.Foundations.Paths;
 import Elevate.Audio.Wwise.WAAPI.Client;
+#ifdef EE_EDITOR_BUILD
+import Elevate.Audio.Wwise.AssetSync;
+#endif
 
 #ifdef EE_USES_WWISE
 namespace Elevate
 {
+	namespace
+	{
+		constexpr AkGameObjectID kDefaultEditorListenerID = 0x100000001ULL;
+	}
 	WwiseSoundEngine* WwiseSoundEngine::Get()
 	{
 		return static_cast<WwiseSoundEngine*>(SoundEngine::GetImpl());
@@ -56,28 +64,31 @@ namespace Elevate
 	{
 		AkBankID bankID; // Not used
 		AKRESULT res = AK::SoundEngine::LoadBank(bankName, bankID);
-		bool success = res == AK_Success;
+		bool success = (res == AK_Success || res == AK_BankAlreadyLoaded);
 
 		if (!success)
 		{
 			std::string nameAsStr = std::filesystem::path(bankName).string();
-			CoreLogger::CError(true, "ERROR: Failed to load SoundBank : {}", nameAsStr);
+			CoreLogger::Error("ERROR: Failed to load SoundBank : {} (AKRESULT: {})", nameAsStr, static_cast<int>(res));
 		}
 		return success;
 	}
+
 	bool WwiseSoundEngine::LoadBank(const std::wstring& bankName)
 	{
 		return LoadBank(bankName.c_str());
 	}
+
 	bool WwiseSoundEngine::LoadBank(const char* bankName)
 	{
 		AkBankID bankID; // Not used
 		AKRESULT res = AK::SoundEngine::LoadBank(bankName, bankID);
-		bool success = res == AK_Success;
-		CoreLogger::CError(!success, "ERROR: Failed to load SoundBank : {}", bankName);
+		bool success = (res == AK_Success || res == AK_BankAlreadyLoaded);
+		CoreLogger::CError(success, "ERROR: Failed to load SoundBank : {} (AKRESULT: {})", bankName, static_cast<int>(res));
 		return success;
 	}
-	bool WwiseSoundEngine::LoadBank(std::string& bankName)
+
+	bool WwiseSoundEngine::LoadBank(const std::string& bankName)
 	{
 		return LoadBank(bankName.c_str());
 	}
@@ -172,17 +183,30 @@ namespace Elevate
 
 		CoreLogger::Info("Wwise Initialized!");
 
+		// Register a fallback listener so editor/preview PostEvent calls work before a scene Camera is active.
+		if (AK::SoundEngine::RegisterGameObj(kDefaultEditorListenerID, "EditorDefaultListener") == AK_Success)
+		{
+			m_currentListenerID = kDefaultEditorListenerID;
+			AK::SoundEngine::SetDefaultListeners(&m_currentListenerID, 1);
+		}
+
 		PrepareAudio();
 
 #ifdef EE_EDITOR_BUILD
 		// todo move to a setting somewhere
 		// this is our test impl to check and discover wwise elemetns from the file browser
-		std::string wwiseProjectPath = "./WwiseProject"; // todo get from the user
-		std::string rootOutputPath = wwiseProjectPath + "/GeneratedSoundBanks";
+		// Project layout stores the .wproj under Content/WwiseProject (see Sandbox).
+		std::string wwiseProjectPath = PathResolver::Resolve("content://WwiseProject").string(); // todo get from the user
+		std::string rootOutputPath = PathResolver::Resolve("content://WwiseProject/GeneratedSoundBanks").string();
 		std::string currentPlatform = "Windows"; // todo set via macros
 
 		m_mergedDataSource.reset(new WwiseMergedDataSource(wwiseProjectPath, rootOutputPath, currentPlatform));
 		m_mergedDataSource->InitializeSource();
+
+		m_soundBanksRootPath = rootOutputPath;
+		m_soundBanksFingerprint = WwiseAssetSync::ComputeSoundBanksFingerprint(m_soundBanksRootPath);
+		m_lastSoundBankCheck = std::chrono::steady_clock::now();
+		SyncSoundBankAssets(false);
 
 		// todo add a check to check if we use waapi
 		WAAPIClient::Get(); // Simply force the creation of the instance.
@@ -193,15 +217,43 @@ namespace Elevate
 
 	void WwiseSoundEngine::PrepareAudio()
 	{
-		m_lowLevelIO->SetBasePath(AKTEXT("./WwiseProject/GeneratedSoundBanks/Windows/"));
-		AK::StreamMgr::SetCurrentLanguage(AKTEXT("English(US)")); // Remove hardcoded langage
+		// Default to the project's content Wwise output (CWD is typically the project directory).
+		auto resolvedPath =
+			PathResolver::Resolve("content://WwiseProject/GeneratedSoundBanks/Windows"); // todo move to constants and use the wwise project setting
+		m_lowLevelIO->SetBasePath(resolvedPath.c_str());
+		// todo : do not hardcode the version here either
 
-		// todo : remove the hardcoded part here
-		LoadBank(L"Sandbox.bnk");
+		AK::StreamMgr::SetCurrentLanguage(AKTEXT("English(US)")); // TODO: make language configurable
+
+		// Init.bnk is required by Wwise. Other banks (e.g. Global.bnk) can be loaded via AkBank components.
+		bool initResult = LoadBank(L"Init.bnk");
+		if (std::filesystem::exists(resolvedPath / "Global.bnk"))
+		{
+			LoadBank(L"Global.bnk"); // todo : remove this
+		}
+		Assert::That(initResult,
+			"ERROR: Failed to load Init.bnk. Check that the Wwise project has been built and that the generated banks are in the correct location.");
+		CoreLogger::CInfo(!initResult, "Loaded Init.bnk");
 	}
 
 	void WwiseSoundEngine::RenderAudioImpl()
 	{
+#ifdef EE_EDITOR_BUILD
+		if (!m_soundBanksRootPath.empty())
+		{
+			const auto now = std::chrono::steady_clock::now();
+			if (now - m_lastSoundBankCheck >= std::chrono::seconds(2))
+			{
+				m_lastSoundBankCheck = now;
+				const std::uint64_t currentFingerprint = WwiseAssetSync::ComputeSoundBanksFingerprint(m_soundBanksRootPath);
+				if (currentFingerprint != 0 && currentFingerprint != m_soundBanksFingerprint)
+				{
+					m_soundBanksFingerprint = currentFingerprint;
+					SyncSoundBankAssets(true);
+				}
+			}
+		}
+#endif
 		AK::SoundEngine::RenderAudio();
 	}
 
@@ -279,6 +331,11 @@ namespace Elevate
 		{
 			AkGameObjectID id = obj->GetObjectId();
 			AK::SoundEngine::UnregisterGameObj(id);
+			if (id == m_currentListenerID)
+			{
+				m_currentListenerID = kDefaultEditorListenerID;
+				AK::SoundEngine::SetDefaultListeners(&m_currentListenerID, 1);
+			}
 		}
 	}
 
@@ -344,6 +401,19 @@ namespace Elevate
 	std::shared_ptr<WwiseDataSource> WwiseSoundEngine::GetDataSource()
 	{
 		return m_mergedDataSource;
+	}
+
+	void WwiseSoundEngine::SyncSoundBankAssets(bool forceRefresh)
+	{
+		if (!m_mergedDataSource)
+		{
+			return;
+		}
+		if (forceRefresh)
+		{
+			m_mergedDataSource->RefreshSource();
+		}
+		WwiseAssetSync::SyncAll(m_mergedDataSource->GetItems().lock(), m_mergedDataSource->GetProjectDBItems().lock());
 	}
 #endif
 }

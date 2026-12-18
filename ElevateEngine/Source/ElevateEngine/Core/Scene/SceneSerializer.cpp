@@ -629,6 +629,19 @@ namespace Elevate
 		s_environmentPathGetter = pathGetter;
 	}
 
+	void SceneSerializer::Clear(Scene& scene)
+	{
+		ClearScene(scene);
+	}
+
+	void SceneSerializer::ApplyEnvironment(Scene& scene, const std::string& skyboxPath)
+	{
+		if (s_environmentLoader)
+		{
+			s_environmentLoader(scene, skyboxPath);
+		}
+	}
+
 	std::optional<std::string> SceneSerializer::SerializeToMemory(const Scene& scene)
 	{
 		rapidjson::Document document;

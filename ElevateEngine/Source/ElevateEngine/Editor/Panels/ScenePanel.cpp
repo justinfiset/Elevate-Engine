@@ -27,8 +27,11 @@ import Elevate.Core.Scene;
 import Elevate.Renderer.Renderer;
 import Elevate.Renderer.Camera;
 import Elevate.Renderer.Framebuffers;
+import Elevate.Renderer.Models.Model;
 // Editor
 import Elevate.Editor.Camera;
+import Elevate.Editor.Commands.GameobjectCommand;
+import Elevate.Editor.Layer;
 import Elevate.Editor.Selection;
 
 void Elevate::Editor::ScenePanel::OnImGuiRender()
@@ -152,6 +155,62 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 					std::shared_ptr<GameObject> best;
 					float bestDist = 1e30f;
 
+					// Ray vs oriented box: transform the ray into the object's
+					// local space so picking follows the actual world transform
+					// (parenting, rotation, scale) instead of local positions.
+					auto intersectBox = [&](const glm::mat4& world, const glm::vec3& boxMin, const glm::vec3& boxMax, float& distance)
+					{
+						const glm::mat4 invWorld = glm::inverse(world);
+						const glm::vec3 localOrigin = glm::vec3(invWorld * glm::vec4(rayOrigin, 1.0f));
+						const glm::vec3 localDir = glm::vec3(invWorld * glm::vec4(rayDir, 0.0f));
+
+						float tmin = -1e30f;
+						float tmax = 1e30f;
+						for (int axis = 0; axis < 3; ++axis)
+						{
+							const float originA = localOrigin[axis];
+							const float dirA = localDir[axis];
+							const float minA = boxMin[axis];
+							const float maxA = boxMax[axis];
+
+							if (std::abs(dirA) < 0.0001f)
+							{
+								if (originA < minA || originA > maxA)
+								{
+									return false;
+								}
+							}
+							else
+							{
+								const float invD = 1.0f / dirA;
+								float t1 = (minA - originA) * invD;
+								float t2 = (maxA - originA) * invD;
+								if (t1 > t2)
+								{
+									std::swap(t1, t2);
+								}
+								tmin = std::max(tmin, t1);
+								tmax = std::min(tmax, t2);
+								if (tmin > tmax)
+								{
+									return false;
+								}
+							}
+						}
+
+						// Ignore boxes the ray starts inside. While previewing a
+						// game scene the editor camera sits inside the player
+						// capsule (and other large objects), so those hits would
+						// otherwise swallow every viewport click.
+						if (tmin < 0.0001f)
+						{
+							return false;
+						}
+
+						distance = tmin;
+						return true;
+					};
+
 					std::vector<EEObjectPtr<GameObject>> stack;
 					for (const auto& root : runtimeScene->GetRootObjects())
 					{
@@ -168,53 +227,29 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 						auto go = current.ToShared();
 						if (go)
 						{
-							// Simple AABB picking in world space (good enough for editor selection without an ID buffer).
-							glm::vec3 center = go->GetPosition();
-							glm::vec3 scale = glm::abs(go->GetScale());
-							// Avoid zero-size boxes (cameras/empties)
-							scale = glm::max(scale, glm::vec3(0.25f));
-							glm::vec3 half = scale * 0.5f;
-							glm::vec3 minB = center - half;
-							glm::vec3 maxB = center + half;
+							// Fallback box for objects without geometry
+							// (cameras, lights, empties).
+							glm::vec3 boxMin(-0.25f);
+							glm::vec3 boxMax(0.25f);
 
-							float tmin = 0.0f;
-							float tmax = 100000.0f;
-							bool hit = true;
-							for (int axis = 0; axis < 3; ++axis)
+							// Prefer the real mesh bounds so thin objects like
+							// the pistol are clickable exactly where they render.
+							if (auto* model = go->GetComponent<Model>())
 							{
-								const float originA = rayOrigin[axis];
-								const float dirA = rayDir[axis];
-								const float minA = minB[axis];
-								const float maxA = maxB[axis];
-
-								if (std::abs(dirA) < 0.0001f)
+								glm::vec3 localMin;
+								glm::vec3 localMax;
+								if (model->GetLocalBounds(localMin, localMax))
 								{
-									if (originA < minA || originA > maxA)
-									{
-										hit = false;
-										break;
-									}
-								}
-								else
-								{
-									float invD = 1.0f / dirA;
-									float t1 = (minA - originA) * invD;
-									float t2 = (maxA - originA) * invD;
-									if (t1 > t2)
-										std::swap(t1, t2);
-									tmin = std::max(tmin, t1);
-									tmax = std::min(tmax, t2);
-									if (tmin > tmax)
-									{
-										hit = false;
-										break;
-									}
+									const glm::vec3 padding(0.01f);
+									boxMin = localMin - padding;
+									boxMax = localMax + padding;
 								}
 							}
 
-							if (hit && tmin >= 0.0f && tmin < bestDist)
+							float distance = 0.0f;
+							if (intersectBox(go->GenGlobalMatrix(), boxMin, boxMax, distance) && distance < bestDist)
 							{
-								bestDist = tmin;
+								bestDist = distance;
 								best = go;
 							}
 
@@ -228,6 +263,11 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 					if (best)
 					{
 						Editor::Selection::SelectObject(best);
+					}
+					else
+					{
+						// Clicking empty space clears the current selection.
+						Editor::Selection::SelectObject(nullptr);
 					}
 				}
 			}
@@ -254,6 +294,7 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 			glm::mat4 cameraProjection = cam->GetProjection()->GetProjectionMatrix();
 			glm::mat4 cameraView = cam->GenViewMatrix();
 			glm::mat4 entityMatrix = selectedShared->GenGlobalMatrix();
+			const TransformSnapshot transformBeforeDrag = TransformSnapshot::Capture(*selectedShared);
 
 			// TODO SET VIA BUTTONS
 			ImGuizmo::Manipulate(glm::value_ptr(cameraView), glm::value_ptr(cameraProjection), (ImGuizmo::OPERATION)m_CurrentEditorTool, ImGuizmo::WORLD,
@@ -261,12 +302,52 @@ void Elevate::Editor::ScenePanel::OnImGuiRender()
 
 			if (ImGuizmo::IsUsingAny())
 			{
+				if (!m_gizmoInUse)
+				{
+					m_gizmoInUse = true;
+					m_gizmoObject = selectedShared;
+					m_gizmoStart = transformBeforeDrag;
+				}
+
+				selectedShared->SetFromGlobalMatrix(entityMatrix);
+			}
+			else if (m_gizmoInUse && m_gizmoObject.lock() == selectedShared)
+			{
+				// ImGuizmo stops using inside Manipulate, so apply the final matrix here.
 				selectedShared->SetFromGlobalMatrix(entityMatrix);
 			}
 		}
+
+		if (!ImGuizmo::IsUsingAny() && m_gizmoInUse)
+		{
+			FinishGizmoDrag();
+		}
+	}
+	else if (m_gizmoInUse)
+	{
+		m_gizmoInUse = false;
 	}
 
 	ImGui::End();
+}
+
+void Elevate::Editor::ScenePanel::FinishGizmoDrag()
+{
+	m_gizmoInUse = false;
+
+	auto object = m_gizmoObject.lock();
+	if (!object)
+	{
+		return;
+	}
+
+	const TransformSnapshot transformAfterDrag = TransformSnapshot::Capture(*object);
+	if (m_gizmoStart.IsCloseTo(transformAfterDrag))
+	{
+		return;
+	}
+
+	EditorLayer::Get().PushCommand(std::make_unique<SetTransformCommand>(m_gizmoObject, m_gizmoStart, transformAfterDrag));
 }
 
 std::string Elevate::Editor::ScenePanel::GetAspectRatioText(glm::ivec2 ar)

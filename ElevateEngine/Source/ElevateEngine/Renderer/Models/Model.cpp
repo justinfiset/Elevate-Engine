@@ -1,6 +1,7 @@
 module;
 
 #include <filesystem>
+#include <cfloat>
 #include <iomanip>
 #include <memory>
 #include <sstream>
@@ -8,6 +9,7 @@ module;
 #include <utility>
 #include <vector>
 
+#include <glm/common.hpp>
 #include <glm/mat4x4.hpp>
 
 module Elevate.Renderer.Models.Model;
@@ -25,6 +27,7 @@ import Elevate.Renderer.Models.ModelAsset;
 import Elevate.Renderer.Models.ModelResource;
 import Elevate.Renderer.Renderer;
 import Elevate.Renderer.Texture;
+import Elevate.Renderer.Vertex;
 
 namespace Elevate
 {
@@ -136,11 +139,57 @@ namespace Elevate
 				m_modelPath = PathResolver::ToVirtualPath(sourcePath);
 			}
 		}
+		else
+		{
+			// Clearing the asset means "no model"; don't keep a stale source path
+			// that GetPersistenceData could serialize back into the scene.
+			m_modelPath.clear();
+		}
 	}
 
 	std::shared_ptr<ModelAsset> Model::GetModelAsset() const
 	{
 		return m_modelAsset.ToShared();
+	}
+
+	bool Model::GetLocalBounds(glm::vec3& min, glm::vec3& max) const
+	{
+		glm::vec3 boundsMin(FLT_MAX);
+		glm::vec3 boundsMax(-FLT_MAX);
+		bool hasGeometry = false;
+
+		auto accumulate = [&](const Mesh& mesh)
+		{
+			for (const Vertex& vertex : mesh.GetData().Vertices)
+			{
+				boundsMin = glm::min(boundsMin, vertex.Position);
+				boundsMax = glm::max(boundsMax, vertex.Position);
+				hasGeometry = true;
+			}
+		};
+
+		if (!m_submeshes.empty())
+		{
+			for (const Mesh& submesh : m_submeshes)
+			{
+				accumulate(submesh);
+			}
+		}
+		else if (!m_batchedMesh.GetData().Vertices.empty())
+		{
+			accumulate(m_batchedMesh);
+		}
+
+		if (!hasGeometry)
+		{
+			min = glm::vec3(0.0f);
+			max = glm::vec3(0.0f);
+			return false;
+		}
+
+		min = boundsMin;
+		max = boundsMax;
+		return true;
 	}
 
 	void Model::RebuildMesh()
@@ -194,7 +243,14 @@ namespace Elevate
 
 		if (modelPath.empty())
 		{
-			modelPath = m_modelPath;
+			// Only fall back to the cached path while the reflected reference still
+			// carries a GUID (e.g. an asset that has not resolved yet). Selecting
+			// "None" clears the GUID and must not be resurrected from the stale path
+			// when the scene is saved before the next Render() clears it.
+			if (m_modelAsset.GetGuid().IsValid())
+			{
+				modelPath = m_modelPath;
+			}
 		}
 
 		if (m_primitiveType < 0 && modelPath.empty())
@@ -384,6 +440,24 @@ namespace Elevate
 
 	void Model::Render()
 	{
+		// The inspector can clear the model asset reference ("None") without
+		// calling SetModelAsset. Drop any geometry that was built from the
+		// previously bound asset so the component stops drawing immediately.
+		if (m_primitiveType < 0 && !m_modelAsset)
+		{
+			const bool hadGeometry = m_meshLoaded || m_boundResource != nullptr || !m_submeshes.empty() || m_batchedMesh.GetVertexArray();
+			if (hadGeometry)
+			{
+				ClearImportedGeometry();
+				m_batchedMesh = Mesh();
+				m_boundResource.reset();
+				m_modelPath.clear();
+				m_meshLoaded = false;
+			}
+
+			return;
+		}
+
 		if (m_primitiveType < 0 && m_modelAsset)
 		{
 			std::shared_ptr<ModelAsset> modelAsset = m_modelAsset.ToShared();
@@ -446,5 +520,39 @@ namespace Elevate
 		}
 
 		Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), m_material, transform);
+	}
+
+	void Model::RenderOutline(const MaterialPtr& material) const
+	{
+		if (!gameObject || !material)
+		{
+			return;
+		}
+
+		// Same early-out as Render(): no geometry, nothing to draw.
+		if (m_primitiveType < 0 && !m_modelAsset && m_submeshes.empty() && !m_batchedMesh.GetVertexArray())
+		{
+			return;
+		}
+
+		const glm::mat4 transform = gameObject->GenGlobalMatrix();
+
+		if (!m_submeshes.empty())
+		{
+			for (const Mesh& submesh : m_submeshes)
+			{
+				if (submesh.GetVertexArray())
+				{
+					Renderer::SubmitMesh(submesh.GetVertexArray(), material, transform);
+				}
+			}
+
+			return;
+		}
+
+		if (m_batchedMesh.GetVertexArray())
+		{
+			Renderer::SubmitMesh(m_batchedMesh.GetVertexArray(), material, transform);
+		}
 	}
 }

@@ -11,11 +11,20 @@
 
 #include <ElevateEngine.h>
 
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Wwise.SoundEngine;
+import Elevate.Audio.Wwise.AkBank;
+import Elevate.Audio.Wwise.AkEventEmitter;
+import Elevate.Audio.Wwise.WwiseEventAsset;
+import Elevate.Audio.Wwise.WwiseSoundBankAsset;
+#endif
+
+import Elevate.Core.Scene;
+import Elevate.Foundations.Paths;
+import Elevate.Physics.SphereCollider;
+
 class DebugLayer : public Elevate::SceneLayer
 {
-public:
-	Elevate::EEObjectPtr<Elevate::Shader> m_shader;
-
 private:
 	std::shared_ptr<Elevate::GameObject> m_DemoObject;
 	std::shared_ptr<Elevate::GameObject> m_demoCube;
@@ -28,10 +37,32 @@ public:
 
 	void OnAttach() override
 	{
-		m_shader = Elevate::ShaderManager::GetShader(Elevate::EE_DEFAULT_SHADER);
+		// The saved scene is the source of truth for the sandbox: it contains the
+		// player/weapon hierarchy and the backpack with its imported textures.
+		// Module-interface registrars are not guaranteed to be emitted unless the
+		// type is ODR-used, so force the component types used by the scene.
+		Elevate::SphereCollider::EnsureTypeRegistration();
+#ifdef EE_USES_WWISE
+		Elevate::AkEventEmitter::EnsureTypeRegistration();
+		Elevate::WwiseEventAsset::EnsureTypeRegistration();
+		Elevate::WwiseSoundBankAsset::EnsureTypeRegistration();
+#endif
 
-		Elevate::MaterialPtr material = Elevate::MaterialRegistry::LoadMaterial(m_shader);
+		const auto scenePath = Elevate::PathResolver::Resolve("content://MyTestScene.eescene");
+		if (Elevate::SceneSerializer::LoadFromFile(scenePath.string(), *m_scene))
+		{
+#ifdef EE_USES_WWISE
+			// Init.bnk is loaded by the engine; the saved scene only contains emitters.
+			auto audio = Elevate::GameObject::Create("Audio", m_scene);
+			auto& globalBank = audio->AddComponent<Elevate::AkBank>();
+			globalBank.SetBankName("Global");
+#endif
 
+			SceneLayer::OnAttach();
+			return;
+		}
+
+		// Fallback sample scene when the saved scene is unavailable.
 		auto& lighting = m_scene->EmplaceContext<Elevate::SceneLighting>();
 		auto& env = m_scene->EmplaceContext<Elevate::SceneEnvironment>();
 		env.SetSkybox("content://Cubemap/teide_reflections.sky");
@@ -69,7 +100,9 @@ public:
 
 		// Backpack
 		m_DemoObject = Elevate::GameObject::Create("Backpack", m_scene);
-		Elevate::Model& demoModel = m_DemoObject->AddComponent<Elevate::Model>("content://Models/backpack.obj", material);
+		// Use the default material so Model::Render() can apply the model's
+		// imported material/texture bindings instead of overriding them.
+		Elevate::Model& demoModel = m_DemoObject->AddComponent<Elevate::Model>("content://Models/backpack.obj");
 		m_DemoObject->SetScale({0.45f, 0.45f, 0.45f});
 		m_DemoObject->SetPosition({0.0f, 0.9f, -4.0f});
 		addStaticBoxCollider(m_DemoObject, glm::vec3(1.68f, 2.08f, 1.56f), glm::vec3(0.0f, 0.26f, -0.42f));
@@ -125,6 +158,13 @@ public:
 
 		auto playerCamera = Elevate::GameObject::Create("Player Camera", m_scene, player);
 		playerCamera->AddComponent<Sandbox::FirstPersonCamera>();
+
+#ifdef EE_USES_WWISE
+		// Load Wwise sound banks used by this scene (Init.bnk is loaded by the engine).
+		auto audio = Elevate::GameObject::Create("Audio", m_scene);
+		auto& globalBank = audio->AddComponent<Elevate::AkBank>();
+		globalBank.SetBankName("Global");
+#endif
 
 		SceneLayer::OnAttach();
 	}

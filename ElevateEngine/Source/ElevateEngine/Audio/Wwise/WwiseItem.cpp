@@ -39,6 +39,10 @@ std::string WwiseItem::GetTypeName() const
 		return "Event";
 	case WwiseType::Bus:
 		return "Bus";
+	case WwiseType::AuxBus:
+		return "Aux Bus";
+	case WwiseType::SoundBank:
+		return "SoundBank";
 	case WwiseType::SwitchGroup:
 		return "Switch Group";
 	case WwiseType::Switch:
@@ -62,8 +66,8 @@ std::string WwiseItem::GetTypeName() const
 
 bool WwiseItem::IsDirectory() const
 {
-	return IsAnyOfType(
-		{WwiseType::WorkUnit, WwiseType::VirtualFolder, WwiseType::StateGroup, WwiseType::SwitchGroup, WwiseType::Bus, WwiseType::RootDirectory});
+	return IsAnyOfType({WwiseType::WorkUnit, WwiseType::VirtualFolder, WwiseType::StateGroup, WwiseType::SwitchGroup, WwiseType::Bus, WwiseType::AuxBus,
+		WwiseType::RootDirectory});
 }
 
 void WwiseItem::AddChildren(std::shared_ptr<WwiseItem> newChild)

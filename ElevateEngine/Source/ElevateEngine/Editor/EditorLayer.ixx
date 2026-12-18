@@ -22,6 +22,7 @@ import Elevate.Core.Scene;
 // Renderer
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Shaders;
+import Elevate.Renderer.Materials.Material;
 // Editor
 import Elevate.Editor.Commands.Command;
 import Elevate.Editor.Panels.EditorPanel;
@@ -81,6 +82,7 @@ export namespace Elevate::Editor
 		void RequestOpenScene();
 		void RequestOpenScene(const std::string& path);
 		void PollSceneFileDialog();
+		void NewScene();
 
 		bool SaveSceneToFile(const std::string& path);
 		bool LoadSceneFromFile(const std::string& path);
@@ -106,6 +108,10 @@ export namespace Elevate::Editor
 		// Grid
 		std::shared_ptr<Shader> m_GridShader;
 		std::shared_ptr<GameObject> m_GridObject;
+
+		// Selection outline (orange rim around selected objects).
+		std::shared_ptr<Shader> m_OutlineShader;
+		MaterialPtr m_OutlineMaterial;
 
 		bool m_themeIsSet = false;
 

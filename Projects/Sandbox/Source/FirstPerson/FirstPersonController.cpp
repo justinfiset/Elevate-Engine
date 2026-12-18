@@ -13,6 +13,11 @@ import Elevate.Foundations.Time;
 import Elevate.Input;
 // Physics
 import Elevate.Physics;
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Object;
+import Elevate.Audio.SoundEngine;
+import Elevate.Audio.Wwise.WwiseEventAsset;
+#endif
 
 namespace Sandbox
 {
@@ -92,6 +97,7 @@ namespace Sandbox
 		// capsule body. Movement direction still follows the camera.
 		Elevate::Transform* viewTransform = &bodyTransform;
 		Elevate::Transform* visualTransform = nullptr;
+		FirstPersonCamera* viewCamera = nullptr;
 		for (const auto& child : gameObject->GetChilds())
 		{
 			if (!child)
@@ -99,8 +105,9 @@ namespace Sandbox
 				continue;
 			}
 
-			if (child->GetComponent<FirstPersonCamera>())
+			if (auto* camera = child->GetComponent<FirstPersonCamera>())
 			{
+				viewCamera = camera;
 				viewTransform = &child->GetTransform();
 			}
 			else if (child->GetComponent<Elevate::Model>())
@@ -108,6 +115,23 @@ namespace Sandbox
 				visualTransform = &child->GetTransform();
 			}
 		}
+
+		// Capture the authored local heights after the loop so the base belongs
+		// to the transforms actually selected (the last model child wins).
+		// Update() layers crouch/bob on top of these instead of replacing them.
+		if (viewTransform != &bodyTransform && !m_hasViewBaseY)
+		{
+			m_viewBaseY = viewTransform->GetPosition().y;
+			m_hasViewBaseY = true;
+		}
+		if (visualTransform && !m_hasVisualBaseY)
+		{
+			m_visualBaseY = visualTransform->GetPosition().y;
+			m_hasVisualBaseY = true;
+		}
+
+		// Eased ADS blend from the camera, used to slow movement smoothly.
+		const float aimBlend = viewCamera ? glm::clamp(viewCamera->GetAimBlend(), 0.0f, 1.0f) : 0.0f;
 
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 
@@ -172,8 +196,11 @@ namespace Sandbox
 		}
 		else if (sprinting)
 		{
-			speed *= m_sprintMultiplier;
+			// Fade the sprint bonus out while aiming instead of cutting it off.
+			speed *= glm::mix(m_sprintMultiplier, 1.0f, aimBlend);
 		}
+
+		speed *= glm::mix(1.0f, m_aimSpeedMultiplier, aimBlend);
 
 		const bool hasMoveInput = glm::dot(moveDirection, moveDirection) > 0.0001f;
 		const glm::vec3 targetVelocity = moveDirection * speed;
@@ -444,38 +471,73 @@ namespace Sandbox
 
 		bodyTransform.SetPosition(position);
 
+		// Advance stride / head-bob phase and trigger footsteps at the bottom of each step.
+		const float horizontalSpeed = glm::length(glm::vec2(m_horizontalVelocity.x, m_horizontalVelocity.z));
+		const float movementAmount = glm::clamp(horizontalSpeed / glm::max(speed, 0.001f), 0.0f, 1.0f);
+		const bool bobbing = m_isGrounded && movementAmount > 0.02f;
+		const float cyclesPerSecond = m_isCrouching ? 1.15f : (sprinting ? 2.25f : 1.75f);
+
+		if (bobbing)
+		{
+			constexpr float kTwoPi = 6.28318530718f;
+			constexpr float kStepPhase1 = 1.57079632679f; // pi / 2
+			constexpr float kStepPhase2 = 4.71238898038f; // 3 * pi / 2
+
+			const float prevPhase = m_headBobPhase;
+			const float rawNextPhase = prevPhase + deltaTime * cyclesPerSecond * kTwoPi;
+			const float wrappedNextPhase = std::fmod(rawNextPhase, kTwoPi);
+
+			const auto crossedThreshold = [&](float threshold) -> bool
+			{
+				if (rawNextPhase >= kTwoPi)
+				{
+					return prevPhase < threshold || wrappedNextPhase >= threshold;
+				}
+				return prevPhase < threshold && rawNextPhase >= threshold;
+			};
+
+			if (horizontalSpeed > 0.25f && (crossedThreshold(kStepPhase1) || crossedThreshold(kStepPhase2)))
+			{
+#ifdef EE_USES_WWISE
+				if (auto footstep = m_footstepEvent.ToShared(); footstep && footstep->IsValid())
+				{
+					auto* emitter = static_cast<Elevate::IAudioObject*>(gameObject);
+					if (footstep->GetEventId() != 0)
+					{
+						Elevate::SoundEngine::PostEvent(footstep->GetEventId(), emitter);
+					}
+					else
+					{
+						Elevate::SoundEngine::PostEvent(footstep->GetEventName().c_str(), emitter);
+					}
+				}
+#endif
+			}
+
+			m_headBobPhase = wrappedNextPhase;
+		}
+
 		// Apply the same local offset to the camera and visible capsule. This
 		// keeps them aligned during bob and crouching while the root collider
 		// remains fixed for stable movement and jump resolution.
 		if (viewTransform != &bodyTransform)
 		{
-			const float horizontalSpeed = glm::length(glm::vec2(m_horizontalVelocity.x, m_horizontalVelocity.z));
-			const float movementAmount = glm::clamp(horizontalSpeed / glm::max(speed, 0.001f), 0.0f, 1.0f);
-			const bool bobbing = m_isGrounded && movementAmount > 0.02f;
-			const float cyclesPerSecond = m_isCrouching ? 1.15f : (sprinting ? 2.25f : 1.75f);
-			if (bobbing)
-			{
-				m_headBobPhase += deltaTime * cyclesPerSecond * 6.28318530718f;
-				if (m_headBobPhase > 6.28318530718f)
-				{
-					m_headBobPhase = std::fmod(m_headBobPhase, 6.28318530718f);
-				}
-			}
-
 			const float bobAmplitude = m_isCrouching ? 0.012f : (sprinting ? 0.035f : 0.024f);
 			const float targetHeadBob = bobbing ? glm::cos(m_headBobPhase * 2.0f) * bobAmplitude * movementAmount : 0.0f;
 			const float bobBlend = 1.0f - glm::exp(-deltaTime / (bobbing ? 0.075f : 0.12f));
 			m_currentHeadBob = glm::mix(m_currentHeadBob, targetHeadBob, bobBlend);
 
 			const float viewOffset = (m_currentEyeHeight - m_eyeHeight) + m_currentHeadBob;
+			const float viewBaseY = m_hasViewBaseY ? m_viewBaseY : 0.0f;
 			glm::vec3 cameraLocalPosition = viewTransform->GetPosition();
-			cameraLocalPosition.y = viewOffset;
+			cameraLocalPosition.y = viewBaseY + viewOffset;
 			viewTransform->SetPosition(cameraLocalPosition);
 
 			if (visualTransform)
 			{
+				const float visualBaseY = m_hasVisualBaseY ? m_visualBaseY : 0.0f;
 				glm::vec3 visualLocalPosition = visualTransform->GetPosition();
-				visualLocalPosition.y = viewOffset;
+				visualLocalPosition.y = visualBaseY + viewOffset;
 				visualTransform->SetPosition(visualLocalPosition);
 			}
 		}

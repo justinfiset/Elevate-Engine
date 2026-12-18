@@ -3,19 +3,128 @@
 	<Events>
 		<WorkUnit Name="Default Work Unit" ID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" PersistMode="Standalone">
 			<ChildrenList>
-				<Event Name="Play_Test_SFX" ID="{69D9786F-5531-487F-926B-A38D34BF2E27}">
+				<Folder Name="Weapon" ID="{B5BC598C-3A00-4803-892D-6378B225FB0A}" ShortID="756424823">
 					<ChildrenList>
-						<Action Name="" ID="{FC87AA19-676E-4A9B-BDF9-1FD9480ECA92}" ShortID="545930455">
-							<ReferenceList>
-								<Reference Name="Target">
-									<ObjectRef Name="470281__erokia__menu-ui-click-229" ID="{C85EBF6F-4BF5-474B-A42E-91B79E47B421}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
-								</Reference>
-							</ReferenceList>
-						</Action>
+						<Folder Name="Pistol" ID="{8B855299-CA4A-4B03-AA25-C052AF06032B}" ShortID="136394244">
+							<ChildrenList>
+								<Event Name="Play_Pistol_Shot" ID="{DF71CABA-F98E-4C11-A97A-1167C936AA19}">
+									<ChildrenList>
+										<Action Name="" ID="{79D48728-BB72-4D17-97F9-12B0082DA992}" ShortID="619113951">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Pistol_Shoot" ID="{D029B710-C3B6-4761-8C82-88E9FBAAAB67}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+										<Action Name="" ID="{D3E066C3-32A5-46BC-95FD-B415BEEEF515}" ShortID="520663354">
+											<PropertyList>
+												<Property Name="ActionType" Type="int16" Value="41"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Play_Impact_Metal_Cinematic" ID="{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Play_Pistol_Cartridge_On_Concrete" ID="{BEEE98A0-105C-4BE3-B567-AE67C2D4ECC3}">
+									<ChildrenList>
+										<Action Name="" ID="{80CC84DC-54D6-4E57-BAA4-7799E4FC73E1}" ShortID="896350179">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Concrete" ID="{21A91DA9-D6F9-4B80-A705-73A1407FE3C1}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+							</ChildrenList>
+						</Folder>
+						<Folder Name="Impact" ID="{90083839-9136-4419-8913-BA9DE52869B7}" ShortID="632123700">
+							<ChildrenList>
+								<Event Name="Play_Impact_Metal_Cinematic" ID="{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}">
+									<ChildrenList>
+										<Action Name="" ID="{BE9A7FBE-CD69-4C69-931E-778215AC9520}" ShortID="241838314">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="universfield-punch-impact-hit-567196" ID="{D2257C02-11AC-4F9A-9673-6985970E0497}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+										<Action Name="" ID="{26758116-7054-462F-B467-8BAAD3189214}" ShortID="12091855">
+											<PropertyList>
+												<Property Name="ActionType" Type="int16" Value="41"/>
+												<Property Name="Delay" Type="Real64" Value="0.05"/>
+											</PropertyList>
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="Play_Hitmarker" ID="{492E03DD-FC00-4EBF-B29C-3D6B8C626D49}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+								<Event Name="Play_Hitmarker" ID="{492E03DD-FC00-4EBF-B29C-3D6B8C626D49}">
+									<ChildrenList>
+										<Action Name="" ID="{2E6F1B0C-DEBC-4847-A03D-B069635E350B}" ShortID="763353737">
+											<ReferenceList>
+												<Reference Name="Target">
+													<ObjectRef Name="hitmarker_noise" ID="{1A5D4847-E66D-4CF2-B166-029408FD177F}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+												</Reference>
+											</ReferenceList>
+										</Action>
+									</ChildrenList>
+								</Event>
+							</ChildrenList>
+						</Folder>
 					</ChildrenList>
-				</Event>
-				<Event Name="TestEventPasDansBanque" ID="{7AB93031-73A8-4CE7-BA30-7B027F82D5BE}"/>
-				<Event Name="testrefres" ID="{46A12D76-945D-4AFD-8491-E3AEDDFD3AED}"/>
+				</Folder>
+				<Folder Name="Footsteps" ID="{590DBA6F-A84D-4DFE-A4DC-8F4EAB8BC837}" ShortID="146626197">
+					<ChildrenList>
+						<Event Name="Play_Footstep_Wood" ID="{ABF2157F-AEE2-40F7-80CA-8A782E928CA4}">
+							<ChildrenList>
+								<Action Name="" ID="{BB67DB37-371A-4BF2-8898-DC5F9B8E9015}" ShortID="636118247">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="Wood" ID="{AA7BA072-BD27-4DC3-A447-230CAAD75F6B}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
+					</ChildrenList>
+				</Folder>
+				<Folder Name="Ambience" ID="{B073D0DA-3EEF-44D6-A9C1-505B1AD4FE17}" ShortID="733837546">
+					<ChildrenList>
+						<Event Name="Play_Wind_Loop" ID="{5B167FD6-2A5D-485F-8C11-DB9910A419C8}">
+							<ChildrenList>
+								<Action Name="" ID="{D66FA1A9-F18C-4F8C-98AF-6F89C4C00FBA}" ShortID="316404417">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="wind_woosh_loop" ID="{812F971F-31A0-4845-9D0C-EF61E3789537}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
+					</ChildrenList>
+				</Folder>
+				<Folder Name="Destruction" ID="{7F2A6FD4-CABC-4AD6-B0CD-FC586A26C1EC}" ShortID="946387274">
+					<ChildrenList>
+						<Event Name="Play_Object_Destruction" ID="{AB318D4D-0DBD-4918-A064-9C928281083F}">
+							<ChildrenList>
+								<Action Name="" ID="{CB2A3715-B567-479B-9ACC-1941AF29627C}" ShortID="451790215">
+									<ReferenceList>
+										<Reference Name="Target">
+											<ObjectRef Name="794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99" ID="{290A9886-D8AA-4C77-9495-D230D2E2336A}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+										</Reference>
+									</ReferenceList>
+								</Action>
+							</ChildrenList>
+						</Event>
+					</ChildrenList>
+				</Folder>
 			</ChildrenList>
 		</WorkUnit>
 	</Events>

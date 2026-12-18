@@ -1,5 +1,5 @@
-{
+﻿{
     "Name": "Sandbox",
-    "UsesSoundEngine": false,
+    "UsesSoundEngine": true,
     "UsesWaapi": false
 }

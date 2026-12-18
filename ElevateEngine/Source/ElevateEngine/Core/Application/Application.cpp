@@ -23,6 +23,9 @@ import Elevate.Core.Layers.LayerStack;
 import Elevate.Core.Window;
 import Elevate.Core.Events;
 import Elevate.Audio.SoundEngine;
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Wwise.SoundEngine;
+#endif
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Renderer;
 import Elevate.Input;
@@ -157,6 +160,13 @@ namespace Elevate
 		AssetRegistry::Init(); // todo : move to the core config
 		RendererBackend::Register();
 		m_modules->Configure(*m_Provider);
+
+#ifdef EE_USES_WWISE
+		if (!SoundEngine::GetImpl())
+		{
+			SoundEngine::SetImplementation(new WwiseSoundEngine());
+		}
+#endif
 
 		Renderer::Init(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
 		SoundEngine::Init(); // todo move to audio module DI config
@@ -366,12 +376,12 @@ namespace Elevate
 
 		if (e.GetFocusState())
 		{
-			// todo add a setting to check the type of suspend to impl.
-			SoundEngine::Suspend(true);
+			SoundEngine::Wakeup();
 		}
 		else
 		{
-			SoundEngine::Wakeup();
+			// todo add a setting to check the type of suspend to impl.
+			SoundEngine::Suspend(true);
 		}
 
 		return true;

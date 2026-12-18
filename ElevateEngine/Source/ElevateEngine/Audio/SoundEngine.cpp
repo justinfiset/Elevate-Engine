@@ -32,7 +32,7 @@ bool Elevate::SoundEngine::Init()
 {
 	EE_CHECK_SOUNDENGINE(false);
 	bool result = Impl->InitImpl();
-	CoreLogger::CError(!result, "Error (SoundEngine::Init) : Could not initialize the sound engine.");
+	CoreLogger::CError(result, "Error (SoundEngine::Init) : Could not initialize the sound engine.");
 	return result;
 	// todo register to native window callbacks
 }

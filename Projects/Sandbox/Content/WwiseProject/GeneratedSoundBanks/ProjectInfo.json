@@ -3,7 +3,7 @@
   "Project": {
    "Name": "WwiseProject",
    "GUID": "{176E1BC4-235F-492E-A24E-62FC3DB18A92}",
-   "Generator": "2025.1.2.8976"
+   "Generator": "2025.1.5.9095"
   },
   "CacheRoot": "../.cache",
   "Platforms": [
@@ -24,6 +24,6 @@
     "UseAsStandIn": "true"
    }
   ],
-  "FileHash": "{2586FEFA-D2DC-C711-D15A-89A5A24F26C1}"
+  "FileHash": "{07A8A34F-B08F-D1B7-994E-89ADB3D2ABB3}"
  }
 }

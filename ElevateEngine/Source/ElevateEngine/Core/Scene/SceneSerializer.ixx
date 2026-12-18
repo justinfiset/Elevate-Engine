@@ -34,6 +34,14 @@ export namespace Elevate
 		static std::optional<std::string> SerializeToMemory(const Scene& scene);
 		static bool LoadFromMemory(std::string_view data, Scene& scene);
 
+		// Destroys every object owned by the scene, leaving it empty. Used by
+		// the editor's "New Scene" action.
+		static void Clear(Scene& scene);
+
+		// Applies the registered environment callbacks (lighting/skybox) to a
+		// scene. An empty path clears the current skybox.
+		static void ApplyEnvironment(Scene& scene, const std::string& skyboxPath);
+
 		// Scans searchRoot recursively for a scene file whose stored scene guid matches
 		// the requested one. Returns an empty string when no match is found.
 		static std::string FindSceneFileByGuid(const Guid& guid, const std::string& searchRoot);

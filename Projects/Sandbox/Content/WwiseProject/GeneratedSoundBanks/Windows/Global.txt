@@ -1,6 +1,24 @@
 Event	ID	Name			Wwise Object Path	Notes
-	2417275882	Play_Test_SFX			\Default Work Unit\Play_Test_SFX	
+	80894466	Play_Pistol_Shot			\Default Work Unit\Weapon\Pistol\Play_Pistol_Shot	
+	716304187	Play_Pistol_Cartridge_On_Concrete			\Default Work Unit\Weapon\Pistol\Play_Pistol_Cartridge_On_Concrete	
+	1382237661	Play_Wind_Loop			\Default Work Unit\Ambience\Play_Wind_Loop	
+	1731259975	Play_Hitmarker			\Default Work Unit\Weapon\Impact\Play_Hitmarker	
+	2275182060	Play_Footstep_Wood			\Default Work Unit\Footsteps\Play_Footstep_Wood	
+	2923073686	Play_Object_Destruction			\Default Work Unit\Destruction\Play_Object_Destruction	
+	3456241706	Play_Impact_Metal_Cinematic			\Default Work Unit\Weapon\Impact\Play_Impact_Metal_Cinematic	
 
 In Memory Audio	ID	Name	Audio source file		Wwise Object Path	Notes	Data Size
-	119985504	470281__erokia__menu-ui-click-229	.cache\C9\{C989B01C-7DBF-B90B-60F7-C58360A7857B}.wem		\Containers\Default Work Unit\470281__erokia__menu-ui-click-229		93624
+	71487777	BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com	.cache\59\{59FAE110-F673-BCDF-4533-C4008A9EF001}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com		86766
+	77980341	universfield-punch-impact-hit-567196	.cache\85\{85DAF7DC-CA80-C4D4-3341-10342D9CA2A0}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Impact\universfield-punch-impact-hit-567196		50972
+	190621959	BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com	.cache\25\{256B6D97-52B1-3A62-0C5E-754A33008156}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com		85272
+	192879512	wood02	.cache\F8\{F87B287F-2B0B-0EBE-2194-A60BAD96F784}.wem		\Containers\Default Work Unit\SFX\Footsteps\Wood\wood02		42724
+	215983327	BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com	.cache\75\{75FC03A1-E2B8-5679-2F47-4536553A4F87}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com		103204
+	247376425	794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99	.cache\CF\{CF58C578-3503-B29A-4075-F999FB9B6B32}.wem		\Containers\Default Work Unit\SFX\Impacts\794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99		185120
+	351286594	BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com	.cache\EF\{EF92B10C-1F9F-E3AC-1848-D569DC930D83}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com		74812
+	383286214	gunshot-fx-metallic	.cache\90\{906D296C-18EA-BB93-95BD-A1C865B3C4B3}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Shooting\Pistol_Shoot\gunshot-fx-metallic		75188
+	455815554	wood01	.cache\28\{289A8BA8-A3BB-BE00-A26A-52F0400C9A07}.wem		\Containers\Default Work Unit\SFX\Footsteps\Wood\wood01		42724
+	543548417	wood03	.cache\7A\{7A426249-B5E5-E7A7-D27D-6302D510D443}.wem		\Containers\Default Work Unit\SFX\Footsteps\Wood\wood03		56176
+	600380441	hitmarker_noise	.cache\99\{991D6B17-5867-56C1-CCFA-1F20E56CF412}.wem		\Containers\Default Work Unit\SFX\Hitmarker\hitmarker_noise		78432
+	890483873	BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com	.cache\BE\{BEEC490C-F637-D444-0150-4707ED89508D}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com		88260
+	891535628	wind_woosh_loop	.cache\AC\{AC2D526E-54F4-A4AB-02ED-D3FE74E6BA27}.wem		\Containers\Default Work Unit\Ambience\Wind\wind_woosh_loop		1144280
 

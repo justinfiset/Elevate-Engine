@@ -37,7 +37,8 @@ namespace Elevate
 		fs::path basePath = m_projectPath;
 		if (!fs::is_directory(basePath))
 		{
-			CoreLogger::Error("ERROR (WwiseFileDataSource::RefreshSource() : The provided project path is not a valid directory : {}", basePath.string());
+			CoreLogger::Error("ERROR (WwiseFileDataSource::RefreshSource()) : The provided project path is not a valid directory : {}", basePath.string());
+			return;
 		}
 
 		for (const auto& entry : fs::directory_iterator(basePath))
@@ -64,7 +65,17 @@ namespace Elevate
 
 		for (const auto& entry : fs::directory_iterator(rootFolder))
 		{
-			ProcessWorkUnit(folderItem, entry);
+			if (fs::is_directory(entry))
+			{
+				for (const auto& nested : fs::recursive_directory_iterator(entry))
+				{
+					ProcessWorkUnit(folderItem, nested);
+				}
+			}
+			else
+			{
+				ProcessWorkUnit(folderItem, entry);
+			}
 		}
 	}
 
@@ -110,10 +121,10 @@ namespace Elevate
 
 		parent->AddChildren(workUnitItem);
 
-		auto optChildrenListNode = workUnitNode->first_node();
-		if (optWorkUnitNode)
+		auto optChildrenListNode = workUnitNode->first_node("ChildrenList");
+		if (optChildrenListNode)
 		{
-			for (auto child = optWorkUnitNode->first_node(); child; child = child->next_sibling())
+			for (auto child = optChildrenListNode->first_node(); child; child = child->next_sibling())
 			{
 				if (child)
 				{
@@ -156,6 +167,17 @@ namespace Elevate
 		case WwiseType::Switch:
 			item = ProcessSwitch(parent, node);
 			break;
+		case WwiseType::GameParameter:
+			item = WwiseGameParameter::Create();
+			break;
+		case WwiseType::VirtualFolder:
+			item = WwiseItem::Create();
+			item->Type = WwiseType::VirtualFolder;
+			break;
+		case WwiseType::WorkUnit:
+			item = WwiseItem::Create();
+			item->Type = WwiseType::WorkUnit;
+			break;
 		default:
 			return;
 		}
@@ -178,7 +200,13 @@ namespace Elevate
 			}
 			if (optShortId)
 			{
-				item->ShortID = std::stoi(std::string(optShortId->value()));
+				const std::string_view sv(optShortId->value());
+				uint32_t parsedId = 0;
+				auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), parsedId);
+				if (ec == std::errc{})
+				{
+					item->ShortID = parsedId;
+				}
 			}
 			parent->AddChildren(item);
 
@@ -187,7 +215,13 @@ namespace Elevate
 				auto optChildrenList = node->first_node("ChildrenList");
 				if (optChildrenList)
 				{
-					ProcessNode(item, optChildrenList.get());
+					for (auto child = optChildrenList->first_node(); child; child = child->next_sibling())
+					{
+						if (child)
+						{
+							ProcessNode(item, child.get());
+						}
+					}
 				}
 			}
 		}

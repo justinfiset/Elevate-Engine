@@ -44,6 +44,7 @@ import Elevate.Editor.Commands.GameobjectCommand;
 import Elevate.Editor.Renderer;
 import Elevate.Editor.Renderer.ScenePreviewRenderer;
 import Elevate.Editor.Renderer.Thumbnail.ProjectThumbnailCapture;
+import Elevate.Editor.Widgets.ToolbarButton;
 import Elevate.Editor.Systems.AssetOpenSystem;
 import Elevate.Theme;
 import Elevate.Editor.Resources;
@@ -312,6 +313,47 @@ namespace Elevate::Editor
 		return true;
 	}
 
+	void EditorLayer::NewScene()
+	{
+		if (Application::GetGameState() != GameContextState::EditorMode)
+		{
+			StopPlayMode();
+		}
+
+		ProjectThumbnailCapture::Capture();
+
+		std::shared_ptr<Scene> scene = m_sceneManager->GetCurrentScene(SceneType::RuntimeScene);
+		if (!scene)
+		{
+			scene = m_sceneManager->CreateScene("Untitled", SceneType::RuntimeScene);
+		}
+		else
+		{
+			SceneSerializer::Clear(*scene);
+		}
+
+		scene->SetName("Untitled");
+		scene->SetGuid(Guid::New());
+		scene->SetSkyboxPath("");
+		SceneSerializer::ApplyEnvironment(*scene, "");
+
+		// Play needs a runtime camera, so give every new scene a sensible
+		// default one instead of leaving the viewport empty.
+		const std::shared_ptr<GameObject> camera = GameObject::Create("Camera", scene);
+		camera->SetPosition({0.0f, 1.0f, 5.0f});
+		camera->AddComponent<Camera>();
+
+		Selection::SelectObject(nullptr);
+
+		m_currentScenePath.clear();
+		m_runtimeSceneSnapshot.reset();
+		m_pendingSceneOpenPath.clear();
+		m_sceneToOpenAfterSave.clear();
+
+		AssetBrowserPanel::RequestRefresh();
+		RequestSaveSettings();
+	}
+
 	void EditorLayer::PollSceneFileDialog()
 	{
 		std::string selectedPath;
@@ -450,6 +492,30 @@ namespace Elevate::Editor
 		gridModel.SetMaterial(gridMaterial);
 		m_GridObject->SetScale({50, 50, 50});
 
+		// Selection outline
+		m_OutlineShader = ShaderManager::LoadShader("editor/outline", "editor://Shaders/Outline.vert", "editor://Shaders/Outline.frag");
+		if (m_OutlineShader)
+		{
+			m_OutlineMaterial = MaterialRegistry::LoadMaterial(m_OutlineShader);
+			if (m_OutlineMaterial)
+			{
+				// Orange rim: expanded shell, back faces only.
+				m_OutlineMaterial->Set<glm::vec4>("outlineColor", {1.0f, 0.5f, 0.05f, 1.0f});
+				// Roughly 2-3 px on screen, with a floor for close-up weapons.
+				m_OutlineMaterial->Set<float>("outlineThickness", 0.0025f);
+				m_OutlineMaterial->Set<float>("outlineMinThickness", 0.002f);
+
+				RenderState outlineState;
+				outlineState.BlendMode = BlendModeType::None;
+				outlineState.CullMode = CullFace::Front;
+				outlineState.DepthTest = true;
+				outlineState.DepthWrite = false;
+				outlineState.DepthFunc = DepthFunction::LessEqual;
+				m_OutlineMaterial->SetRenderState(outlineState);
+				m_OutlineMaterial->SetBucket(RenderBucketType::Editor);
+			}
+		}
+
 		RestoreUserSettings();
 	}
 
@@ -477,6 +543,28 @@ namespace Elevate::Editor
 		ExecuteStack(); // Execute the command buffer
 	}
 
+	namespace
+	{
+		void RenderSelectionOutline(const std::shared_ptr<GameObject>& object, const MaterialPtr& outlineMaterial)
+		{
+			if (!object || !outlineMaterial)
+			{
+				return;
+			}
+
+			// Selecting a parent (Player) also outlines its children.
+			if (const auto* model = object->GetComponent<Model>())
+			{
+				model->RenderOutline(outlineMaterial);
+			}
+
+			for (const auto& child : object->GetChilds())
+			{
+				RenderSelectionOutline(child.ToShared(), outlineMaterial);
+			}
+		}
+	}
+
 	void EditorLayer::OnRender()
 	{
 		if (!Renderer::HasMainFrameBegun())
@@ -502,12 +590,16 @@ namespace Elevate::Editor
 
 		m_EditorScene->RenderScene();
 
+		// Editor-only helpers; hide them during Play.
+		const bool isEditorMode = Application::GetGameState() == GameContextState::EditorMode;
+
 		std::shared_ptr<EEObject> lockedObj = Selection::GetSelectedObject().lock();
-		if (lockedObj)
+		if (isEditorMode && lockedObj)
 		{
 			if (auto gameObject = std::dynamic_pointer_cast<GameObject>(lockedObj))
 			{
 				gameObject->RenderWhenSelected();
+				RenderSelectionOutline(gameObject, m_OutlineMaterial);
 			}
 		}
 	}
@@ -529,9 +621,7 @@ namespace Elevate::Editor
 			{
 				if (ImGui::MenuItem("New scene"))
 				{
-					ProjectThumbnailCapture::Capture();
-					RequestSaveScene();
-					// todo implement
+					NewScene();
 				}
 				if (ImGui::MenuItem("Save scene"))
 				{
@@ -670,38 +760,49 @@ namespace Elevate::Editor
 
 		ImGui::Begin("Toolbar", nullptr, toolbarFlags);
 
-		ImGui::SetCursorPosX(viewport->Size.x / 2 - toolbarHeight);
+		constexpr float toolbarButtonSize = 32.0f;
+		constexpr float toolbarIconSize = 24.0f;
+
+		const float controlsWidth = toolbarButtonSize * 2.0f + ImGui::GetStyle().ItemSpacing.x;
+		ImGui::SetCursorPos(ImVec2((viewport->Size.x - controlsWidth) * 0.5f, ImGui::GetCursorPosY()));
+
 		bool isPlaying = Application::GetGameState() == GameContextState::Runtime;
 		bool canPlay = CameraManager::GetRuntime() != nullptr;
-		ImTextureID playTexID = isPlaying ? (ImTextureID)m_pauseTexture->GetNativeHandle() : (ImTextureID)m_playTexture->GetNativeHandle();
-		ImGui::BeginDisabled(!isPlaying && !canPlay);
+		bool isInEditorMode = Application::GetGameState() == GameContextState::EditorMode;
 
-		if (ImGui::ImageButton(isPlaying ? "Pause" : "Play", playTexID, ImVec2(32, 32)))
-		{
-			if (isPlaying)
+		Widgets::ToolbarButtonOptions playOptions;
+		playOptions.Icon = isPlaying ? m_pauseTexture : m_playTexture;
+		playOptions.Tooltip = isPlaying ? "Pause" : "Play";
+		playOptions.IconSize = toolbarIconSize;
+		playOptions.Size = ImVec2(toolbarButtonSize, toolbarButtonSize);
+		playOptions.ID = "PlayPause";
+		playOptions.Enabled = isPlaying || canPlay;
+
+		Widgets::ToolbarButton(playOptions,
+			[this, isPlaying]()
 			{
-				Application::SetGameState(GameContextState::Paused);
-			}
-			else
-			{
-				StartPlayMode();
-			}
-		}
-		ImGui::EndDisabled();
+				if (isPlaying)
+				{
+					Application::SetGameState(GameContextState::Paused);
+				}
+				else
+				{
+					StartPlayMode();
+				}
+			});
 
 		ImGui::SameLine();
 
-		bool isInEditorMode = Application::GetGameState() == GameContextState::EditorMode;
-		ImTextureID stopTexID = isInEditorMode ? (ImTextureID)m_stopTexture->GetNativeHandle() : (ImTextureID)m_coloredStopTexture->GetNativeHandle();
+		Widgets::ToolbarButtonOptions stopOptions;
+		stopOptions.Icon = isInEditorMode ? m_stopTexture : m_coloredStopTexture;
+		stopOptions.Tooltip = "Stop";
+		stopOptions.IconSize = toolbarIconSize;
+		stopOptions.Size = ImVec2(toolbarButtonSize, toolbarButtonSize);
+		stopOptions.ID = "Stop";
+		stopOptions.Enabled = !isInEditorMode;
 
-		ImGui::BeginDisabled(isInEditorMode);
+		Widgets::ToolbarButton(stopOptions, [this]() { StopPlayMode(); });
 
-		if (ImGui::ImageButton("Stop", stopTexID, ImVec2(32, 32)))
-		{
-			StopPlayMode();
-		}
-
-		ImGui::EndDisabled();
 		ImGui::End();
 
 		for (auto& widgetPtr : m_widgets)

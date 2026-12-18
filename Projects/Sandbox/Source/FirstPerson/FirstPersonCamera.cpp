@@ -19,6 +19,11 @@ import Elevate.Foundations.Time;
 import Elevate.Foundations.Guid;
 // Input
 import Elevate.Input;
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Object;
+import Elevate.Audio.SoundEngine;
+import Elevate.Audio.Wwise.WwiseEventAsset;
+#endif
 
 namespace Sandbox
 {
@@ -100,6 +105,35 @@ namespace Sandbox
 
 			return NormalizeQuat(MakeQuat(a.w + (b.w - a.w) * t, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t));
 		}
+
+		// Limit a rotation to at most maxAngle radians from identity, taking the
+		// shortest arc. Used to cap how far the smoothed weapon can lag behind its
+		// target pose during fast camera turns.
+		Quat ClampRotationAngle(Quat q, float maxAngle)
+		{
+			q = NormalizeQuat(q);
+			if (q.w < 0.0f)
+			{
+				q = MakeQuat(-q.w, -q.x, -q.y, -q.z);
+			}
+
+			const float angle = 2.0f * std::acos(glm::clamp(q.w, -1.0f, 1.0f));
+			if (angle <= maxAngle || angle <= 0.000001f)
+			{
+				return q;
+			}
+
+			const float t = maxAngle / angle;
+			const float sinAngle = std::sin(angle);
+			if (std::abs(sinAngle) < 0.0001f)
+			{
+				return NormalizeQuat(MakeQuat(1.0f + (q.w - 1.0f) * t, q.x * t, q.y * t, q.z * t));
+			}
+
+			const float s0 = std::sin((1.0f - t) * angle) / sinAngle;
+			const float s1 = std::sin(t * angle) / sinAngle;
+			return NormalizeQuat(MakeQuat(s0 + s1 * q.w, s1 * q.x, s1 * q.y, s1 * q.z));
+		}
 	}
 
 	void FirstPersonCamera::Init()
@@ -118,16 +152,25 @@ namespace Sandbox
 		m_lastY = Elevate::Input::GetMouseY();
 		m_hasFollowerOffset = false;
 		m_cachedFollowerGuid = Elevate::Guid{};
+		m_isAiming = false;
+		m_aimBlend = 0.0f;
+		m_recoil = 0.0f;
+		m_recoilVelocity = 0.0f;
+		m_recoilSideSign = 1.0f;
+		m_suppressNextFire = false;
+		m_wasGamepadFireDown = false;
 	}
 
 	void FirstPersonCamera::Update()
 	{
+		const float deltaTime = Elevate::Time::GetDeltaTime();
+
 		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
 		if (gamepad.connected)
 		{
 			const glm::vec2 look = gamepad.GetStick(Elevate::GamepadAxis::RightX, Elevate::GamepadAxis::RightY, m_gamepadLookDeadZone);
 
-			const float lookScale = m_gamepadLookSensitivity * Elevate::Time::GetDeltaTime();
+			const float lookScale = m_gamepadLookSensitivity * deltaTime;
 			m_yaw -= look.x * lookScale;
 			m_pitch -= look.y * lookScale;
 			m_pitch = glm::clamp(m_pitch, -89.0f, 89.0f);
@@ -135,16 +178,124 @@ namespace Sandbox
 
 		Elevate::Transform& transform = gameObject->GetTransform();
 
+		UpdateAim(deltaTime);
+		UpdateWeaponRecoil(deltaTime);
+
 		const Quat yawRotation = QuatFromEulerDegrees(glm::vec3(0.0f, m_yaw, 0.0f));
 		const Quat pitchRotation = QuatFromEulerDegrees(glm::vec3(m_pitch, 0.0f, 0.0f));
-		transform.SetRotationQuat(NormalizeQuat(QuatMul(yawRotation, pitchRotation)));
+		Quat viewRotation = NormalizeQuat(QuatMul(yawRotation, pitchRotation));
+
+		if (m_cameraRecoilKick != 0.0f && m_recoil != 0.0f)
+		{
+			const Quat cameraKick = QuatFromEulerDegrees(glm::vec3(m_cameraRecoilKick * m_recoil, 0.0f, 0.0f));
+			viewRotation = NormalizeQuat(QuatMul(viewRotation, cameraKick));
+		}
+
+		transform.SetRotationQuat(viewRotation);
 
 		UpdateWeaponFollow();
+	}
+
+	void FirstPersonCamera::UpdateWeaponRecoil(float deltaTime)
+	{
+		const float dt = glm::clamp(deltaTime, 0.0f, 0.05f);
+
+		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
+		const float rightTrigger = gamepad.connected ? gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::RightTrigger)] : 0.0f;
+		const bool gamepadFireHeld = gamepad.connected && rightTrigger > 0.5f;
+		const bool gamepadFireDown = gamepadFireHeld && !m_wasGamepadFireDown;
+		m_wasGamepadFireDown = gamepadFireHeld;
+
+		// Mouse fire requires captured mouse look; controller fire works as soon as gameplay is active.
+		const bool canMouseFire = m_mouseLookEnabled && Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime;
+		const bool canGamepadFire = gamepad.connected && Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime;
+
+		// Down = press frame, Pressed = held; fire once per click/trigger pull.
+		const bool leftDown = Elevate::Input::IsMouseButtonDown(Elevate::MouseButton::Left);
+		const bool leftHeld = leftDown || Elevate::Input::IsMouseButtonPressed(Elevate::MouseButton::Left);
+
+		if (!leftHeld)
+		{
+			m_suppressNextFire = false;
+		}
+
+		const bool firePressed = (canMouseFire && leftDown && !m_suppressNextFire) || (canGamepadFire && gamepadFireDown);
+		if (canMouseFire && leftDown && m_suppressNextFire)
+		{
+			m_suppressNextFire = false;
+		}
+
+		if (firePressed)
+		{
+			m_recoilVelocity += m_recoilImpulse;
+			m_recoilSideSign = -m_recoilSideSign;
+
+#ifdef EE_USES_WWISE
+			if (auto shotEvent = m_shotEvent.ToShared(); shotEvent && shotEvent->IsValid())
+			{
+				auto follower = m_follower.ToShared();
+				Elevate::IAudioObject* emitter =
+					follower ? static_cast<Elevate::IAudioObject*>(follower.get()) : static_cast<Elevate::IAudioObject*>(gameObject);
+				if (shotEvent->GetEventId() != 0)
+				{
+					Elevate::SoundEngine::PostEvent(shotEvent->GetEventId(), emitter);
+				}
+				else
+				{
+					Elevate::SoundEngine::PostEvent(shotEvent->GetEventName().c_str(), emitter);
+				}
+			}
+#endif
+		}
+
+		// Damped spring, slightly underdamped so the muzzle settles with a little overshoot.
+		const float stiffness = glm::max(m_recoilStiffness, 0.0f);
+		const float damping = glm::max(m_recoilDamping, 0.0f);
+		m_recoilVelocity += (-stiffness * m_recoil - damping * m_recoilVelocity) * dt;
+		m_recoil = glm::clamp(m_recoil + m_recoilVelocity * dt, -1.0f, 3.0f);
+
+		if (std::abs(m_recoil) < 0.0005f && std::abs(m_recoilVelocity) < 0.0005f)
+		{
+			m_recoil = 0.0f;
+			m_recoilVelocity = 0.0f;
+		}
+	}
+
+	void FirstPersonCamera::UpdateAim(float deltaTime)
+	{
+		const float dt = std::max(0.0f, deltaTime);
+
+		const Elevate::GamepadSnapshot gamepad = Elevate::Input::GetGamepad();
+		const float leftTrigger = gamepad.connected ? gamepad.axes[static_cast<std::size_t>(Elevate::GamepadAxis::LeftTrigger)] : 0.0f;
+
+		const bool inRuntime = Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime;
+		const bool canMouseAim = m_mouseLookEnabled && inRuntime;
+		const bool canGamepadAim = gamepad.connected && inRuntime;
+
+		// Start aiming on the press frame and keep it held.
+		const bool rightHeld =
+			Elevate::Input::IsMouseButtonPressed(Elevate::MouseButton::Right) || Elevate::Input::IsMouseButtonDown(Elevate::MouseButton::Right);
+
+		m_isAiming = (canMouseAim && rightHeld) || (canGamepadAim && leftTrigger > 0.5f);
+
+		const float targetBlend = m_isAiming ? 1.0f : 0.0f;
+		const float blend = 1.0f - std::exp(-glm::max(m_aimSpeed, 0.001f) * dt);
+		m_aimBlend = glm::mix(m_aimBlend, targetBlend, glm::clamp(blend, 0.0f, 1.0f));
+		if (m_aimBlend < 0.0001f)
+		{
+			m_aimBlend = 0.0f;
+		}
 	}
 
 	void FirstPersonCamera::Destroy()
 	{
 		m_mouseLookEnabled = false;
+		m_isAiming = false;
+		m_aimBlend = 0.0f;
+		m_recoil = 0.0f;
+		m_recoilVelocity = 0.0f;
+		m_suppressNextFire = false;
+		m_wasGamepadFireDown = false;
 		Elevate::Input::SetCursorMode(Elevate::CursorMode::Normal);
 
 		Elevate::Camera::Destroy();
@@ -157,6 +308,12 @@ namespace Sandbox
 			if (contextEvent->GetNewState() != Elevate::GameContextState::Runtime)
 			{
 				m_mouseLookEnabled = false;
+				m_isAiming = false;
+				m_aimBlend = 0.0f;
+				m_recoil = 0.0f;
+				m_recoilVelocity = 0.0f;
+				m_suppressNextFire = false;
+				m_wasGamepadFireDown = false;
 				Elevate::Input::SetCursorMode(Elevate::CursorMode::Normal);
 			}
 			return;
@@ -167,6 +324,12 @@ namespace Sandbox
 			if (keyEvent->GetKeyCode() == Elevate::KeyCode::Escape)
 			{
 				m_mouseLookEnabled = false;
+				m_isAiming = false;
+				m_aimBlend = 0.0f;
+				m_recoil = 0.0f;
+				m_recoilVelocity = 0.0f;
+				m_suppressNextFire = false;
+				m_wasGamepadFireDown = false;
 				Elevate::Input::SetCursorMode(Elevate::CursorMode::Normal);
 			}
 			return;
@@ -178,6 +341,8 @@ namespace Sandbox
 				Elevate::Application::GetGameState() == Elevate::GameContextState::Runtime && !Elevate::Input::IsMouseCapturedByUI() && !m_mouseLookEnabled)
 			{
 				m_mouseLookEnabled = true;
+				// Don't fire the click that enables mouse look.
+				m_suppressNextFire = true;
 				m_lastX = Elevate::Input::GetMouseX();
 				m_lastY = Elevate::Input::GetMouseY();
 				Elevate::Input::SetCursorMode(Elevate::CursorMode::Locked);
@@ -221,6 +386,7 @@ namespace Sandbox
 		if (!follower)
 		{
 			m_hasFollowerOffset = false;
+			m_hasSmoothedFollowPose = false;
 			m_cachedFollowerGuid = Elevate::Guid{};
 			return;
 		}
@@ -230,6 +396,7 @@ namespace Sandbox
 		if (follower.get() == gameObject)
 		{
 			m_hasFollowerOffset = false;
+			m_hasSmoothedFollowPose = false;
 			m_cachedFollowerGuid = Elevate::Guid{};
 			return;
 		}
@@ -238,6 +405,7 @@ namespace Sandbox
 		if (bothHaveScene && follower->GetScene() != gameObject->GetScene())
 		{
 			m_hasFollowerOffset = false;
+			m_hasSmoothedFollowPose = false;
 			m_cachedFollowerGuid = Elevate::Guid{};
 			return;
 		}
@@ -261,10 +429,12 @@ namespace Sandbox
 			m_followerScaleOffset = followerTransform.GetScale();
 			m_cachedFollowerGuid = followerGuid;
 			m_hasFollowerOffset = true;
+			m_hasSmoothedFollowPose = false;
 		}
 
 		const Quat offsetRot = UnpackQuat(m_followerRotOffset);
-		const glm::vec3 targetPos = camPos + QuatRotate(camRot, m_followerPosOffset);
+		const glm::vec3 blendedOffset = glm::mix(m_followerPosOffset, m_aimPositionOffset, glm::clamp(m_aimBlend, 0.0f, 1.0f));
+		const glm::vec3 targetPos = camPos + QuatRotate(camRot, blendedOffset);
 		const Quat targetRot = NormalizeQuat(QuatMul(camRot, offsetRot));
 
 		const float dt = std::max(0.0f, Elevate::Time::GetDeltaTime());
@@ -272,12 +442,48 @@ namespace Sandbox
 		const float t = 1.0f - std::exp(-m_followSpeed * dt);
 		const float clampedT = glm::clamp(t, 0.0f, 1.0f);
 
-		const glm::vec3 currentPos = followerTransform.GetPosition();
-		const Quat currentRot = NormalizeQuat(followerTransform.GetRotationQuat());
-		const glm::vec3 currentScale = followerTransform.GetScale();
+		if (!m_hasSmoothedFollowPose)
+		{
+			m_smoothedFollowPos = targetPos;
+			m_smoothedFollowRot = PackQuat(targetRot);
+			m_hasSmoothedFollowPose = true;
+		}
+		else
+		{
+			m_smoothedFollowPos = glm::mix(m_smoothedFollowPos, targetPos, clampedT);
+			m_smoothedFollowRot = PackQuat(NlerpQuat(UnpackQuat(m_smoothedFollowRot), targetRot, clampedT));
+		}
 
-		follower->SetPosition(glm::mix(currentPos, targetPos, clampedT));
-		follower->SetRotationQuat(NlerpQuat(currentRot, targetRot, clampedT));
+		// Cap how far the smoothed weapon can lag behind its target pose. Fast
+		// yaw turns otherwise leave the gun almost horizontal. The authored
+		// camera/weapon offset is already in targetRot, so only the deviation
+		// introduced by smoothing is clamped.
+		const Quat followRot = UnpackQuat(m_smoothedFollowRot);
+		const Quat lagFromTarget = NormalizeQuat(QuatMul(QuatInverseUnit(targetRot), followRot));
+		const Quat clampedLag = ClampRotationAngle(lagFromTarget, glm::radians(glm::max(m_maxFollowAngleDeg, 0.0f)));
+		m_smoothedFollowRot = PackQuat(NormalizeQuat(QuatMul(targetRot, clampedLag)));
+
+		const glm::vec3 currentScale = followerTransform.GetScale();
+		glm::vec3 outputPos = m_smoothedFollowPos;
+		Quat outputRot = UnpackQuat(m_smoothedFollowRot);
+
+		// Apply recoil on top of the un-recoiled follow pose so the shot kicks immediately without compounding.
+		if (m_recoil != 0.0f)
+		{
+			const float hipAmount = 1.0f - glm::clamp(m_aimBlend, 0.0f, 1.0f);
+			const float adsScale = glm::mix(0.7f, 1.0f, hipAmount);
+			outputPos += QuatRotate(camRot, m_recoilPositionKick * (m_recoil * adsScale));
+
+			// Fade the side kick while aiming; at ADS it reads as sliding, not recoil.
+			const Quat recoilLocal =
+				QuatFromEulerDegrees(glm::vec3(m_recoilRotationKick * m_recoil * adsScale, 0.0f, m_recoilSideKick * m_recoil * m_recoilSideSign * hipAmount));
+			// The pistol mesh is yawed 180°, so conjugate the kick into body space.
+			const Quat recoilInBodySpace = NormalizeQuat(QuatMul(QuatMul(camRot, recoilLocal), QuatInverseUnit(camRot)));
+			outputRot = NormalizeQuat(QuatMul(recoilInBodySpace, outputRot));
+		}
+
+		follower->SetPosition(outputPos);
+		follower->SetRotationQuat(outputRot);
 		follower->SetScale(glm::mix(currentScale, m_followerScaleOffset, clampedT));
 	}
 }

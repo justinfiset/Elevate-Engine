@@ -755,8 +755,10 @@ namespace Elevate
 		const AssetMetadata* metaData = GetMetaFromTypeIndex(asset->GetTypeIndex());
 		if (!metaData)
 		{
-			CoreLogger::Warn("(AssetRegistry::RegisterAsset) : No metadata found for type {}", asset->GetTypeIndex().name());
-			return;
+			// Editor asset metadata is only registered in editor builds (EE_Asset tags).
+			// Runtime-only assets (e.g. built-in shaders/materials) can still be indexed
+			// without metadata so they remain resolvable by GUID.
+			CoreLogger::Trace("(AssetRegistry::RegisterAsset) : No asset metadata for type {} (runtime registration).", asset->GetTypeIndex().name());
 		}
 
 		Guid assetGuid = asset->GetGuid();
@@ -765,8 +767,11 @@ namespace Elevate
 			AssetEntry& entry = s_indexedAssets.at(assetGuid);
 			entry.Instance = asset;
 			entry.isLoaded = true;
-			entry.MetaData = metaData;
-			entry.AssetTypeName = metaData->TypeName;
+			if (metaData)
+			{
+				entry.MetaData = metaData;
+				entry.AssetTypeName = metaData->TypeName;
+			}
 		}
 		else
 		{
@@ -774,7 +779,7 @@ namespace Elevate
 				.AssetName = asset->GetName(),
 				.FilePath = "[Runtime Asset]",
 				.SidecarPath = {},
-				.AssetTypeName = metaData->TypeName,
+				.AssetTypeName = metaData ? metaData->TypeName : std::string{},
 				.TypeIndex = asset->GetTypeIndex(),
 				.isOnDisk = false,
 				.isLoaded = true,

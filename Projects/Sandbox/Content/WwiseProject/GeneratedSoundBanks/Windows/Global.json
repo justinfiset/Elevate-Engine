@@ -3,45 +3,257 @@
   "Platform": "Windows",
   "BasePlatform": "Windows",
   "SchemaVersion": "16",
-  "SoundBankVersion": "171",
+  "SoundBankVersion": "172",
   "SoundBanks": [
    {
     "Id": "1465331116",
     "Type": "User",
     "GUID": "{4792C0E0-7E4D-4D8A-BA8B-F1BE994172E6}",
     "Language": "SFX",
-    "Hash": "{C762C380-379A-F509-20A4-B6CC80F5CB93}",
+    "Hash": "{A1376648-CF46-A572-73B4-5FFF619A4296}",
     "ObjectPath": "\\SoundBanks\\Default Work Unit\\Global",
     "ShortName": "Global",
     "Path": "Global.bnk",
     "Media": [
      {
-      "Id": "119985504",
+      "Id": "71487777",
       "Language": "SFX",
       "Streaming": "false",
       "Location": "Memory",
-      "ShortName": "470281__erokia__menu-ui-click-229.wav",
-      "CachePath": "C9/{C989B01C-7DBF-B90B-60F7-C58360A7857B}.wem"
+      "ShortName": "SFX\\Weapons\\9mm\\Cartridge\\Concrete\\BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank.com.wav",
+      "CachePath": "59/{59FAE110-F673-BCDF-4533-C4008A9EF001}.wem"
+     },
+     {
+      "Id": "77980341",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "universfield-punch-impact-hit-567196.wav",
+      "CachePath": "85/{85DAF7DC-CA80-C4D4-3341-10342D9CA2A0}.wem"
+     },
+     {
+      "Id": "190621959",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "SFX\\Weapons\\9mm\\Cartridge\\Concrete\\BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank.com.wav",
+      "CachePath": "25/{256B6D97-52B1-3A62-0C5E-754A33008156}.wem"
+     },
+     {
+      "Id": "192879512",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "wood02.wav",
+      "CachePath": "F8/{F87B287F-2B0B-0EBE-2194-A60BAD96F784}.wem"
+     },
+     {
+      "Id": "215983327",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "SFX\\Weapons\\9mm\\Cartridge\\Concrete\\BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank.com.wav",
+      "CachePath": "75/{75FC03A1-E2B8-5679-2F47-4536553A4F87}.wem"
+     },
+     {
+      "Id": "247376425",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99.wav",
+      "CachePath": "CF/{CF58C578-3503-B29A-4075-F999FB9B6B32}.wem"
+     },
+     {
+      "Id": "351286594",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "SFX\\Weapons\\9mm\\Cartridge\\Concrete\\BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank.com.wav",
+      "CachePath": "EF/{EF92B10C-1F9F-E3AC-1848-D569DC930D83}.wem"
+     },
+     {
+      "Id": "383286214",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "SFX\\Weapons\\9mm\\Shooting\\gunshot-fx-metallic.wav",
+      "CachePath": "90/{906D296C-18EA-BB93-95BD-A1C865B3C4B3}.wem"
+     },
+     {
+      "Id": "455815554",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "wood01.wav",
+      "CachePath": "28/{289A8BA8-A3BB-BE00-A26A-52F0400C9A07}.wem"
+     },
+     {
+      "Id": "543548417",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "wood03.wav",
+      "CachePath": "7A/{7A426249-B5E5-E7A7-D27D-6302D510D443}.wem"
+     },
+     {
+      "Id": "600380441",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "hitmarker_noise.wav",
+      "CachePath": "99/{991D6B17-5867-56C1-CCFA-1F20E56CF412}.wem"
+     },
+     {
+      "Id": "890483873",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "SFX\\Weapons\\9mm\\Cartridge\\Concrete\\BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank.com.wav",
+      "CachePath": "BE/{BEEC490C-F637-D444-0150-4707ED89508D}.wem"
+     },
+     {
+      "Id": "891535628",
+      "Language": "SFX",
+      "Streaming": "false",
+      "Location": "Memory",
+      "ShortName": "wind_woosh_loop.wav",
+      "CachePath": "AC/{AC2D526E-54F4-A4AB-02ED-D3FE74E6BA27}.wem"
      }
     ],
     "Events": [
      {
-      "Id": "2417275882",
-      "Name": "Play_Test_SFX",
-      "ObjectPath": "\\Events\\Default Work Unit\\Play_Test_SFX",
-      "GUID": "{69D9786F-5531-487F-926B-A38D34BF2E27}",
+      "Id": "2275182060",
+      "Name": "Play_Footstep_Wood",
+      "ObjectPath": "\\Events\\Default Work Unit\\Footsteps\\Play_Footstep_Wood",
+      "GUID": "{ABF2157F-AEE2-40F7-80CA-8A782E928CA4}",
       "DurationType": "OneShot",
-      "DurationMin": "0.53020406",
-      "DurationMax": "0.53020406",
+      "DurationMin": "0.23819079",
+      "DurationMax": "0.33198905",
       "MediaRefs": [
        {
-        "Id": "119985504"
+        "Id": "192879512"
+       },
+       {
+        "Id": "455815554"
+       },
+       {
+        "Id": "543548417"
+       }
+      ]
+     },
+     {
+      "Id": "1731259975",
+      "Name": "Play_Hitmarker",
+      "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Impact\\Play_Hitmarker",
+      "GUID": "{492E03DD-FC00-4EBF-B29C-3D6B8C626D49}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.44408163",
+      "DurationMax": "0.44408163",
+      "MediaRefs": [
+       {
+        "Id": "600380441"
+       }
+      ]
+     },
+     {
+      "Id": "3456241706",
+      "Name": "Play_Impact_Metal_Cinematic",
+      "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Impact\\Play_Impact_Metal_Cinematic",
+      "GUID": "{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.28020298",
+      "DurationMax": "0.29686472",
+      "MediaRefs": [
+       {
+        "Id": "77980341"
+       }
+      ],
+      "ActionPostEvent": [
+       {
+        "Id": "1731259975",
+        "Name": "Play_Hitmarker",
+        "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Impact\\Play_Hitmarker",
+        "GUID": "{492E03DD-FC00-4EBF-B29C-3D6B8C626D49}"
+       }
+      ]
+     },
+     {
+      "Id": "2923073686",
+      "Name": "Play_Object_Destruction",
+      "ObjectPath": "\\Events\\Default Work Unit\\Destruction\\Play_Object_Destruction",
+      "GUID": "{AB318D4D-0DBD-4918-A064-9C928281083F}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.88200694",
+      "DurationMax": "1.2473462",
+      "MediaRefs": [
+       {
+        "Id": "247376425"
+       }
+      ]
+     },
+     {
+      "Id": "716304187",
+      "Name": "Play_Pistol_Cartridge_On_Concrete",
+      "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Pistol\\Play_Pistol_Cartridge_On_Concrete",
+      "GUID": "{BEEE98A0-105C-4BE3-B567-AE67C2D4ECC3}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.77829164",
+      "DurationMax": "1.0740417",
+      "MediaRefs": [
+       {
+        "Id": "71487777"
+       },
+       {
+        "Id": "190621959"
+       },
+       {
+        "Id": "215983327"
+       },
+       {
+        "Id": "351286594"
+       },
+       {
+        "Id": "890483873"
+       }
+      ]
+     },
+     {
+      "Id": "80894466",
+      "Name": "Play_Pistol_Shot",
+      "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Pistol\\Play_Pistol_Shot",
+      "GUID": "{DF71CABA-F98E-4C11-A97A-1167C936AA19}",
+      "DurationType": "OneShot",
+      "DurationMin": "0.39949265",
+      "DurationMax": "0.44326484",
+      "MediaRefs": [
+       {
+        "Id": "383286214"
+       }
+      ],
+      "ActionPostEvent": [
+       {
+        "Id": "3456241706",
+        "Name": "Play_Impact_Metal_Cinematic",
+        "ObjectPath": "\\Events\\Default Work Unit\\Weapon\\Impact\\Play_Impact_Metal_Cinematic",
+        "GUID": "{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}"
+       }
+      ]
+     },
+     {
+      "Id": "1382237661",
+      "Name": "Play_Wind_Loop",
+      "ObjectPath": "\\Events\\Default Work Unit\\Ambience\\Play_Wind_Loop",
+      "GUID": "{5B167FD6-2A5D-485F-8C11-DB9910A419C8}",
+      "DurationType": "Infinite",
+      "MediaRefs": [
+       {
+        "Id": "891535628"
        }
       ]
      }
     ]
    }
   ],
-  "FileHash": "{9CAE5853-C97A-F1D4-ADFA-0EE51080FA0D}"
+  "FileHash": "{39600B9C-3235-1D88-C05E-95F268875D08}"
  }
 }
