@@ -12,7 +12,7 @@ import Elevate.Foundations.CoreLogger;
 import Elevate.Audio.Wwise.SoundEngine;
 #endif
 
-namespace Elevate
+namespace Elevate::Audio::Wwise
 {
 	void AkBank::Init()
 	{

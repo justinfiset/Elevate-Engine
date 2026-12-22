@@ -161,15 +161,20 @@ namespace Elevate
 		RendererBackend::Register();
 		m_modules->Configure(*m_Provider);
 
+		// Todo : move to a sound engine factory that can be configured in the project config. This is a temporary solution to support Wwise.
 #ifdef EE_USES_WWISE
 		if (!SoundEngine::GetImpl())
 		{
-			SoundEngine::SetImplementation(new WwiseSoundEngine());
+			CoreLogger::Info("Creating Wwise SoundEngine implementation...");
+			SoundEngine::SetImplementation(Audio::Wwise::CreateWwiseSoundEngine(*m_Scheduler.get()));
 		}
 #endif
 
 		Renderer::Init(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
+
+#ifndef EE_PLATFORM_WEB
 		SoundEngine::Init(); // todo move to audio module DI config
+#endif
 
 		CreateLayers();
 	}
@@ -208,6 +213,7 @@ namespace Elevate
 			/////////////////////////////////
 
 			m_Scheduler->Update();
+			SoundEngine::Update();
 
 			SoundEngine::RenderAudio();
 			m_PhysicsSystem->Update(Time::GetDeltaTime());
@@ -325,6 +331,12 @@ namespace Elevate
 	{
 		GameContextEvent e(oldState, newState);
 
+		// Stop gameplay audio when leaving runtime so editor silence is clean.
+		if (oldState == GameContextState::Runtime && newState != GameContextState::Runtime)
+		{
+			SoundEngine::StopAll(200);
+		}
+
 		if (PhysicsSystem::IsInitialized())
 		{
 			PhysicsSystem::Get().FlushAllBodies(); // Reset the physic system
@@ -335,6 +347,7 @@ namespace Elevate
 
 	bool Application::OnKeyPressedEvent(KeyPressedEvent& e)
 	{
+		SoundEngine::EnsureInitialized();
 		Input::OnKeyPressedEvent(e);
 		return true;
 	}
@@ -347,6 +360,7 @@ namespace Elevate
 
 	bool Application::OnMouseButtonPressedEvent(MouseButtonPressedEvent& e)
 	{
+		SoundEngine::EnsureInitialized();
 		Input::OnMouseButtonPressedEvent(e);
 		return true;
 	}
@@ -374,17 +388,26 @@ namespace Elevate
 	{
 		Input::ResetAllStates();
 
-		if (e.GetFocusState())
+		const bool hasFocus = e.GetFocusState();
+
+		if (m_hasFocus == hasFocus)
 		{
-			SoundEngine::Wakeup();
+			return false;
+		}
+
+		m_hasFocus = hasFocus;
+
+		if (!hasFocus)
+		{
+			Input::ResetAllStates();
+			SoundEngine::Suspend(false);
 		}
 		else
 		{
-			// todo add a setting to check the type of suspend to impl.
-			SoundEngine::Suspend(true);
+			SoundEngine::Wakeup();
 		}
 
-		return true;
+		return false;
 	}
 
 #pragma endregion

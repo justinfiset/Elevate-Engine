@@ -103,6 +103,9 @@ namespace Elevate::Jolt
 			PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody = nullptr, const IPhysicsRigidbody* ignoredBody2 = nullptr,
 			const IPhysicsRigidbody* ignoredBody3 = nullptr, float minNormalY = -2.0f, float maxNormalY = 2.0f) override;
 
+		bool Raycast(const glm::vec3& origin, const glm::vec3& direction, float distance, PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody = nullptr,
+			const IPhysicsRigidbody* ignoredBody2 = nullptr, const IPhysicsRigidbody* ignoredBody3 = nullptr) override;
+
 	private:
 		/// <summary>
 		/// Syncs all of the rigidbodies positions to the positions calculated by

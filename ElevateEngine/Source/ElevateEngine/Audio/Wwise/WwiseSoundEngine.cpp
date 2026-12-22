@@ -1,39 +1,34 @@
 module;
 
 #include <filesystem>
+#include <string>
 
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
 
+// todo : remove this from here as the sound engine should not be aware of the editor
 #ifdef EE_USES_WWISE
-#include <ElevateEngine/Audio/Ak/Common/AkFilePackageLowLevelIODeferred.h>
 #include <ElevateEngine/Audio/Wwise/DataSources/WwiseDataSource.h>
 #ifdef EE_EDITOR_BUILD
 #include <ElevateEngine/Audio/Wwise/DataSources/WwiseMergedDataSource.h>
 #endif
-// Sound Engine
-#include <AK/SoundEngine/Common/AkSoundEngine.h>
-#include <AK/SoundEngine/Common/AkMemoryMgr.h>
-#include <AK/SoundEngine/Common/IAkStreamMgr.h>
-#include <AK/SoundEngine/Common/AkMemoryMgrModule.h>
-#include <AK/SoundEngine/Common/AkStreamMgrModule.h>
 
-// Spatial audio
-#include <AK/SpatialAudio/Common/AkSpatialAudio.h>
-#include <AK/Tools/Common/AkPlatformFuncs.h>
+// Sound Engine
+#include <AK/SoundEngine/Common/AkOption.h>
+#include <AK/SoundEngine/Common/AkSoundEngine.h>
+#include <AK/SoundEngine/Common/AkMemoryMgrModule.h>
+
+// Acoustics
+#include <AK/Acoustics/Common/AkAcousticsTypes.h>
 
 // Decoders
 #if EE_AUDIO_VORBIS
-#include <AK/Plugin/AkVorbisDecoderFactory.h> // This is necessary to be able to play vorbis files
-#endif										  // EE_AUDIO_VORBIS
-#if EE_AUDIO_OPUS
-#include <AK/Plugin/AkOpusDecoderFactory.h> // This is necessary to be able to play opus files
-#endif										// EE_AUDIO_OPUS
+#include <AK/Plugin/AkVorbisDecoderFactory.h>
+#endif
 
-// Wwise Communication
-#ifndef AK_OPTIMIZED // Keep the following header out in release mode
-#include <AK/Comm/AkCommunication.h>
-#endif // AK_OPTIMIZED
+#if EE_AUDIO_OPUS
+#include <AK/Plugin/AkOpusDecoderFactory.h>
+#endif
 
 #endif // #ifdef EE_USES_WWISE
 
@@ -43,143 +38,63 @@ import Elevate.Audio.Object;
 import Elevate.Foundations.Assert;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Paths;
+import Elevate.Foundations.Tasks.ITaskScheduler;
 import Elevate.Audio.Wwise.WAAPI.Client;
 #ifdef EE_EDITOR_BUILD
 import Elevate.Audio.Wwise.AssetSync;
 #endif
 
 #ifdef EE_USES_WWISE
-namespace Elevate
+namespace Elevate::Audio::Wwise
 {
-	namespace
+	constexpr AkGameObjectID kDefaultEditorListenerID = 0x100000001ULL;
+
+	SoundEngine* CreateWwiseSoundEngine(ITaskScheduler& scheduler)
 	{
-		constexpr AkGameObjectID kDefaultEditorListenerID = 0x100000001ULL;
+		return new WwiseSoundEngine(scheduler);
 	}
+
+	WwiseSoundEngine::~WwiseSoundEngine() = default;
+
 	WwiseSoundEngine* WwiseSoundEngine::Get()
 	{
 		return static_cast<WwiseSoundEngine*>(SoundEngine::GetImpl());
-	}
-
-	bool WwiseSoundEngine::LoadBank(const wchar_t* bankName)
-	{
-		AkBankID bankID; // Not used
-		AKRESULT res = AK::SoundEngine::LoadBank(bankName, bankID);
-		bool success = (res == AK_Success || res == AK_BankAlreadyLoaded);
-
-		if (!success)
-		{
-			std::string nameAsStr = std::filesystem::path(bankName).string();
-			CoreLogger::Error("ERROR: Failed to load SoundBank : {} (AKRESULT: {})", nameAsStr, static_cast<int>(res));
-		}
-		return success;
-	}
-
-	bool WwiseSoundEngine::LoadBank(const std::wstring& bankName)
-	{
-		return LoadBank(bankName.c_str());
-	}
-
-	bool WwiseSoundEngine::LoadBank(const char* bankName)
-	{
-		AkBankID bankID; // Not used
-		AKRESULT res = AK::SoundEngine::LoadBank(bankName, bankID);
-		bool success = (res == AK_Success || res == AK_BankAlreadyLoaded);
-		CoreLogger::CError(success, "ERROR: Failed to load SoundBank : {} (AKRESULT: {})", bankName, static_cast<int>(res));
-		return success;
-	}
-
-	bool WwiseSoundEngine::LoadBank(const std::string& bankName)
-	{
-		return LoadBank(bankName.c_str());
 	}
 
 	bool WwiseSoundEngine::InitImpl()
 	{
 		CoreLogger::Info("Initializing Wwise Sound Engine...");
 
+		// Audio Manager
+		AK::Option::SetI(AkOption_AudioMgr_NumSamplesPerFrame, 512);
+
 		// Creating the memory manager
-		AkMemSettings memorySettings;
-		AK::MemoryMgr::GetDefaultSettings(memorySettings);
-		if (AK::MemoryMgr::Init(&memorySettings) != AK_Success)
+		if (AK::MemoryMgr::Init() != AK_Success)
 		{
-			Assert::That(false, "ERROR: Failed to initialize the Wwise memory manager.");
+			Assert::That(false, "ERROR: Failed to initialize the Wwise Memory Manager (AK::MemoryMgr::Init()).");
 			return false;
-		}
-		else
-		{
-			CoreLogger::Trace("Wwise memory manager initialized!");
-		}
-
-		// Creating the stream manager
-		AkStreamMgrSettings streamSettings;
-		AK::StreamMgr::GetDefaultSettings(streamSettings);
-		if (!AK::StreamMgr::Create(streamSettings))
-		{
-			Assert::That(false, "ERROR: Failed to create the Wwise stream manager.");
-			return false;
-		}
-		else
-		{
-			CoreLogger::Trace("Wwise stream manager initialized!");
-		}
-
-		// Creating a streaming device
-		AkDeviceSettings deviceSettings;
-		AK::StreamMgr::GetDefaultDeviceSettings(deviceSettings);
-
-		m_lowLevelIO = std::make_unique<CAkFilePackageLowLevelIODeferred>();
-		if (m_lowLevelIO->Init(deviceSettings) != AK_Success)
-		{
-			Assert::That(false, "ERROR: Failed to create the Wwise streaming device and low-level I/O system.");
-			return false;
-		}
-		else
-		{
-			CoreLogger::Trace("Wwise streaming device and low-level I/O initialized!");
 		}
 
 		// Initializing the sound engine itself
-		AkInitSettings initSettings;
-		AK::SoundEngine::GetDefaultInitSettings(initSettings);
-
-		AkPlatformInitSettings platformInitSettings;
-		AK::SoundEngine::GetDefaultPlatformInitSettings(platformInitSettings);
-
-		if (AK::SoundEngine::Init(&initSettings, &platformInitSettings) != AK_Success)
+		if (AK::SoundEngine::Init() != AK_Success)
 		{
-			Assert::That(false, "ERROR: Failded to initialize the Sound Engine.");
+			Assert::That(false, "ERROR: Failed to initialize the Wwise Sound Engine. (AK::SoundEngine::Init())");
 			return false;
 		}
-		else
-		{
-			CoreLogger::Trace("Wwise SoundEngine initialized!");
-		}
 
-		// Initializing the interactive music engine
-		AkSpatialAudioInitSettings spatialAudioSettings;
-		if (AK::SpatialAudio::Init(spatialAudioSettings) != AK_Success)
-		{
-			Assert::That(false, "ERROR: Failded to initialize Spatial Audio.");
-			return false;
-		}
-		else
-		{
-			CoreLogger::Trace("Wwise Spatial Audio initialized!");
-		}
+		CoreLogger::Trace("Wwise SoundEngine initialized!");
 
-#ifndef AK_OPTIMIZED
-		AkCommSettings communicationSettings;
-		AK::Comm::GetDefaultInitSettings(communicationSettings);
-		if (AK::Comm::Init(communicationSettings) != AK_Success)
+#if EE_WWISE_COMM_ENABLED
+		AkCommSettings commSettings;
+		AK::Comm::GetDefaultInitSettings(commSettings);
+
+		strncpy_s(commSettings.szAppNetworkName, "Elevate Engine", _TRUNCATE);
+
+		if (AK::Comm::Init(commSettings) != AK_Success)
 		{
-			Assert::That(false, "ERROR: Failded to initialize Wwise communication.");
-			return false;
+			CoreLogger::Warn("Wwise Communication initialization failed.");
 		}
-		else
-		{
-			CoreLogger::Trace("Wwise communication initialized!");
-		}
-#endif // AK_OPTIMIZED
+#endif // EE_WWISE_COMM_ENABLED
 
 		CoreLogger::Info("Wwise Initialized!");
 
@@ -190,6 +105,7 @@ namespace Elevate
 			AK::SoundEngine::SetDefaultListeners(&m_currentListenerID, 1);
 		}
 
+		PrepareStreamManager();
 		PrepareAudio();
 
 #ifdef EE_EDITOR_BUILD
@@ -215,22 +131,44 @@ namespace Elevate
 		return true;
 	}
 
-	void WwiseSoundEngine::PrepareAudio()
+	bool WwiseSoundEngine::IsReadyForEvents() const
 	{
+		// Init.bnk/Global.bnk are queued during InitImpl(). Posting events before
+		// those callbacks are processed produces "Event ID not found" errors.
+		return m_bankLoader.IsIdle();
+	}
+
+	void WwiseSoundEngine::PrepareStreamManager()
+	{
+		// Use the platform folder matching the generated Wwise SoundBanks.
+#if defined(EE_PLATFORM_WEB)
+		const std::string platform = "Web";
+#elif defined(EE_PLATFORM_WINDOWS)
+		const std::string platform = "Windows";
+#else
+		const std::string platform = "Linux";
+#endif
+
 		// Default to the project's content Wwise output (CWD is typically the project directory).
-		auto resolvedPath =
-			PathResolver::Resolve("content://WwiseProject/GeneratedSoundBanks/Windows"); // todo move to constants and use the wwise project setting
-		m_lowLevelIO->SetBasePath(resolvedPath.c_str());
-		// todo : do not hardcode the version here either
+		const std::filesystem::path basePath = PathResolver::Resolve("content://WwiseProject/GeneratedSoundBanks");
+		std::filesystem::path resolvedPath = basePath / platform;
+		if (!std::filesystem::exists(resolvedPath))
+		{
+			// Backward-compat fallback for projects that only generated Windows banks.
+			resolvedPath = basePath / "Windows";
+		}
+
+		AK::StreamMgr::AddBasePath(resolvedPath.c_str());
+		CoreLogger::Info("Wwise SoundBanks base path: {}", resolvedPath.string());
 
 		AK::StreamMgr::SetCurrentLanguage(AKTEXT("English(US)")); // TODO: make language configurable
+	}
 
+	void WwiseSoundEngine::PrepareAudio()
+	{
 		// Init.bnk is required by Wwise. Other banks (e.g. Global.bnk) can be loaded via AkBank components.
-		bool initResult = LoadBank(L"Init.bnk");
-		if (std::filesystem::exists(resolvedPath / "Global.bnk"))
-		{
-			LoadBank(L"Global.bnk"); // todo : remove this
-		}
+		bool initResult = LoadBank("Init.bnk");
+		bool globalResult = LoadBank("Global.bnk"); // todo : remove this (we should not even need it anymore
 		Assert::That(initResult,
 			"ERROR: Failed to load Init.bnk. Check that the Wwise project has been built and that the generated banks are in the correct location.");
 		CoreLogger::CInfo(!initResult, "Loaded Init.bnk");
@@ -254,25 +192,27 @@ namespace Elevate
 			}
 		}
 #endif
+		AK::SoundEngine::ProcessBanks();
 		AK::SoundEngine::RenderAudio();
 	}
 
 	void WwiseSoundEngine::TerminateImpl()
 	{
-#ifndef AK_OPTIMIZED
+#if EE_WWISE_COMM_ENABLED
 		AK::Comm::Term();
-#endif // AK_OPTIMIZED
+#endif
 
-		AK::SoundEngine::Term();
-
-		m_lowLevelIO->Term();
-
-		if (AK::IAkStreamMgr::Get())
+		// Terminate the sound engine
+		if (AK::SoundEngine::IsInitialized())
 		{
-			AK::IAkStreamMgr::Get()->Destroy();
+			AK::SoundEngine::Term();
 		}
 
-		AK::MemoryMgr::Term();
+		// Terminate the Memory Manager
+		if (AK::MemoryMgr::IsInitialized())
+		{
+			AK::MemoryMgr::Term();
+		}
 	}
 
 	void WwiseSoundEngine::WakeUpImpl()
@@ -285,6 +225,16 @@ namespace Elevate
 	void WwiseSoundEngine::SuspendImpl(bool renderAnyway, bool fadeOut)
 	{
 		AK::SoundEngine::Suspend(renderAnyway, fadeOut);
+	}
+
+	void WwiseSoundEngine::StopAllImpl(int transitionDurationMs)
+	{
+		(void)transitionDurationMs;
+		AK::SoundEngine::Suspend(true /*renderAnyway*/, true /*fadeOut*/);
+		AK::SoundEngine::RenderAudio();
+		AK::SoundEngine::StopAll(AK_INVALID_GAME_OBJECT);
+		AK::SoundEngine::RenderAudio();
+		AK::SoundEngine::WakeupFromSuspend();
 	}
 
 	void WwiseSoundEngine::SetDefaultListenerImpl(IAudioObject* obj)
@@ -316,11 +266,11 @@ namespace Elevate
 			AkGameObjectID id = obj->GetObjectId();
 			if (AK::SoundEngine::RegisterGameObj(id, obj->GetName().c_str()) != AK_Success)
 			{
-				CoreLogger::Error("SoundEngine Error : Unable to register gO => (name : {}), (id : {})", obj->GetObjectId(), obj->GetName().c_str());
+				CoreLogger::Error("SoundEngine Error : Unable to register gO => (name : {}), (id : {})", obj->GetName(), obj->GetObjectId());
 			}
 			else
 			{
-				CoreLogger::Trace("SoundEngine registed gO => (name : {}), (id : {})", obj->GetObjectId(), obj->GetName().c_str());
+				CoreLogger::Trace("SoundEngine registered gO => (name : {}), (id : {})", obj->GetName(), obj->GetObjectId());
 			}
 		}
 	}

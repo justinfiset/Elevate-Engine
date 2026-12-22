@@ -14,47 +14,93 @@ set "EE_WEB_CONFIG=%~1"
 if not defined EE_WEB_CONFIG set "EE_WEB_CONFIG=@EE_WEB_CONFIG@"
 set "EE_WEB_OUTPUT=%EE_WEB_OUTPUT_ROOT%\%EE_WEB_CONFIG%-%EE_WEB_OUTPUT_TAGS%\%EE_WEB_TARGET%"
 
+rem Retrieve the Wwise SDK path from the native Visual Studio CMake cache.
+set "EE_NATIVE_CMAKE_CACHE=%EE_SOURCE_DIR%\Build\visual-studio-2026\CMakeCache.txt"
+set "EE_WWISE_SDK="
+
+if exist "%EE_NATIVE_CMAKE_CACHE%" (
+    for /f "tokens=1,* delims==" %%A in ('findstr /B "WWISESDK:" "%EE_NATIVE_CMAKE_CACHE%"') do (
+        set "EE_WWISE_SDK=%%B"
+    )
+)
+
+if not defined EE_WWISE_SDK (
+    echo [WebRun] ERROR: Could not find WWISESDK in the native CMake cache.
+    echo [WebRun] Expected: %EE_NATIVE_CMAKE_CACHE%
+    goto :failed
+)
+
+if not exist "%EE_WWISE_SDK%\." (
+    echo [WebRun] ERROR: Wwise SDK directory does not exist:
+    echo [WebRun] %EE_WWISE_SDK%
+    goto :failed
+)
+
+echo [WebRun] Wwise SDK: %EE_WWISE_SDK%
+
 if defined EMSDK for %%I in ("%EMSDK%") do set "EE_EMSDK_FROM_ENV=%%~fI"
 if defined EE_EMSDK_FROM_ENV if exist "%EE_EMSDK_FROM_ENV%\emsdk_env.bat" set "EE_EMSDK_ROOT=%EE_EMSDK_FROM_ENV%"
 
 rem Visual Studio is often launched without the emsdk environment. If the
 rem cache has no root, derive it from the emsdk command already on PATH.
 if not exist "%EE_EMSDK_ROOT%\emsdk_env.bat" (
-  for /f "delims=" %%I in ('where emsdk 2^>nul') do (
-    for %%J in ("%%~fI\..") do set "EE_EMSDK_ROOT=%%~fJ"
-  )
+    for /f "delims=" %%I in ('where emsdk 2^>nul') do (
+        for %%J in ("%%~fI\..") do set "EE_EMSDK_ROOT=%%~fJ"
+    )
 )
 
 if not exist "%EE_EMSDK_ROOT%\emsdk_env.bat" goto :no_sdk
+
 call "%EE_EMSDK_ROOT%\emsdk_env.bat"
 if errorlevel 1 goto :sdk_failed
 
 if defined EE_NINJA_DIR set "PATH=%EE_NINJA_DIR%;%PATH%"
+
 where emrun >nul 2>nul
 if errorlevel 1 goto :no_emrun
 
 pushd "%EE_SOURCE_DIR%" || goto :failed
+
+rem Wwise on Web requires the Emscripten-compatible SDK libraries.
+rem Default to AUTO so Wwise is enabled when available.
+rem Set EE_WEB_ENABLE_WWISE=OFF to force-disable it.
+if not defined EE_WEB_ENABLE_WWISE set "EE_WEB_ENABLE_WWISE=AUTO"
+
+rem Forward the native Wwise SDK path to the Web CMake configuration.
 if not defined EE_NINJA_EXECUTABLE goto :configure_without_ninja
-"%EE_CMAKE_EXECUTABLE%" --preset web -DEE_ENABLE_WWISE=OFF -DCMAKE_MAKE_PROGRAM="%EE_NINJA_EXECUTABLE%"
+
+"%EE_CMAKE_EXECUTABLE%" --preset web ^
+    -DEE_ENABLE_WWISE=%EE_WEB_ENABLE_WWISE% ^
+    -DWWISESDK:PATH="%EE_WWISE_SDK%" ^
+    -DCMAKE_MAKE_PROGRAM="%EE_NINJA_EXECUTABLE%"
+
 if errorlevel 1 goto :build_failed
 goto :configured
 
 :configure_without_ninja
-"%EE_CMAKE_EXECUTABLE%" --preset web -DEE_ENABLE_WWISE=OFF
+"%EE_CMAKE_EXECUTABLE%" --preset web ^
+    -DEE_ENABLE_WWISE=%EE_WEB_ENABLE_WWISE% ^
+    -DWWISESDK:PATH="%EE_WWISE_SDK%"
+
 if errorlevel 1 goto :build_failed
 
 :configured
-"%EE_CMAKE_EXECUTABLE%" --build --preset web --config %EE_WEB_CONFIG% --target %EE_WEB_TARGET% --parallel 2
+"%EE_CMAKE_EXECUTABLE%" --build --preset web --config %EE_WEB_CONFIG% --target %EE_WEB_TARGET% --parallel %NUMBER_OF_PROCESSORS%
 if errorlevel 1 goto :build_failed
+
 popd
 
 if not exist "%EE_WEB_OUTPUT%\index.html" goto :no_output
 
 echo [WebRun] Starting emrun in a separate console for %EE_WEB_OUTPUT%
+
 start "Elevate Web - %EE_WEB_TARGET% (%EE_WEB_CONFIG%)" /D "%EE_WEB_OUTPUT%" cmd /k "emrun --port 6931 index.html"
+
 set "EE_RC=%ERRORLEVEL%"
 if not "%EE_RC%"=="0" goto :failed
+
 echo [WebRun] Build complete. Close the "Elevate Web" console or press Ctrl+C there to stop the server.
+
 endlocal & exit /b 0
 
 :build_failed

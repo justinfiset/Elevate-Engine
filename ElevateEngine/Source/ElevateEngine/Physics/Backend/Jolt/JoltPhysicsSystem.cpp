@@ -25,10 +25,13 @@
 #include <Jolt/Physics/Body/BodyFilter.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/NarrowPhaseQuery.h>
+#include <Jolt/Physics/Collision/RayCast.h>
+#include <Jolt/Physics/Collision/CastResult.h>
 #include <Jolt/Physics/Collision/Shape/CapsuleShape.h>
 #include <Jolt/Physics/Collision/Shape/StaticCompoundShape.h>
 #include <Jolt/Physics/Collision/ShapeCast.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 
 #include <ElevateEngine/Physics/Public/PhysicsBackend.h>
 
@@ -485,6 +488,92 @@ namespace Elevate::Jolt
 			{
 				outHit.rigidbody = body.rigidbody;
 				break;
+			}
+		}
+
+		return true;
+	}
+
+	bool JoltPhysicsSystem::Raycast(const glm::vec3& origin, const glm::vec3& direction, float distance, PhysicsHit& outHit,
+		const IPhysicsRigidbody* ignoredBody, const IPhysicsRigidbody* ignoredBody2, const IPhysicsRigidbody* ignoredBody3)
+	{
+		if (distance <= 0.0f || glm::length(direction) <= 0.0001f)
+		{
+			return false;
+		}
+
+		const glm::vec3 normalizedDirection = glm::normalize(direction);
+		const JPH::RRayCast ray(JPH::RVec3(origin.x, origin.y, origin.z),
+			JPH::Vec3(normalizedDirection.x * distance, normalizedDirection.y * distance, normalizedDirection.z * distance));
+
+		JPH::RayCastSettings settings;
+
+		const auto broadPhaseFilter = m_PhysicsSystem.GetDefaultBroadPhaseLayerFilter(PhysicsLayers::MOVING);
+		const auto objectLayerFilter = m_PhysicsSystem.GetDefaultLayerFilter(PhysicsLayers::MOVING);
+
+		JPH::BodyFilter emptyBodyFilter;
+		JPH::IgnoreMultipleBodiesFilter ignoredBodiesFilter;
+		bool hasIgnoredBodies = false;
+
+		auto addIgnoredBody = [&](const IPhysicsRigidbody* rigidbody)
+		{
+			if (!rigidbody)
+			{
+				return;
+			}
+
+			for (const auto& body : m_Bodies)
+			{
+				if (body.rigidbody == rigidbody)
+				{
+					ignoredBodiesFilter.IgnoreBody(body.bodyID);
+					hasIgnoredBodies = true;
+					return;
+				}
+			}
+		};
+
+		addIgnoredBody(ignoredBody);
+		addIgnoredBody(ignoredBody2);
+		addIgnoredBody(ignoredBody3);
+
+		const JPH::BodyFilter& bodyFilter = hasIgnoredBodies ? static_cast<const JPH::BodyFilter&>(ignoredBodiesFilter) : emptyBodyFilter;
+
+		JPH::ClosestHitCollisionCollector<JPH::CastRayCollector> collector;
+		m_PhysicsSystem.GetNarrowPhaseQuery().CastRay(ray, settings, collector, broadPhaseFilter, objectLayerFilter, bodyFilter);
+
+		if (!collector.HadHit())
+		{
+			return false;
+		}
+
+		const JPH::RayCastResult& hit = collector.mHit;
+		const JPH::RVec3 hitPosition = ray.GetPointOnRay(hit.mFraction);
+
+		outHit.position = glm::vec3(static_cast<float>(hitPosition.GetX()), static_cast<float>(hitPosition.GetY()), static_cast<float>(hitPosition.GetZ()));
+		outHit.distance = hit.mFraction * distance;
+		outHit.normal = -normalizedDirection;
+		outHit.rigidbody = nullptr;
+
+		for (const auto& body : m_Bodies)
+		{
+			if (body.bodyID == hit.mBodyID)
+			{
+				outHit.rigidbody = body.rigidbody;
+				break;
+			}
+		}
+
+		// Best-effort surface normal for gameplay feedback/decals.
+		JPH::BodyLockRead lock(m_PhysicsSystem.GetBodyLockInterface(), hit.mBodyID);
+		if (lock.Succeeded())
+		{
+			const JPH::Body& body = lock.GetBody();
+			const JPH::Vec3 normal = body.GetWorldSpaceSurfaceNormal(hit.mSubShapeID2, hitPosition);
+			if (normal.LengthSq() > 0.0001f)
+			{
+				const JPH::Vec3 n = normal.Normalized();
+				outHit.normal = glm::vec3(n.GetX(), n.GetY(), n.GetZ());
 			}
 		}
 

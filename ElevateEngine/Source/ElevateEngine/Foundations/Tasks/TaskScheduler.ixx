@@ -35,6 +35,14 @@ export namespace Elevate
 			{
 				const std::uint32_t hw = std::thread::hardware_concurrency();
 				workerCount = hw > 3 ? hw - 2 : 1; // leave room for the main and IO threads
+
+#ifdef EE_PLATFORM_WEB
+				// Emscripten uses a fixed pthread pool (currently 24). A browser can
+				// report far more logical CPUs than that, so cap our worker count and
+				// leave most of the pool for Wwise and other platform threads.
+				constexpr std::uint32_t MaxWebWorkers = 4;
+				workerCount = std::min(workerCount, MaxWebWorkers);
+#endif
 			}
 
 			for (std::uint32_t i = 0; i < workerCount; ++i)

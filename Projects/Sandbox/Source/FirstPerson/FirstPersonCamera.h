@@ -39,6 +39,7 @@ namespace Sandbox
 		void UpdateWeaponFollow();
 		void UpdateAim(float deltaTime);
 		void UpdateWeaponRecoil(float deltaTime);
+		void TryFireShot();
 
 		float m_yaw = -90.0f;
 		float m_pitch = 0.0f;
@@ -103,10 +104,20 @@ namespace Sandbox
 		float m_recoilImpulse = 20.0f;
 		PROPERTY(m_recoilImpulse);
 
+		// Hitscan range and damage applied when the shot ray hits a DestructibleTarget.
+		float m_shotRange = 100.0f;
+		PROPERTY(m_shotRange);
+		float m_shotDamage = 25.0f;
+		PROPERTY(m_shotDamage);
+
 #ifdef EE_USES_WWISE
 		// Wwise event posted when the weapon fires.
 		Elevate::EEObjectPtr<Elevate::WwiseEventAsset> m_shotEvent{nullptr};
 		PROPERTY(m_shotEvent);
+
+		// Wwise event posted when a shot hits something.
+		Elevate::EEObjectPtr<Elevate::WwiseEventAsset> m_hitmarkerEvent{nullptr};
+		PROPERTY(m_hitmarkerEvent);
 #endif
 
 		float m_recoil = 0.0f;

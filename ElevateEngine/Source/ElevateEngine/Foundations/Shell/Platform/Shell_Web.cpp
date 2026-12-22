@@ -1,6 +1,7 @@
 module;
 
 #ifdef EE_PLATFORM_WEB
+#include <emscripten.h>
 #include <string>
 #endif
 

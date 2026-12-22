@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{FD17D926-5E5A-41DA-81D6-17BF6C2ED8EE}" SchemaVersion="133">
+<WwiseDocument Type="WorkUnit" ID="{FD17D926-5E5A-41DA-81D6-17BF6C2ED8EE}" SchemaVersion="139">
 	<SoundBanks>
 		<WorkUnit Name="Default Work Unit" ID="{FD17D926-5E5A-41DA-81D6-17BF6C2ED8EE}" PersistMode="Standalone">
 			<ChildrenList>
 				<SoundBank Name="Global" ID="{4792C0E0-7E4D-4D8A-BA8B-F1BE994172E6}">
 					<ObjectInclusionList>
-						<ObjectRef Name="Play_Footstep_Wood" ID="{ABF2157F-AEE2-40F7-80CA-8A782E928CA4}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
+						<ObjectRef Name="Play_Footstep_Stone" ID="{739CBDBC-E3F3-4329-961E-B95953269E25}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Play_Wind_Loop" ID="{5B167FD6-2A5D-485F-8C11-DB9910A419C8}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Play_Object_Destruction" ID="{AB318D4D-0DBD-4918-A064-9C928281083F}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>
 						<ObjectRef Name="Play_Pistol_Cartridge_On_Concrete" ID="{BEEE98A0-105C-4BE3-B567-AE67C2D4ECC3}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" Origin="Manual" Filter="7"/>

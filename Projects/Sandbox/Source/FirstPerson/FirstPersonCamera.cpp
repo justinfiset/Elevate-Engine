@@ -5,6 +5,7 @@
 #include <glm/glm.hpp>
 
 #include "FirstPersonCamera.h"
+#include "DestructibleTarget.h"
 
 // Core
 import Elevate.Core.Application;
@@ -17,8 +18,11 @@ import Elevate.Core.Scene;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Foundations.Time;
 import Elevate.Foundations.Guid;
+import Elevate.Foundations.CoreLogger;
 // Input
 import Elevate.Input;
+// Physics
+import Elevate.Physics;
 #ifdef EE_USES_WWISE
 import Elevate.Audio.Object;
 import Elevate.Audio.SoundEngine;
@@ -196,6 +200,169 @@ namespace Sandbox
 		UpdateWeaponFollow();
 	}
 
+	void FirstPersonCamera::TryFireShot()
+	{
+		auto* scene = gameObject ? gameObject->GetScene() : nullptr;
+		if (!scene || !Elevate::PhysicsSystem::IsInitialized())
+		{
+			return;
+		}
+
+		// Use world-space transform (camera may be parented to the player).
+		const glm::mat4 world = gameObject->GenGlobalMatrix();
+		const glm::vec3 origin = glm::vec3(world[3]);
+		glm::vec3 direction = -glm::vec3(world[2]);
+		const float dirLen = glm::length(direction);
+		if (dirLen <= 0.000001f)
+		{
+			return;
+		}
+		direction /= dirLen;
+
+		// Ignore the player body so firing from inside the capsule never
+		// registers a self-hit or blocks shots into the world.
+		const Elevate::IPhysicsRigidbody* ignoredPlayerBody = nullptr;
+		for (auto walker = gameObject->GetParent(); walker; walker = walker->GetParent())
+		{
+			ignoredPlayerBody = walker->GetComponent<Elevate::Rigidbody>();
+			if (ignoredPlayerBody)
+			{
+				break;
+			}
+		}
+
+		Elevate::PhysicsHit hit;
+		if (!Elevate::PhysicsSystem::Get().Raycast(origin, direction, glm::max(m_shotRange, 0.0f), hit, ignoredPlayerBody))
+		{
+			return;
+		}
+
+		const Elevate::GameObject* hitObject = nullptr;
+		if (hit.rigidbody)
+		{
+			// Rigidbody currently exposes no owner pointer, so resolve by position.
+			const glm::vec3 hitBodyPos = hit.rigidbody->GetPosition();
+			float bestDistance = 0.35f;
+			const auto roots = scene->GetRootObjects();
+			std::vector<std::shared_ptr<Elevate::GameObject>> stack;
+			stack.reserve(roots.size());
+			for (const auto& root : roots)
+			{
+				if (root)
+				{
+					stack.push_back(root.ToShared());
+				}
+			}
+
+			while (!stack.empty())
+			{
+				auto current = stack.back();
+				stack.pop_back();
+				if (!current)
+				{
+					continue;
+				}
+
+				const auto* body = current->GetComponent<Elevate::Rigidbody>();
+				if (body == hit.rigidbody)
+				{
+					hitObject = current.get();
+					break;
+				}
+				if (body)
+				{
+					const float d = glm::length(current->GetTransform().GetPosition() - hitBodyPos);
+					if (d < bestDistance)
+					{
+						bestDistance = d;
+						hitObject = current.get();
+					}
+				}
+
+				for (const auto& child : current->GetChilds())
+				{
+					if (child)
+					{
+						stack.push_back(child.ToShared());
+					}
+				}
+			}
+		}
+
+		if (!hitObject)
+		{
+			// Fallback: allow non-physics targets too by using hit position.
+			float bestDistance = 0.75f;
+			const auto roots = scene->GetRootObjects();
+			std::vector<std::shared_ptr<Elevate::GameObject>> stack;
+			for (const auto& root : roots)
+			{
+				if (root)
+				{
+					stack.push_back(root.ToShared());
+				}
+			}
+			while (!stack.empty())
+			{
+				auto current = stack.back();
+				stack.pop_back();
+				if (!current)
+				{
+					continue;
+				}
+
+				if (auto* target = current->GetComponent<DestructibleTarget>())
+				{
+					const float d = glm::length(current->GetTransform().GetPosition() - hit.position);
+					if (d < bestDistance)
+					{
+						bestDistance = d;
+						hitObject = current.get();
+					}
+				}
+
+				for (const auto& child : current->GetChilds())
+				{
+					if (child)
+					{
+						stack.push_back(child.ToShared());
+					}
+				}
+			}
+		}
+
+		if (!hitObject)
+		{
+			return;
+		}
+
+#ifdef EE_USES_WWISE
+		if (auto hitEvent = m_hitmarkerEvent.ToShared(); hitEvent && hitEvent->IsValid())
+		{
+			auto follower = m_follower.ToShared();
+			Elevate::IAudioObject* emitter = follower ? static_cast<Elevate::IAudioObject*>(follower.get()) : static_cast<Elevate::IAudioObject*>(gameObject);
+			if (hitEvent->GetEventId() != 0)
+			{
+				Elevate::SoundEngine::PostEvent(hitEvent->GetEventId(), emitter);
+			}
+			else
+			{
+				Elevate::SoundEngine::PostEvent(hitEvent->GetEventName().c_str(), emitter);
+			}
+		}
+#endif
+
+		if (auto* target = const_cast<Elevate::GameObject*>(hitObject)->GetComponent<DestructibleTarget>())
+		{
+			const float remaining = target->ApplyDamage(m_shotDamage);
+			Elevate::CoreLogger::Trace("Hit '{}' for {} damage ({} hp left)", hitObject->GetName(), m_shotDamage, remaining);
+		}
+		else
+		{
+			Elevate::CoreLogger::Trace("Hit '{}' (no DestructibleTarget)", hitObject->GetName());
+		}
+	}
+
 	void FirstPersonCamera::UpdateWeaponRecoil(float deltaTime)
 	{
 		const float dt = glm::clamp(deltaTime, 0.0f, 0.05f);
@@ -229,6 +396,8 @@ namespace Sandbox
 		{
 			m_recoilVelocity += m_recoilImpulse;
 			m_recoilSideSign = -m_recoilSideSign;
+
+			TryFireShot();
 
 #ifdef EE_USES_WWISE
 			if (auto shotEvent = m_shotEvent.ToShared(); shotEvent && shotEvent->IsValid())
@@ -437,10 +606,12 @@ namespace Sandbox
 		const glm::vec3 targetPos = camPos + QuatRotate(camRot, blendedOffset);
 		const Quat targetRot = NormalizeQuat(QuatMul(camRot, offsetRot));
 
-		const float dt = std::max(0.0f, Elevate::Time::GetDeltaTime());
+		const float dt = glm::clamp(Elevate::Time::GetDeltaTime(), 0.0f, 0.05f);
 		// Exponential smoothing: framerate-independent and snappy for a light pistol (Glock-like).
-		const float t = 1.0f - std::exp(-m_followSpeed * dt);
-		const float clampedT = glm::clamp(t, 0.0f, 1.0f);
+		const float speed = glm::max(m_followSpeed, 0.0f);
+		const float posT = glm::clamp(1.0f - std::exp(-speed * dt), 0.0f, 1.0f);
+		// Follow rotation slightly faster than position to avoid a floaty/jittery feel.
+		const float rotT = glm::clamp(1.0f - std::exp(-speed * 1.75f * dt), 0.0f, 1.0f);
 
 		if (!m_hasSmoothedFollowPose)
 		{
@@ -450,18 +621,28 @@ namespace Sandbox
 		}
 		else
 		{
-			m_smoothedFollowPos = glm::mix(m_smoothedFollowPos, targetPos, clampedT);
-			m_smoothedFollowRot = PackQuat(NlerpQuat(UnpackQuat(m_smoothedFollowRot), targetRot, clampedT));
+			m_smoothedFollowPos = glm::mix(m_smoothedFollowPos, targetPos, posT);
+			const Quat smoothedRot = NlerpQuat(UnpackQuat(m_smoothedFollowRot), targetRot, rotT);
+
+			// Cap how far the smoothed weapon can lag behind its target pose. Fast
+			// yaw turns otherwise leave the gun almost horizontal. Only the lag
+			// introduced by smoothing is clamped (authored offset stays intact).
+			const Quat lagFromTarget = NormalizeQuat(QuatMul(QuatInverseUnit(targetRot), smoothedRot));
+			const float maxLagRad = glm::radians(glm::max(m_maxFollowAngleDeg, 0.0f));
+			const Quat clampedLag = ClampRotationAngle(lagFromTarget, maxLagRad);
+			m_smoothedFollowRot = PackQuat(NormalizeQuat(QuatMul(targetRot, clampedLag)));
 		}
 
-		// Cap how far the smoothed weapon can lag behind its target pose. Fast
-		// yaw turns otherwise leave the gun almost horizontal. The authored
-		// camera/weapon offset is already in targetRot, so only the deviation
-		// introduced by smoothing is clamped.
+		// Snap tiny residual motion to avoid visible micro-jitter when nearly settled.
 		const Quat followRot = UnpackQuat(m_smoothedFollowRot);
-		const Quat lagFromTarget = NormalizeQuat(QuatMul(QuatInverseUnit(targetRot), followRot));
-		const Quat clampedLag = ClampRotationAngle(lagFromTarget, glm::radians(glm::max(m_maxFollowAngleDeg, 0.0f)));
-		m_smoothedFollowRot = PackQuat(NormalizeQuat(QuatMul(targetRot, clampedLag)));
+		const float followDot = followRot.w * targetRot.w + followRot.x * targetRot.x + followRot.y * targetRot.y + followRot.z * targetRot.z;
+		const float rotError = 2.0f * std::acos(glm::clamp(std::abs(followDot), -1.0f, 1.0f));
+		const float posError = glm::length(targetPos - m_smoothedFollowPos);
+		if (rotError < glm::radians(0.05f) && posError < 0.0005f)
+		{
+			m_smoothedFollowPos = targetPos;
+			m_smoothedFollowRot = PackQuat(targetRot);
+		}
 
 		const glm::vec3 currentScale = followerTransform.GetScale();
 		glm::vec3 outputPos = m_smoothedFollowPos;
@@ -477,13 +658,13 @@ namespace Sandbox
 			// Fade the side kick while aiming; at ADS it reads as sliding, not recoil.
 			const Quat recoilLocal =
 				QuatFromEulerDegrees(glm::vec3(m_recoilRotationKick * m_recoil * adsScale, 0.0f, m_recoilSideKick * m_recoil * m_recoilSideSign * hipAmount));
-			// The pistol mesh is yawed 180°, so conjugate the kick into body space.
+			// The pistol mesh is yawed 180 deg, so conjugate the kick into body space.
 			const Quat recoilInBodySpace = NormalizeQuat(QuatMul(QuatMul(camRot, recoilLocal), QuatInverseUnit(camRot)));
 			outputRot = NormalizeQuat(QuatMul(recoilInBodySpace, outputRot));
 		}
 
 		follower->SetPosition(outputPos);
 		follower->SetRotationQuat(outputRot);
-		follower->SetScale(glm::mix(currentScale, m_followerScaleOffset, clampedT));
+		follower->SetScale(glm::mix(currentScale, m_followerScaleOffset, posT));
 	}
 }

@@ -58,6 +58,10 @@ export namespace Elevate
 			float distance, PhysicsHit& outHit, const IPhysicsRigidbody* ignoredBody = nullptr, const IPhysicsRigidbody* ignoredBody2 = nullptr,
 			const IPhysicsRigidbody* ignoredBody3 = nullptr, float minNormalY = -2.0f, float maxNormalY = 2.0f) = 0;
 
+		virtual bool Raycast(const glm::vec3& origin, const glm::vec3& direction, float distance, PhysicsHit& outHit,
+			const IPhysicsRigidbody* ignoredBody = nullptr, const IPhysicsRigidbody* ignoredBody2 = nullptr,
+			const IPhysicsRigidbody* ignoredBody3 = nullptr) = 0;
+
 	protected:
 		static PhysicsSystem* s_Instance;
 

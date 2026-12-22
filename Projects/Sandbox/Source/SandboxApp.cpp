@@ -8,12 +8,12 @@
 
 #include "FirstPerson/FirstPersonCamera.h"
 #include "FirstPerson/FirstPersonController.h"
+#include "FirstPerson/DestructibleTarget.h"
 
 #include <ElevateEngine.h>
 
 #ifdef EE_USES_WWISE
 import Elevate.Audio.Wwise.SoundEngine;
-import Elevate.Audio.Wwise.AkBank;
 import Elevate.Audio.Wwise.AkEventEmitter;
 import Elevate.Audio.Wwise.WwiseEventAsset;
 import Elevate.Audio.Wwise.WwiseSoundBankAsset;
@@ -39,25 +39,18 @@ public:
 	{
 		// The saved scene is the source of truth for the sandbox: it contains the
 		// player/weapon hierarchy and the backpack with its imported textures.
-		// Module-interface registrars are not guaranteed to be emitted unless the
-		// type is ODR-used, so force the component types used by the scene.
-		Elevate::SphereCollider::EnsureTypeRegistration();
+		// Module-interface registrars can be stripped when not ODR-used.
+		// Reference them once so their reflection/component factories are linked.
+		Elevate::TypeRegistry::EnsureRegistered<Elevate::SphereCollider
 #ifdef EE_USES_WWISE
-		Elevate::AkEventEmitter::EnsureTypeRegistration();
-		Elevate::WwiseEventAsset::EnsureTypeRegistration();
-		Elevate::WwiseSoundBankAsset::EnsureTypeRegistration();
+			,
+			Elevate::AkEventEmitter, Elevate::WwiseEventAsset, Elevate::WwiseSoundBankAsset
 #endif
+			>();
 
 		const auto scenePath = Elevate::PathResolver::Resolve("content://MyTestScene.eescene");
 		if (Elevate::SceneSerializer::LoadFromFile(scenePath.string(), *m_scene))
 		{
-#ifdef EE_USES_WWISE
-			// Init.bnk is loaded by the engine; the saved scene only contains emitters.
-			auto audio = Elevate::GameObject::Create("Audio", m_scene);
-			auto& globalBank = audio->AddComponent<Elevate::AkBank>();
-			globalBank.SetBankName("Global");
-#endif
-
 			SceneLayer::OnAttach();
 			return;
 		}
@@ -159,13 +152,6 @@ public:
 		auto playerCamera = Elevate::GameObject::Create("Player Camera", m_scene, player);
 		playerCamera->AddComponent<Sandbox::FirstPersonCamera>();
 
-#ifdef EE_USES_WWISE
-		// Load Wwise sound banks used by this scene (Init.bnk is loaded by the engine).
-		auto audio = Elevate::GameObject::Create("Audio", m_scene);
-		auto& globalBank = audio->AddComponent<Elevate::AkBank>();
-		globalBank.SetBankName("Global");
-#endif
-
 		SceneLayer::OnAttach();
 	}
 
@@ -200,9 +186,6 @@ class SandboxApp : public Elevate::Application
 public:
 	SandboxApp()
 	{
-#ifdef EE_USES_WWISE
-		Elevate::SoundEngine::SetImplementation(new Elevate::WwiseSoundEngine());
-#endif
 	}
 	~SandboxApp() = default;
 

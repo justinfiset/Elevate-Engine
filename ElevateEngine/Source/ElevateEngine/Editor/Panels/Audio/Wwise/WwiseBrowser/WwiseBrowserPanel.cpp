@@ -35,7 +35,7 @@ namespace Elevate::Editor
 		EditorPanel::OnImGuiRender();
 
 		// todo : prevent from being fetched each frame and only update when there is a refresh.
-		WwiseSoundEngine* wwiseEngine = WwiseSoundEngine::Get();
+		Audio::Wwise::WwiseSoundEngine* wwiseEngine = Audio::Wwise::WwiseSoundEngine::Get();
 		if (!wwiseEngine) // Protection in case the SoundEngine is misssconfigured
 		{
 			return;
@@ -267,7 +267,7 @@ namespace Elevate::Editor
 				ImGui::SeparatorText("SoundBank");
 				if (ImGui::MenuItem("Load SoundBank"))
 				{
-					if (WwiseSoundEngine* wwiseEngine = WwiseSoundEngine::Get())
+					if (Audio::Wwise::WwiseSoundEngine* wwiseEngine = Audio::Wwise::WwiseSoundEngine::Get())
 					{
 						wwiseEngine->LoadBank(item->Name + ".bnk");
 					}

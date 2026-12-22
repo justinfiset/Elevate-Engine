@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" SchemaVersion="133">
+<WwiseDocument Type="WorkUnit" ID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" SchemaVersion="139">
 	<Events>
 		<WorkUnit Name="Default Work Unit" ID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}" PersistMode="Standalone">
 			<ChildrenList>
@@ -13,16 +13,6 @@
 											<ReferenceList>
 												<Reference Name="Target">
 													<ObjectRef Name="Pistol_Shoot" ID="{D029B710-C3B6-4761-8C82-88E9FBAAAB67}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
-												</Reference>
-											</ReferenceList>
-										</Action>
-										<Action Name="" ID="{D3E066C3-32A5-46BC-95FD-B415BEEEF515}" ShortID="520663354">
-											<PropertyList>
-												<Property Name="ActionType" Type="int16" Value="41"/>
-											</PropertyList>
-											<ReferenceList>
-												<Reference Name="Target">
-													<ObjectRef Name="Play_Impact_Metal_Cinematic" ID="{1E97DD8B-46C0-4E0A-A4F8-14A24AAF02DB}" WorkUnitID="{4C8C5A4C-B46D-41E9-BF99-B227CD8602A6}"/>
 												</Reference>
 											</ReferenceList>
 										</Action>
@@ -82,12 +72,12 @@
 				</Folder>
 				<Folder Name="Footsteps" ID="{590DBA6F-A84D-4DFE-A4DC-8F4EAB8BC837}" ShortID="146626197">
 					<ChildrenList>
-						<Event Name="Play_Footstep_Wood" ID="{ABF2157F-AEE2-40F7-80CA-8A782E928CA4}">
+						<Event Name="Play_Footstep_Stone" ID="{739CBDBC-E3F3-4329-961E-B95953269E25}">
 							<ChildrenList>
-								<Action Name="" ID="{BB67DB37-371A-4BF2-8898-DC5F9B8E9015}" ShortID="636118247">
+								<Action Name="" ID="{E9E679E9-0C24-4A17-BF52-5778BD82F3E5}" ShortID="996775202">
 									<ReferenceList>
 										<Reference Name="Target">
-											<ObjectRef Name="Wood" ID="{AA7BA072-BD27-4DC3-A447-230CAAD75F6B}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
+											<ObjectRef Name="Stone" ID="{4DEDB742-7F4A-44D9-A4E3-59B89A3EDA15}" WorkUnitID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}"/>
 										</Reference>
 									</ReferenceList>
 								</Action>

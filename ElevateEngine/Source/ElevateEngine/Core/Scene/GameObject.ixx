@@ -69,6 +69,10 @@ export namespace Elevate
 		TypeLayout GetLayout() const override;
 
 		void SetParent(const std::weak_ptr<GameObject>& parent, ReparentMode mode = ReparentMode::KeepWorldTransform);
+		std::shared_ptr<GameObject> GetParent() const
+		{
+			return m_parent.lock();
+		}
 		void Destroy();
 		void RemoveChild(const EEObjectPtr<GameObject>& child);
 

@@ -24,12 +24,14 @@ namespace Elevate
 		WwiseProjectDBDataSource(const std::string& rootOutputPath, const std::string& platform) : m_rootOutputPath(rootOutputPath), m_platform(platform)
 		{
 		}
+
 		~WwiseProjectDBDataSource() = default;
 
 		virtual void InitializeSource() override
 		{
 			RefreshSource();
 		}
+
 		virtual void RefreshSource() override
 		{
 			m_treeRoot.reset(new WwiseItem());
@@ -41,7 +43,7 @@ namespace Elevate
 				return;
 			}
 
-			Init(m_rootOutputPath.c_str(), m_platform.c_str());
+			Wwise_ProjectDB_Init(m_rootOutputPath.c_str(), m_platform.c_str());
 
 			PopulateSoundbanks(); // This also populates the events
 
@@ -59,11 +61,11 @@ namespace Elevate
 	protected:
 		void PopulateSoundbanks()
 		{
-			uint32_t count = (uint32_t)GetSoundBankCount();
-			void* arr = (void*)GetAllSoundBanksRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetSoundBankCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllSoundBanksRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const ::WwiseCRefSoundBank* ref = GetSoundBankRefIndex(arr, i);
+				const ::WwiseCRefSoundBank* ref = Wwise_ProjectDB_GetSoundBankRefIndex(arr, i);
 				if (ref)
 				{
 					WwiseSoundbankPtr item = WwiseSoundbank::Create();
@@ -80,7 +82,7 @@ namespace Elevate
 					PopulateEvents(ref);
 				}
 			}
-			DeleteSoundBanksArrayRef(arr);
+			Wwise_ProjectDB_DeleteSoundBanksArrayRef(arr);
 		}
 
 		void PopulateEvents(const WwiseCRefSoundBank* bnkRef)
@@ -89,7 +91,7 @@ namespace Elevate
 			void* arr = (void*)bnkRef->events;
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const ::WwiseCRefEvent* ref = GetEvent(arr, i);
+				const ::WwiseCRefEvent* ref = Wwise_ProjectDB_GetEvent(arr, i);
 				if (ref)
 				{
 					WwiseEventPtr item = WwiseEvent::Create();
@@ -108,11 +110,11 @@ namespace Elevate
 
 		void PopulateSwitchGroups()
 		{
-			uint32_t count = (uint32_t)GetSwitchGroupCount();
-			void* arr = (void*)GetAllSwitchGroupRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetSwitchGroupCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllSwitchGroupRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefGroup* ref = GetStateGroup(arr, i);
+				const WwiseCRefGroup* ref = Wwise_ProjectDB_GetStateGroup(arr, i);
 				if (ref)
 				{
 					WwiseSwitchGroupPtr item = WwiseSwitchGroup::Create();
@@ -123,16 +125,16 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteSwitchGroupArrayRef(arr);
+			Wwise_ProjectDB_DeleteSwitchGroupArrayRef(arr);
 		}
 
 		void PopulateSwitches()
 		{
-			uint32_t count = (uint32_t)GetSwitchCount();
-			void* arr = (void*)GetAllSwitchRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetSwitchCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllSwitchRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefSwitch* ref = GetSwitch(arr, i);
+				const WwiseCRefSwitch* ref = Wwise_ProjectDB_GetSwitch(arr, i);
 				if (ref)
 				{
 					WwiseSwitchPtr item = WwiseSwitch::Create();
@@ -144,16 +146,16 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteStateArrayRef(arr);
+			Wwise_ProjectDB_DeleteStateArrayRef(arr);
 		}
 
 		void PopulateStateGroups()
 		{
-			uint32_t count = (uint32_t)GetStateGroupCount();
-			void* arr = (void*)GetAllStateGroupRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetStateGroupCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllStateGroupRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefGroup* ref = GetStateGroup(arr, i);
+				const WwiseCRefGroup* ref = Wwise_ProjectDB_GetStateGroup(arr, i);
 				if (ref)
 				{
 					WwiseStateGroupPtr item = WwiseStateGroup::Create();
@@ -164,16 +166,16 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteStateGroupArrayRef(arr);
+			Wwise_ProjectDB_DeleteStateGroupArrayRef(arr);
 		}
 
 		void PopulateStates()
 		{
-			uint32_t count = (uint32_t)GetStateCount();
-			void* arr = (void*)GetAllStateRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetStateCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllStateRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefState* ref = GetState(arr, i);
+				const WwiseCRefState* ref = Wwise_ProjectDB_GetState(arr, i);
 				if (ref)
 				{
 					WwiseStatePtr item = WwiseState::Create();
@@ -185,36 +187,36 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteStateArrayRef(arr);
+			Wwise_ProjectDB_DeleteStateArrayRef(arr);
 		}
 
 		void PopulateGameParameters()
 		{
-			uint32_t count = (uint32_t)GetGameParameterCount();
-			void* arr = (void*)GetAllGameParameterRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetGameParameterCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllGameParameterRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefGameParameter* ref = GetGameParameter(arr, i);
+				const WwiseCRefGameParameter* ref = Wwise_ProjectDB_GetGameParameter(arr, i);
 				if (ref)
 				{
 					WwiseGameParameterPtr item = WwiseGameParameter::Create();
-					item->Name = std::string(GetGameParameterName((void*)ref));
-					item->Path = GetGameParameterPath((void*)ref);
-					item->ShortID = (uint32_t)GetGameParameterShortId((void*)ref);
-					item->GUID = GetGameParameterGuid((void*)ref)->Guid.ToString();
+					item->Name = std::string(Wwise_ProjectDB_GetGameParameterName((void*)ref));
+					item->Path = Wwise_ProjectDB_GetGameParameterPath((void*)ref);
+					item->ShortID = (uint32_t)Wwise_ProjectDB_GetGameParameterShortId((void*)ref);
+					item->GUID = Wwise_ProjectDB_GetGameParameterGuid((void*)ref)->Guid.ToString();
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteGameParameterArrayRef(arr);
+			Wwise_ProjectDB_DeleteGameParameterArrayRef(arr);
 		}
 
 		void PopulateBusses()
 		{
-			uint32_t count = (uint32_t)GetBusCount();
-			void* arr = (void*)GetAllBusRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetBusCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllBusRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefBus* ref = GetBus(arr, i);
+				const WwiseCRefBus* ref = Wwise_ProjectDB_GetBus(arr, i);
 				if (ref)
 				{
 					WwiseBusPtr item = WwiseBus::Create();
@@ -225,16 +227,16 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteBusArrayRef(arr);
+			Wwise_ProjectDB_DeleteBusArrayRef(arr);
 		}
 
 		void PopulateAuxBusses()
 		{
-			uint32_t count = (uint32_t)GetAuxBusCount();
-			void* arr = (void*)GetAllAuxBusRef();
+			uint32_t count = (uint32_t)Wwise_ProjectDB_GetAuxBusCount();
+			void* arr = (void*)Wwise_ProjectDB_GetAllAuxBusRef();
 			for (uint32_t i = 0; i < count; i++)
 			{
-				const WwiseCRefAuxBus* ref = GetAuxBus(arr, i);
+				const WwiseCRefAuxBus* ref = Wwise_ProjectDB_GetAuxBus(arr, i);
 				if (ref)
 				{
 					WwiseAuxBusPtr item = WwiseAuxBus::Create();
@@ -245,7 +247,7 @@ namespace Elevate
 					m_treeRoot->AddChildren(item);
 				}
 			}
-			DeleteAuxBusArrayRef(arr);
+			Wwise_ProjectDB_DeleteAuxBusArrayRef(arr);
 		}
 
 	private:

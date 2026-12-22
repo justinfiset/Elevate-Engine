@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" SchemaVersion="133">
+<WwiseDocument Type="WorkUnit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" SchemaVersion="139">
 	<Containers>
 		<WorkUnit Name="Default Work Unit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" PersistMode="Standalone">
 			<ChildrenList>
@@ -327,138 +327,15 @@
 						</Sound>
 						<Folder Name="Footsteps" ID="{AD78E0E1-2BE8-466B-A038-EA92BC2C1114}" ShortID="313921590">
 							<ChildrenList>
-								<Sound Name="gravel" ID="{AB3AA98C-C353-4CFA-98C2-5E113CC429F3}" ShortID="353413340">
-									<ReferenceList>
-										<Reference Name="Conversion">
-											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-										</Reference>
-										<Reference Name="OutputBus">
-											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-										</Reference>
-									</ReferenceList>
-									<ChildrenList>
-										<AudioFileSource Name="gravel" ID="{88ED4FDA-E336-489B-ABFF-FDD366FBACCC}">
-											<Language>SFX</Language>
-											<AudioFile>gravel.wav</AudioFile>
-											<MediaIDList>
-												<MediaID ID="604314691"/>
-											</MediaIDList>
-										</AudioFileSource>
-									</ChildrenList>
-									<ActiveSourceList>
-										<ActiveSource Name="gravel" ID="{88ED4FDA-E336-489B-ABFF-FDD366FBACCC}" Platform="Linked"/>
-									</ActiveSourceList>
-								</Sound>
-								<Sound Name="leaves01" ID="{1480FE04-04BE-4508-ACD0-1D8F564EE513}" ShortID="809042187">
-									<ReferenceList>
-										<Reference Name="Conversion">
-											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-										</Reference>
-										<Reference Name="OutputBus">
-											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-										</Reference>
-									</ReferenceList>
-									<ChildrenList>
-										<AudioFileSource Name="leaves01" ID="{4EDB14F8-D5D0-4C59-89AE-3DB50F1DC59C}">
-											<Language>SFX</Language>
-											<AudioFile>leaves01.wav</AudioFile>
-											<MediaIDList>
-												<MediaID ID="836817787"/>
-											</MediaIDList>
-										</AudioFileSource>
-									</ChildrenList>
-									<ActiveSourceList>
-										<ActiveSource Name="leaves01" ID="{4EDB14F8-D5D0-4C59-89AE-3DB50F1DC59C}" Platform="Linked"/>
-									</ActiveSourceList>
-								</Sound>
-								<Sound Name="leaves02" ID="{AFF81942-DEE6-4C99-BB26-4C13CE9844A9}" ShortID="308684729">
-									<ReferenceList>
-										<Reference Name="Conversion">
-											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-										</Reference>
-										<Reference Name="OutputBus">
-											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-										</Reference>
-									</ReferenceList>
-									<ChildrenList>
-										<AudioFileSource Name="leaves02" ID="{1D716D08-E1AA-4D81-887E-DC1299A8B083}">
-											<Language>SFX</Language>
-											<AudioFile>leaves02.wav</AudioFile>
-											<MediaIDList>
-												<MediaID ID="560707736"/>
-											</MediaIDList>
-										</AudioFileSource>
-									</ChildrenList>
-									<ActiveSourceList>
-										<ActiveSource Name="leaves02" ID="{1D716D08-E1AA-4D81-887E-DC1299A8B083}" Platform="Linked"/>
-									</ActiveSourceList>
-								</Sound>
-								<Sound Name="mud02" ID="{BD059C71-21B5-472F-B30A-1736F7A042DA}" ShortID="1070074627">
-									<ReferenceList>
-										<Reference Name="Conversion">
-											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-										</Reference>
-										<Reference Name="OutputBus">
-											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-										</Reference>
-									</ReferenceList>
-									<ChildrenList>
-										<AudioFileSource Name="mud02" ID="{19C957C1-FCE0-4160-BFE6-2FE5FAF50260}">
-											<Language>SFX</Language>
-											<AudioFile>mud02.wav</AudioFile>
-											<MediaIDList>
-												<MediaID ID="781049491"/>
-											</MediaIDList>
-										</AudioFileSource>
-									</ChildrenList>
-									<ActiveSourceList>
-										<ActiveSource Name="mud02" ID="{19C957C1-FCE0-4160-BFE6-2FE5FAF50260}" Platform="Linked"/>
-									</ActiveSourceList>
-								</Sound>
-								<Sound Name="stone01" ID="{13112592-4E7B-411A-AA73-1E528CDD9436}" ShortID="862163796">
-									<ReferenceList>
-										<Reference Name="Conversion">
-											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-										</Reference>
-										<Reference Name="OutputBus">
-											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-										</Reference>
-									</ReferenceList>
-									<ChildrenList>
-										<AudioFileSource Name="stone01" ID="{186F1BFC-F3A2-45F5-9EAD-7BF6E9E58C7B}">
-											<Language>SFX</Language>
-											<AudioFile>stone01.wav</AudioFile>
-											<MediaIDList>
-												<MediaID ID="527897305"/>
-											</MediaIDList>
-										</AudioFileSource>
-									</ChildrenList>
-									<ActiveSourceList>
-										<ActiveSource Name="stone01" ID="{186F1BFC-F3A2-45F5-9EAD-7BF6E9E58C7B}" Platform="Linked"/>
-									</ActiveSourceList>
-								</Sound>
-								<RandomSequenceContainer Name="Wood" ID="{AA7BA072-BD27-4DC3-A447-230CAAD75F6B}" ShortID="383334709">
+								<RandomSequenceContainer Name="Stone" ID="{4DEDB742-7F4A-44D9-A4E3-59B89A3EDA15}" ShortID="1026562267">
 									<PropertyList>
-										<Property Name="Pitch" Type="int32">
-											<ModifierList>
-												<ModifierInfo>
-													<Modifier Name="" ID="{7436D342-B560-419A-A73C-9262BF922066}">
-														<PropertyList>
-															<Property Name="Enabled" Type="bool" Value="True"/>
-															<Property Name="Max" Type="Real64" Value="25"/>
-															<Property Name="Min" Type="Real64" Value="-75"/>
-														</PropertyList>
-													</Modifier>
-												</ModifierInfo>
-											</ModifierList>
-										</Property>
 										<Property Name="Volume" Type="Real64">
 											<ModifierList>
 												<ModifierInfo>
-													<Modifier Name="" ID="{64FA47B0-3BEC-4A80-BBCF-5E0DE3014695}">
+													<Modifier Name="" ID="{533C9854-DFAB-438D-9EF5-BD93DD98C4BA}">
 														<PropertyList>
 															<Property Name="Enabled" Type="bool" Value="True"/>
-															<Property Name="Max" Type="Real64" Value="8"/>
+															<Property Name="Max" Type="Real64" Value="2"/>
 															<Property Name="Min" Type="Real64" Value="-2"/>
 														</PropertyList>
 													</Modifier>
@@ -475,7 +352,7 @@
 										</Reference>
 									</ReferenceList>
 									<ChildrenList>
-										<Sound Name="wood01" ID="{792880D6-AA4E-4E8A-B454-9DBE92BB972A}" ShortID="500695967">
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_01" ID="{E3B7485E-E5F4-449E-96E2-465C6DCA2BA8}" ShortID="841508334">
 											<ReferenceList>
 												<Reference Name="Conversion">
 													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
@@ -485,24 +362,25 @@
 												</Reference>
 											</ReferenceList>
 											<ChildrenList>
-												<AudioFileSource Name="wood01" ID="{0AF9AEF5-E7AE-4755-BD7F-3615FAD1A807}">
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{44ADA4F6-010C-41A7-93C1-4562E35FD70A}">
 													<PropertyList>
-														<Property Name="FadeInDuration" Type="Real64" Value="0.0119520412899059"/>
-														<Property Name="FadeOutDuration" Type="Real64" Value="0.123628927092464"/>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.118780971628375"/>
 														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="0.99479063738764"/>
+														<Property Name="TrimEnd" Type="Real64" Value="1.75696864166653"/>
 													</PropertyList>
 													<Language>SFX</Language>
-													<AudioFile>wood01.wav</AudioFile>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
 													<MediaIDList>
-														<MediaID ID="455815554"/>
+														<MediaID ID="562315770"/>
 													</MediaIDList>
 												</AudioFileSource>
 											</ChildrenList>
 											<ActiveSourceList>
-												<ActiveSource Name="wood01" ID="{0AF9AEF5-E7AE-4755-BD7F-3615FAD1A807}" Platform="Linked"/>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{44ADA4F6-010C-41A7-93C1-4562E35FD70A}" Platform="Linked"/>
 											</ActiveSourceList>
 										</Sound>
-										<Sound Name="wood02" ID="{401380F5-6AE7-4EF1-B8C5-1C04D934BAF5}" ShortID="223176385">
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{DCC19F70-A0B8-4D1F-A47D-0ED23B8F9DE5}" ShortID="960841888">
 											<ReferenceList>
 												<Reference Name="Conversion">
 													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
@@ -512,24 +390,24 @@
 												</Reference>
 											</ReferenceList>
 											<ChildrenList>
-												<AudioFileSource Name="wood02" ID="{EDF3E9C2-459F-4313-80DC-F6D88248958A}">
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{0D5E2949-5355-4572-8DB8-054EF6E12A3F}">
 													<PropertyList>
-														<Property Name="FadeInDuration" Type="Real64" Value="0.0104580361286676"/>
-														<Property Name="FadeOutDuration" Type="Real64" Value="0.182268629671064"/>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.0989841430236456"/>
 														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimEnd" Type="Real64" Value="0.455327160905591"/>
 													</PropertyList>
 													<Language>SFX</Language>
-													<AudioFile>wood02.wav</AudioFile>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
 													<MediaIDList>
-														<MediaID ID="192879512"/>
+														<MediaID ID="857784207"/>
 													</MediaIDList>
 												</AudioFileSource>
 											</ChildrenList>
 											<ActiveSourceList>
-												<ActiveSource Name="wood02" ID="{EDF3E9C2-459F-4313-80DC-F6D88248958A}" Platform="Linked"/>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{0D5E2949-5355-4572-8DB8-054EF6E12A3F}" Platform="Linked"/>
 											</ActiveSourceList>
 										</Sound>
-										<Sound Name="wood03" ID="{80D11AA9-0323-4205-95BE-6782CA782340}" ShortID="590496020">
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_04" ID="{63F42EBB-174E-48E4-8D57-79CEB5B97A3E}" ShortID="437450642">
 											<ReferenceList>
 												<Reference Name="Conversion">
 													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
@@ -539,21 +417,77 @@
 												</Reference>
 											</ReferenceList>
 											<ChildrenList>
-												<AudioFileSource Name="wood03" ID="{3F8961D3-61A6-4B2D-A1A9-2329D7CD3291}">
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{902A548E-AE42-4106-88C8-7B08B6F8D414}">
 													<PropertyList>
-														<Property Name="FadeInDuration" Type="Real64" Value="0.0260424003166246"/>
-														<Property Name="FadeOutDuration" Type="Real64" Value="0.218657889450905"/>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.143527007384286"/>
 														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="5.96379461717465"/>
 													</PropertyList>
 													<Language>SFX</Language>
-													<AudioFile>wood03.wav</AudioFile>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
 													<MediaIDList>
-														<MediaID ID="543548417"/>
+														<MediaID ID="689713534"/>
 													</MediaIDList>
 												</AudioFileSource>
 											</ChildrenList>
 											<ActiveSourceList>
-												<ActiveSource Name="wood03" ID="{3F8961D3-61A6-4B2D-A1A9-2329D7CD3291}" Platform="Linked"/>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{902A548E-AE42-4106-88C8-7B08B6F8D414}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_03" ID="{BB80B6AA-132B-446A-83CD-95FAD1770EEC}" ShortID="919179035">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{3A3DA81E-5D66-4E0E-8D46-D79C9D5BF84B}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.341495293431577"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="3.38525769140868"/>
+														<Property Name="TrimEnd" Type="Real64" Value="4.3355055674325"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="679623684"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{3A3DA81E-5D66-4E0E-8D46-D79C9D5BF84B}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_02" ID="{CA85142F-D90E-4518-AEA7-3232CACBF273}" ShortID="168838521">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{59433829-2511-42C3-972D-6647BABBEC9E}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.217765114652021"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="2.13805748931075"/>
+														<Property Name="TrimEnd" Type="Real64" Value="3.02891487952038"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="481437349"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{59433829-2511-42C3-972D-6647BABBEC9E}" Platform="Linked"/>
 											</ActiveSourceList>
 										</Sound>
 									</ChildrenList>

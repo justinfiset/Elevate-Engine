@@ -1,0 +1,26 @@
+Event	ID	Name			Wwise Object Path	Notes
+	80894466	Play_Pistol_Shot			\Default Work Unit\Weapon\Pistol\Play_Pistol_Shot	
+	297534298	Play_Footstep_Stone			\Default Work Unit\Footsteps\Play_Footstep_Stone	
+	716304187	Play_Pistol_Cartridge_On_Concrete			\Default Work Unit\Weapon\Pistol\Play_Pistol_Cartridge_On_Concrete	
+	1382237661	Play_Wind_Loop			\Default Work Unit\Ambience\Play_Wind_Loop	
+	1731259975	Play_Hitmarker			\Default Work Unit\Weapon\Impact\Play_Hitmarker	
+	2923073686	Play_Object_Destruction			\Default Work Unit\Destruction\Play_Object_Destruction	
+	3456241706	Play_Impact_Metal_Cinematic			\Default Work Unit\Weapon\Impact\Play_Impact_Metal_Cinematic	
+
+In Memory Audio	ID	Name	Audio source file		Wwise Object Path	Notes	Data Size
+	71487777	BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com	.cache\FA\{FA601C30-BEE1-6CA7-98BD-2A415FB5E4E2}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com		86766
+	77980341	universfield-punch-impact-hit-567196	.cache\33\{33A1DBD5-BB46-F8E5-5D77-28B25BA36D2E}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Impact\universfield-punch-impact-hit-567196		50972
+	190621959	BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com	.cache\92\{92BD0880-E222-4746-4DBD-65706C690A97}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com		85272
+	215983327	BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com	.cache\A2\{A20EB3C6-282E-38BC-F9CF-71DBCD63B691}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com		103204
+	247376425	794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99	.cache\6F\{6FB4E310-091C-EACC-FC55-F9EAC962C5B3}.wem		\Containers\Default Work Unit\SFX\Impacts\794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99		185120
+	351286594	BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com	.cache\75\{75B678B3-9AC4-F635-AD02-18254B69FD4F}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com		74812
+	383286214	gunshot-fx-metallic	.cache\E0\{E035DF7D-B98B-ECA4-5BDC-825261F52250}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Shooting\Pistol_Shoot\gunshot-fx-metallic		75188
+	481437349	813622__securesubset__footsteps-stone-rock-concrete-cement_02	.cache\97\{977F9CEE-225C-13D9-EA85-AD65634D7CBB}.wem		\Containers\Default Work Unit\SFX\Footsteps\Stone\813622__securesubset__footsteps-stone-rock-concrete-cement_02		85618
+	562315770	813622__securesubset__footsteps-stone-rock-concrete-cement_01	.cache\85\{85D3A097-1F71-CB28-C647-3E4B47C76491}.wem		\Containers\Default Work Unit\SFX\Footsteps\Stone\813622__securesubset__footsteps-stone-rock-concrete-cement_01		73264
+	600380441	hitmarker_noise	.cache\5D\{5D44F7AE-05CE-3CD4-F7F5-8A22B770CCCE}.wem		\Containers\Default Work Unit\SFX\Hitmarker\hitmarker_noise		78432
+	679623684	813622__securesubset__footsteps-stone-rock-concrete-cement_03	.cache\12\{125CB929-6853-258F-CE5B-0AA8D0791C37}.wem		\Containers\Default Work Unit\SFX\Footsteps\Stone\813622__securesubset__footsteps-stone-rock-concrete-cement_03		91320
+	689713534	813622__securesubset__footsteps-stone-rock-concrete-cement_04	.cache\64\{649A9A7C-9930-381F-67DB-DFEC7E237444}.wem		\Containers\Default Work Unit\SFX\Footsteps\Stone\813622__securesubset__footsteps-stone-rock-concrete-cement_04		71840
+	857784207	813622__securesubset__footsteps-stone-rock-concrete-cement	.cache\23\{23F53F52-770E-27DF-484C-A3BE1EA13B84}.wem		\Containers\Default Work Unit\SFX\Footsteps\Stone\813622__securesubset__footsteps-stone-rock-concrete-cement		43808
+	890483873	BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com	.cache\2D\{2DE27A6A-3D4F-074A-C634-43539871360A}.wem		\Containers\Default Work Unit\SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com		88260
+	891535628	wind_woosh_loop	.cache\0D\{0DED5539-6F2C-F1AE-B2F0-4A9C4D67B006}.wem		\Containers\Default Work Unit\Ambience\Wind\wind_woosh_loop		1144280
+

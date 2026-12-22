@@ -32,6 +32,7 @@ module Elevate.Editor.Panels.AnalyserPanel;
 import Elevate.Foundations.Shell;
 import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Enums;
+import Elevate.Foundations.Guid;
 // Core
 import Elevate.Core.Application;
 import Elevate.Core.Scene;

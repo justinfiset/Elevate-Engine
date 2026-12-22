@@ -274,6 +274,14 @@ export namespace Elevate
 			entry.traits[typeid(Trait)] = std::make_shared<Trait>(std::forward<Args>(args)...);
 		}
 
+		// Forces emission/linking of reflected type registrars for module-interface
+		// types that may otherwise be stripped when not directly ODR-used.
+		template <typename... T>
+		static void EnsureRegistered()
+		{
+			(T::EnsureTypeRegistration(), ...);
+		}
+
 		static std::unordered_map<std::type_index, Entry>& GetEntries()
 		{
 			static std::unordered_map<std::type_index, Entry> entries;

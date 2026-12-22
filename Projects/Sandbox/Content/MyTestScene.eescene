@@ -111,6 +111,10 @@
                 {
                     "type": "Rigidbody",
                     "properties": "{\"m_guid\":\"3af28333-d879-464f-b55e-f0fd15172300\",\"m_data\":{\"m_type\":2,\"m_gravity\":{\"x\":0.0,\"y\":-9.8100004196167,\"z\":0.0},\"m_force\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_velocity\":{\"x\":0.0,\"y\":0.0,\"z\":0.0},\"m_mass\":100.0,\"material\":{\"m_staticFriction\":0.0,\"m_dynamicFriction\":0.0,\"m_restitution\":1.0}}}"
+                },
+                {
+                    "type": "Destructible Target",
+                    "properties": "{\"m_guid\":\"31043fc5-17a3-4525-8536-9dc4285975fc\",\"m_health\":100.0,\"m_maxHealth\":100.0,\"m_destroyedEvent\":\"934f43d4-1e00-4ffd-ae35-26a37e321b5e\"}"
                 }
             ]
         },
@@ -200,7 +204,7 @@
             "components": [
                 {
                     "type": "First Person Controller",
-                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_aimSpeedMultiplier\":0.44999998807907104,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_analogDeadZone\":0.15000000596046448,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_fallResetY\":-20.0,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0,\"m_footstepEvent\":\"f1b173e9-7d3a-4920-8def-ee0556a7328f\"}"
+                    "properties": "{\"m_guid\":\"c7a75ad9-1bbc-47d6-b860-d5e52cfaeb4c\",\"m_moveSpeed\":4.5,\"m_sprintMultiplier\":1.850000023841858,\"m_crouchSpeedMultiplier\":0.550000011920929,\"m_aimSpeedMultiplier\":0.44999998807907104,\"m_jumpSpeed\":7.0,\"m_gravity\":-18.0,\"m_fallGravityMultiplier\":1.350000023841858,\"m_coyoteTime\":0.11999999731779099,\"m_jumpBufferTime\":0.11999999731779099,\"m_jumpCutMultiplier\":0.5,\"m_eyeHeight\":1.7000000476837158,\"m_crouchEyeHeight\":1.100000023841858,\"m_moveSmoothing\":0.07000000029802322,\"m_analogDeadZone\":0.15000000596046448,\"m_groundFrictionTime\":0.05000000074505806,\"m_airMoveSmoothing\":0.2199999988079071,\"m_airFrictionTime\":1.5,\"m_crouchSmoothing\":0.10000000149011612,\"m_capsuleRadius\":0.3499999940395355,\"m_capsuleHalfHeight\":0.5,\"m_skinWidth\":0.019999999552965164,\"m_minY\":1.7999999523162842,\"m_fallResetY\":-20.0,\"m_groundSnapDistance\":0.11999999731779099,\"m_maxSlopeAngle\":45.0,\"m_footstepEvent\":\"18b7c9ff-2a3f-4c76-9f8c-116dac4c3490\"}"
                 },
                 {
                     "type": "Capsule Collider",
@@ -291,7 +295,7 @@
             "components": [
                 {
                     "type": "First Person Camera",
-                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448,\"m_follower\":\"7040b8aa-193f-40d3-a1a8-0f9538eb3716\",\"m_followSpeed\":24.0,\"m_aimPositionOffset\":{\"x\":0.0,\"y\":-0.17000000178813934,\"z\":-0.6200000047683716},\"m_aimSpeed\":14.0,\"m_recoilPositionKick\":{\"x\":0.0,\"y\":0.012000000104308128,\"z\":0.054999999701976776},\"m_recoilRotationKick\":6.0,\"m_recoilSideKick\":0.800000011920929,\"m_cameraRecoilKick\":0.5,\"m_recoilStiffness\":650.0,\"m_recoilDamping\":36.0,\"m_recoilImpulse\":20.0,\"m_shotEvent\":\"f019e959-81f7-4890-b54c-cfd59d025777\"}"
+                    "properties": "{\"m_guid\":\"f261e9be-be4d-4be6-af25-42afe21d779b\",\"m_projectionMode\":0,\"m_projection\":{\"m_near\":0.10000000149011612,\"m_far\":120.0,\"m_FOV\":60.0},\"m_sensitivity\":0.20000000298023224,\"m_gamepadLookSensitivity\":240.0,\"m_gamepadLookDeadZone\":0.15000000596046448,\"m_follower\":\"7040b8aa-193f-40d3-a1a8-0f9538eb3716\",\"m_followSpeed\":24.0,\"m_maxFollowAngleDeg\":35.0,\"m_aimPositionOffset\":{\"x\":0.0,\"y\":-0.17000000178813934,\"z\":-0.6200000047683716},\"m_aimSpeed\":14.0,\"m_recoilPositionKick\":{\"x\":0.0,\"y\":0.012000000104308128,\"z\":0.054999999701976776},\"m_recoilRotationKick\":6.0,\"m_recoilSideKick\":0.800000011920929,\"m_cameraRecoilKick\":0.5,\"m_recoilStiffness\":650.0,\"m_recoilDamping\":36.0,\"m_recoilImpulse\":20.0,\"m_shotRange\":100.0,\"m_shotDamage\":25.0,\"m_shotEvent\":\"f019e959-81f7-4890-b54c-cfd59d025777\",\"m_hitmarkerEvent\":\"136e0b4b-30f1-44b0-bef3-f8e48728fc64\"}"
                 }
             ]
         },
@@ -393,10 +397,10 @@
             2.8386902809143066
         ],
         "rotation": [
-            -0.33306753635406494,
-            -0.2894478440284729,
-            -0.10822030901908875,
-            0.890828013420105
+            -0.33306750655174255,
+            -0.2894478142261505,
+            -0.10822029411792755,
+            0.8908278942108154
         ]
     }
 }

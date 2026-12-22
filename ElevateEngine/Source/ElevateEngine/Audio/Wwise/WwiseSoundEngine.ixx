@@ -5,17 +5,18 @@ module;
 #include <chrono>
 #include <cstdint>
 #include <filesystem>
+#include <functional>
 
 #ifdef EE_USES_WWISE
 
 #define EE_AUDIO_VORBIS 1
 #define EE_AUDIO_OPUS 1
 
-#include <ElevateEngine/Audio/Ak/Common/AkFilePackageLowLevelIODeferred.h>
-
 #ifdef EE_EDITOR_BUILD
 #include <ElevateEngine/Audio/Wwise/DataSources/WwiseMergedDataSource.h>
 #endif
+
+#include <AK/SoundEngine/Common/AkTypes.h>
 
 #endif // #ifdef EE_USES_WWISE
 
@@ -23,20 +24,30 @@ export module Elevate.Audio.Wwise.SoundEngine;
 
 #ifdef EE_USES_WWISE
 
+import Elevate.Foundations.Tasks.ITaskScheduler;
+
 import Elevate.Audio.Object;
 import Elevate.Audio.SoundEngine;
+import Elevate.Audio.Wwise.BankLoader;
 
-export namespace Elevate
+export namespace Elevate::Audio::Wwise
 {
+	SoundEngine* CreateWwiseSoundEngine(ITaskScheduler& scheduler);
+
 	class WwiseSoundEngine : public SoundEngine
 	{
 	public:
+		explicit WwiseSoundEngine(ITaskScheduler& scheduler) : m_bankLoader(scheduler)
+		{
+		}
+		~WwiseSoundEngine() override;
+
 		static WwiseSoundEngine* Get();
 
-		bool LoadBank(const wchar_t* bankName);
-		bool LoadBank(const std::wstring& bankName);
-		bool LoadBank(const char* bankName);
-		bool LoadBank(const std::string& bankName);
+		bool LoadBank(std::string_view bankName, std::function<void(bool)> onDone = nullptr)
+		{
+			return m_bankLoader.LoadBank(bankName, std::move(onDone));
+		}
 
 #ifdef EE_EDITOR_BUILD
 		virtual std::shared_ptr<WwiseDataSource> GetDataSource();
@@ -45,10 +56,12 @@ export namespace Elevate
 
 	protected:
 		bool InitImpl() override;
+		bool IsReadyForEvents() const override;
 		void RenderAudioImpl() override;
 		void TerminateImpl() override;
 		void WakeUpImpl() override;
 		void SuspendImpl(bool renderAnyway, bool fadeOut) override;
+		void StopAllImpl(int transitionDurationMs) override;
 
 		void SetDefaultListenerImpl(IAudioObject* obj) override;
 		void SetDistanceProbeImpl(IAudioObject* obj) override;
@@ -64,12 +77,15 @@ export namespace Elevate
 		void PostEventImpl(uint32_t eventId) override;
 
 	private:
+		void PrepareStreamManager();
 		void PrepareAudio();
 
 	private:
 		AkGameObjectID m_currentListenerID = AK_INVALID_GAME_OBJECT;
-		std::unique_ptr<CAkFilePackageLowLevelIODeferred> m_lowLevelIO;
 
+		WwiseBankLoader m_bankLoader;
+
+		// todo : move in another editor only file
 #ifdef EE_EDITOR_BUILD
 		std::shared_ptr<WwiseMergedDataSource> m_mergedDataSource;
 		std::filesystem::path m_soundBanksRootPath;

@@ -112,9 +112,13 @@ namespace Elevate
 			}
 		}
 
-		for (const auto& child : m_childs)
+		const auto children = m_childs;
+		for (const auto& child : children)
 		{
-			child->Update();
+			if (child)
+			{
+				child->Update();
+			}
 		}
 	}
 
@@ -129,9 +133,13 @@ namespace Elevate
 			}
 		}
 
-		for (const auto& child : m_childs)
+		const auto children = m_childs;
+		for (const auto& child : children)
 		{
-			child->Render();
+			if (child)
+			{
+				child->Render();
+			}
 		}
 	}
 
@@ -145,9 +153,13 @@ namespace Elevate
 			}
 		}
 
-		for (const auto& child : m_childs)
+		const auto children = m_childs;
+		for (const auto& child : children)
 		{
-			child->Notify(e);
+			if (child)
+			{
+				child->Notify(e);
+			}
 		}
 	}
 

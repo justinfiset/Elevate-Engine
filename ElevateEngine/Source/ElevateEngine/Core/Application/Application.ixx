@@ -107,6 +107,8 @@ export namespace Elevate
 		LayerStack m_LayerStack;
 
 		bool m_Running = true;
+		bool m_hasFocus = true;
+
 		GameContextState m_state = Initializing;
 		ApplicationArguments m_args;
 

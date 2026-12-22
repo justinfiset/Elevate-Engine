@@ -7,7 +7,7 @@ export module Elevate.Audio.Wwise.AkBank;
 
 import Elevate.Core.Scene;
 
-export namespace Elevate
+export namespace Elevate::Audio::Wwise
 {
 	class AkBank : public Component
 	{

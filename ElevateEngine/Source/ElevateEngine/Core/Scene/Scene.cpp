@@ -113,17 +113,25 @@ namespace Elevate
 
 	void Scene::OnAwake()
 	{
-		for (const auto& obj : m_rootObjects)
+		const auto roots = m_rootObjects;
+		for (const auto& obj : roots)
 		{
-			obj->Awake();
+			if (obj)
+			{
+				obj->Awake();
+			}
 		}
 	}
 
 	void Scene::OnStart()
 	{
-		for (const auto& obj : m_rootObjects)
+		const auto roots = m_rootObjects;
+		for (const auto& obj : roots)
 		{
-			obj->Start();
+			if (obj)
+			{
+				obj->Start();
+			}
 		}
 	}
 
@@ -202,16 +210,25 @@ namespace Elevate
 			break;
 		}
 
-		for (const auto& obj : m_rootObjects)
+		const auto roots = m_rootObjects;
+		for (const auto& obj : roots)
 		{
-			obj->Update();
+			if (obj)
+			{
+				obj->Update();
+			}
 		}
 	}
 
 	void Scene::RenderScene()
 	{
-		for (EEObjectPtr<GameObject> obj : m_rootObjects)
+		const auto roots = m_rootObjects;
+		for (const EEObjectPtr<GameObject>& obj : roots)
 		{
+			if (!obj)
+			{
+				continue;
+			}
 			switch (m_type)
 			{
 			case SceneType::EditorScene:
@@ -239,9 +256,13 @@ namespace Elevate
 
 	void Scene::Notify(Event& e)
 	{
-		for (EEObjectPtr<GameObject> obj : m_rootObjects)
+		const auto roots = m_rootObjects;
+		for (const auto& obj : roots)
 		{
-			obj->Notify(e);
+			if (obj)
+			{
+				obj->Notify(e);
+			}
 		}
 	}
 

@@ -59,10 +59,12 @@ if(ee_wwise_enabled)
     "${EE_WWISE_SDK}/samples/3rdParty/subprojects/rapidjson/include"
   )
   target_compile_definitions(WwiseProjectDatabase PUBLIC
-    WIN32_LEAN_AND_MEAN
     WWISE_DB_STANDARD_TYPES
     TESTING_WWISE_PROJECT_DATABASE
   )
+  if(WIN32)
+    target_compile_definitions(WwiseProjectDatabase PUBLIC WIN32_LEAN_AND_MEAN)
+  endif()
   if(WIN32)
     # Wwise's AkOSChar is wchar_t on Windows. Select the wide Win32 aliases so
     # the SDK samples compile with the same API set under Ninja and MSBuild.
@@ -155,6 +157,7 @@ function(ee_wwise_configure_engine target)
     "${ee_wwise_dest}/*.cpp"
     "${ee_wwise_dest}/*.c"
   )
+  
   file(GLOB_RECURSE wwiseSampleHeaders CONFIGURE_DEPENDS
     "${ee_wwise_dest}/*.h"
   )
@@ -186,10 +189,10 @@ function(ee_wwise_configure_engine target)
     AkSoundEngine
     AkMemoryMgr
     AkStreamMgr
-    AkSpatialAudio
     AkVorbisDecoder
     AkOpusDecoder
   )
+  
   target_link_libraries(${target} PUBLIC
     $<$<OR:$<CONFIG:Debug>,$<CONFIG:Editor_Debug>>:CommunicationCentral>
   )
