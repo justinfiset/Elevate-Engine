@@ -14,35 +14,25 @@ set "EE_WEB_CONFIG=%~1"
 if not defined EE_WEB_CONFIG set "EE_WEB_CONFIG=@EE_WEB_CONFIG@"
 set "EE_WEB_OUTPUT=%EE_WEB_OUTPUT_ROOT%\%EE_WEB_CONFIG%-%EE_WEB_OUTPUT_TAGS%\%EE_WEB_TARGET%"
 
-rem Retrieve the Wwise SDK path from the native Visual Studio CMake cache.
-set "EE_NATIVE_CMAKE_CACHE=%EE_SOURCE_DIR%\Build\visual-studio-2026\CMakeCache.txt"
-set "EE_WWISE_SDK="
-
-if exist "%EE_NATIVE_CMAKE_CACHE%" (
-    for /f "tokens=1,* delims==" %%A in ('findstr /B "WWISESDK:" "%EE_NATIVE_CMAKE_CACHE%"') do (
-        set "EE_WWISE_SDK=%%B"
-    )
-)
-
-if not defined EE_WWISE_SDK (
-    echo [WebRun] ERROR: Could not find WWISESDK in the native CMake cache.
-    echo [WebRun] Expected: %EE_NATIVE_CMAKE_CACHE%
+rem Get Wwise SDK from the Windows environment.
+if not defined WWISESDK (
+    echo [WebRun] ERROR: WWISESDK environment variable is not set.
     goto :failed
 )
 
-if not exist "%EE_WWISE_SDK%\." (
+if not exist "%WWISESDK%\." (
     echo [WebRun] ERROR: Wwise SDK directory does not exist:
-    echo [WebRun] %EE_WWISE_SDK%
+    echo [WebRun] %WWISESDK%
     goto :failed
 )
 
-echo [WebRun] Wwise SDK: %EE_WWISE_SDK%
+echo [WebRun] Wwise SDK: %WWISESDK%
 
 if defined EMSDK for %%I in ("%EMSDK%") do set "EE_EMSDK_FROM_ENV=%%~fI"
 if defined EE_EMSDK_FROM_ENV if exist "%EE_EMSDK_FROM_ENV%\emsdk_env.bat" set "EE_EMSDK_ROOT=%EE_EMSDK_FROM_ENV%"
 
-rem Visual Studio is often launched without the emsdk environment. If the
-rem cache has no root, derive it from the emsdk command already on PATH.
+rem Visual Studio is often launched without the emsdk environment.
+rem If the root is unavailable, derive it from the emsdk command on PATH.
 if not exist "%EE_EMSDK_ROOT%\emsdk_env.bat" (
     for /f "delims=" %%I in ('where emsdk 2^>nul') do (
         for %%J in ("%%~fI\..") do set "EE_EMSDK_ROOT=%%~fJ"
@@ -66,12 +56,13 @@ rem Default to AUTO so Wwise is enabled when available.
 rem Set EE_WEB_ENABLE_WWISE=OFF to force-disable it.
 if not defined EE_WEB_ENABLE_WWISE set "EE_WEB_ENABLE_WWISE=AUTO"
 
-rem Forward the native Wwise SDK path to the Web CMake configuration.
+rem Configure the Web project.
+rem Forward the Wwise SDK path to CMake.
 if not defined EE_NINJA_EXECUTABLE goto :configure_without_ninja
 
 "%EE_CMAKE_EXECUTABLE%" --preset web ^
     -DEE_ENABLE_WWISE=%EE_WEB_ENABLE_WWISE% ^
-    -DWWISESDK:PATH="%EE_WWISE_SDK%" ^
+    -DWWISESDK:PATH="%WWISESDK%" ^
     -DCMAKE_MAKE_PROGRAM="%EE_NINJA_EXECUTABLE%"
 
 if errorlevel 1 goto :build_failed
@@ -80,11 +71,12 @@ goto :configured
 :configure_without_ninja
 "%EE_CMAKE_EXECUTABLE%" --preset web ^
     -DEE_ENABLE_WWISE=%EE_WEB_ENABLE_WWISE% ^
-    -DWWISESDK:PATH="%EE_WWISE_SDK%"
+    -DWWISESDK:PATH="%WWISESDK%"
 
 if errorlevel 1 goto :build_failed
 
 :configured
+rem Build the Web project.
 "%EE_CMAKE_EXECUTABLE%" --build --preset web --config %EE_WEB_CONFIG% --target %EE_WEB_TARGET% --parallel %NUMBER_OF_PROCESSORS%
 if errorlevel 1 goto :build_failed
 
