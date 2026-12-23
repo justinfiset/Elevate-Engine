@@ -35,7 +35,9 @@ void Elevate::OpenGLContext::Init()
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
+#ifndef EE_PLATFORM_WEB
 	glEnable(GL_TEXTURE_CUBE_MAP_SEAMLESS);
+#endif
 
 	GraphicsContext::Init();
 

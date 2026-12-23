@@ -522,6 +522,16 @@ namespace Elevate
 		s_API->SetViewport(x, y, width, height);
 	}
 
+	void Renderer::SetScissorEnabled(bool enabled)
+	{
+		s_API->SetScissorTest(enabled);
+	}
+
+	void Renderer::SetScissor(int x, int y, int width, int height)
+	{
+		s_API->SetScissor(x, y, width, height);
+	}
+
 	void Renderer::DrawArray(const VertexArray* vao, DrawPrimitiveType primitive)
 	{
 		if (vao)

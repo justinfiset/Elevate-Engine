@@ -16,6 +16,8 @@ import Elevate.Core.Events;
 import Elevate.Core.Layers.Layer;
 import Elevate.Core.Layers.LayerStack;
 import Elevate.Physics;
+// UI
+import Elevate.UI.Manager;
 
 #ifdef EE_USES_WWISE
 import Elevate.Audio.Wwise.SoundEngine;
@@ -108,6 +110,8 @@ export namespace Elevate
 
 		bool m_Running = true;
 		bool m_hasFocus = true;
+
+		SharedService<UI::Manager> m_UIManager;
 
 		GameContextState m_state = Initializing;
 		ApplicationArguments m_args;

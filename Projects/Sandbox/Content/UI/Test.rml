@@ -1,0 +1,73 @@
+
+<rml>
+<head>
+    <title>Elevate Engine - Tutorial</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            font-family: Fira Code;
+            font-size: 18dp;
+            color: #FFFFFF;
+        }
+
+        #tutorial {
+            position: absolute;
+            top: 24dp;
+            left: 50%;
+            width: 600dp;
+            margin-left: -300dp;
+            padding: 24dp 28dp;
+            background-color: #1B1E27;
+            border: 1dp solid #718096;
+            border-radius: 8dp;
+        }
+
+        #header {
+            color: #FFAD5C;
+            font-size: 16dp;
+            font-weight: bold;
+            margin-bottom: 14dp;
+        }
+
+        #title {
+            color: #FFFFFF;
+            font-size: 24dp;
+            font-weight: bold;
+            margin-bottom: 10dp;
+        }
+
+        #description {
+            color: #E0E4ED;
+            font-size: 17dp;
+            margin-top: 4dp;
+            line-height: 1.5;
+        }
+
+        #footer {
+            margin-top: 18dp;
+            color: #FFFFFF;
+            font-size: 16dp;
+            font-weight: bold;
+        }
+
+        #key {
+            color: #FFAD5C;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="tutorial">
+        <div id="header">TUTORIAL / MOVEMENT</div>
+        <div id="title">Welcome to Elevate Engine!</div>
+        <div id="description">
+            Use the keyboard to move around the scene and explore your environment.
+        </div>
+        <div id="footer">
+            Press <span id="key">W A S D</span> to move
+        </div>
+    </div>
+</body>
+</rml>

@@ -12,7 +12,7 @@ list(FILTER engineSources EXCLUDE REGEX "/ElevateEngine/Audio/Ak/")
 
 # The old Premake filter removed Editor/UI files from non-editor configs. Keep
 # one target for every configuration, but compile these files only in Editor_*.
-set(editorOnlySourceRegex "/ElevateEngine/(Editor|UI)/")
+set(editorOnlySourceRegex "/ElevateEngine/Editor/")
 set(runtimeModules "")
 set(editorOnlyModules "")
 foreach(module IN LISTS engineModules)
@@ -84,7 +84,15 @@ target_include_directories(ElevateEngine PUBLIC
   "${CMAKE_CURRENT_SOURCE_DIR}/Vendor/spdlog/include"
 )
 
-target_link_libraries(ElevateEngine PUBLIC ElevateVendorHeaders ImGui assimp Jolt)
+target_link_libraries(ElevateEngine
+  PUBLIC
+    ElevateVendorHeaders
+    ImGui
+    assimp
+    Jolt
+  PRIVATE
+    rmlui_core
+)
 
 set_target_properties(ElevateEngine PROPERTIES
     FOLDER "Elevate"

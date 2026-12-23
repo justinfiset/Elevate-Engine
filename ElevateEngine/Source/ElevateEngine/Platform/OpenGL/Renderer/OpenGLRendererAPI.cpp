@@ -155,6 +155,10 @@ namespace Elevate
 			glEnable(GL_BLEND);
 			glBlendFuncSeparate(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ZERO, GL_ONE);
 			break;
+		case BlendModeType::PremultipliedAlpha:
+			glEnable(GL_BLEND);
+			glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+			break;
 		case BlendModeType::Additive:
 			glEnable(GL_BLEND);
 			glBlendFunc(GL_ONE, GL_ONE); // Addition pure des couleurs HDR
@@ -207,5 +211,22 @@ namespace Elevate
 		{
 			GLCheck(glDisable(GL_POLYGON_OFFSET_FILL));
 		}
+	}
+
+	void OpenGLRendererAPI::SetScissorTest(bool enabled) const
+	{
+		if (enabled)
+		{
+			GLCheck(glEnable(GL_SCISSOR_TEST));
+		}
+		else
+		{
+			GLCheck(glDisable(GL_SCISSOR_TEST));
+		}
+	}
+
+	void OpenGLRendererAPI::SetScissor(int x, int y, int width, int height) const
+	{
+		GLCheck(glScissor(x, y, width, height));
 	}
 }

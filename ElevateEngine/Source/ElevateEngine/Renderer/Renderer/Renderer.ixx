@@ -95,6 +95,8 @@ export namespace Elevate
 		static void ClearDepth();
 		static void FlushBuffers();
 		static void SetViewport(int x, int y, int width, int height);
+		static void SetScissorEnabled(bool enabled);
+		static void SetScissor(int x, int y, int width, int height);
 		static void DrawArray(const VertexArray* vao, DrawPrimitiveType primitive = DrawPrimitiveType::Triangles);
 		static void DrawArray(const std::shared_ptr<VertexArray>& vao, DrawPrimitiveType primitive = DrawPrimitiveType::Triangles);
 		static void PushRenderState(const RenderState& newState);

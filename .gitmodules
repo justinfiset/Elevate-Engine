@@ -50,3 +50,6 @@
 [submodule "ElevateEngine/Vendor/RmlUi"]
 	path = ElevateEngine/Vendor/RmlUi
 	url = https://github.com/mikke89/RmlUi.git
+[submodule "ElevateEngine/Vendor/FreeType"]
+	path = ElevateEngine/Vendor/FreeType
+	url = https://github.com/freetype/freetype.git

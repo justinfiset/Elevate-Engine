@@ -200,6 +200,15 @@
             "a": 255
         },
         {
+            "extension": "rml",
+            "iconPath": "editor://Icons/Light/code_xml.svg",
+            "type": "FILE",
+            "r": 232,
+            "g": 145,
+            "b": 66,
+            "a": 255
+        },
+        {
             "extension": "cpp",
             "iconPath": "editor://Icons/Light/code_blocks.svg",
             "type": "FILE",

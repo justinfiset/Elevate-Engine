@@ -33,5 +33,7 @@ namespace Elevate
 		virtual void SetBlendingState(BlendModeType mode) const override;
 		virtual void SetDepthFunction(DepthFunction depthFunc) const override;
 		virtual void SetPolygonOffset(bool enabled, float factor, float units) const override;
+		virtual void SetScissorTest(bool enabled) const override;
+		virtual void SetScissor(int x, int y, int width, int height) const override;
 	};
 }

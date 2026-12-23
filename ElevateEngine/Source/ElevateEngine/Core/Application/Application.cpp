@@ -30,9 +30,11 @@ import Elevate.Renderer.Texture;
 import Elevate.Renderer.Renderer;
 import Elevate.Input;
 import Elevate.Physics.PhysicsSystem;
+
 import Elevate.Foundations.DI;
 import Elevate.Core.DI;
 import Elevate.Renderer.DI;
+import Elevate.UI.DI;
 
 #ifdef EE_EDITOR_BUILD
 import Elevate.Editor.Layer;
@@ -81,6 +83,7 @@ namespace Elevate
 						.Register<FoundationsServiceModule>()
 						.Register<CoreServiceModule>()
 						.Register<RendererServiceModule>()
+						.Register<UIServiceModule>()
 #ifdef EE_EDITOR_BUILD
 						.Register<EditorServiceModule>()
 #endif
@@ -116,6 +119,12 @@ namespace Elevate
 		// Mousse
 		dispatcher.Dispatch<MouseButtonPressedEvent>(BIND_EVENT_FN(OnMouseButtonPressedEvent));
 		dispatcher.Dispatch<MouseButtonReleasedEvent>(BIND_EVENT_FN(OnMouseButtonReleasedEvent));
+
+		if (m_UIManager && m_UIManager->OnEvent(e))
+		{
+			e.Handled = true;
+			return;
+		}
 
 		for (auto it = m_LayerStack.end(); it != m_LayerStack.begin();)
 		{
@@ -176,14 +185,15 @@ namespace Elevate
 		SoundEngine::Init(); // todo move to audio module DI config
 #endif
 
+		m_UIManager = m_Provider->Resolve<UI::Manager>();
+		m_UIManager->Init(*m_Window);
+
 		CreateLayers();
 	}
 
 	void Application::CreateLayers()
 	{
-		// ImGuiLayer::OnAttach() creates the ImGui context. Attach it first so
-		// user and editor layers can safely use ImGui from their OnAttach().
-		// PushLayer still inserts before overlays, so render order is unchanged.
+
 		PushOverlay(new ImGuiLayer());
 
 		OnCreateLayers();
@@ -204,7 +214,7 @@ namespace Elevate
 		try
 		{
 #endif // #if EE_ASSERTS_ENABLED \
-	// TIME UPDATE //////////////////
+			// TIME UPDATE //////////////////
 			float currentTime = Time::GetCurrentTime();
 			float rawDeltaTime = currentTime - lastTime;
 			float deltaTime = std::min(rawDeltaTime, 0.25f); // Clamping to prevent weird behaviours
@@ -213,6 +223,7 @@ namespace Elevate
 			/////////////////////////////////
 
 			m_Scheduler->Update();
+			m_UIManager->Update(deltaTime);
 			SoundEngine::Update();
 
 			SoundEngine::RenderAudio();
@@ -253,7 +264,11 @@ namespace Elevate
 				layer->OnImGuiRenderEnd();
 			}
 
-			Renderer::InvalidateStateCache(); // Clear the renderer state after ImGui rendering
+			// Composite the UI on top of the rendered scene and ImGui so it is
+			// never cleared by later render passes.
+			Renderer::InvalidateStateCache();
+			m_UIManager->Render();
+			Renderer::InvalidateStateCache(); // Clear the renderer state after UI rendering
 			Input::ManageMidStates();		  // Manage Key/Button up and down state
 
 			Renderer::FlushBuffers();
@@ -299,6 +314,7 @@ namespace Elevate
 
 		SoundEngine::Terminate();
 		m_PhysicsSystem->Shutdown();
+		m_UIManager->Shutdown();
 		TextureManager::Shutdown();
 		Renderer::Shutdown();
 	}
@@ -380,6 +396,10 @@ namespace Elevate
 	bool Application::OnFramebufferResize(FramebufferResizeEvent& e)
 	{
 		Renderer::SetViewport(0, 0, e.GetWidth(), e.GetHeight());
+		if (m_UIManager)
+		{
+			m_UIManager->OnResize(e.GetWidth(), e.GetHeight());
+		}
 		EngineFrame(true);
 		return true;
 	}

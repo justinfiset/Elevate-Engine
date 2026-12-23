@@ -15,6 +15,7 @@ export namespace Elevate
 	enum class BlendModeType
 	{
 		Alpha,
+		PremultipliedAlpha,
 		Additive,
 		None
 	};

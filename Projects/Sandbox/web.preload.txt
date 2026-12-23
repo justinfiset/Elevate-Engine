@@ -2,6 +2,8 @@
 # Paths are relative to Content/.
 MyTestScene.eescene
 
+UI/Test.rml
+
 # Assets referenced by MyTestScene.eescene. Without these, AssetRegistry
 # cannot resolve the GUIDs saved in the scene on Web builds.
 Materials
