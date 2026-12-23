@@ -10,7 +10,7 @@ uniform samplerCube skybox;
 
 void main()
 {
-    vec3 col = texture(skybox, TexCoords).rgb;
+    vec3 col = textureLod(skybox, TexCoords, 0.0).rgb;
     
     FragColor = vec4(col, 1.0);
     FragNormal = vec4(0.0, 0.0, 0.0, 0.0);

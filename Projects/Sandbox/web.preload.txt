@@ -1,9 +1,30 @@
 # Web packaging allowlist for the Sandbox demo.
 # Paths are relative to Content/.
+MyTestScene.eescene
+
+UI/Test.rml
+
+# Assets referenced by MyTestScene.eescene. Without these, AssetRegistry
+# cannot resolve the GUIDs saved in the scene on Web builds.
+Materials
+Shaders
+WwiseEvents
 Models/backpack.obj
 Models/backpack.mtl
+Models/backpack.eemodel
+Models/Weapons
 Models/diffuse.jpg
 Models/normal.png
 Models/specular.jpg
 Models/ao.jpg
-Shaders/ColorTest.frag
+Cubemap/teide_reflections.sky
+Skybox/mountain-skyboxes/Teide/posx.jpg
+Skybox/mountain-skyboxes/Teide/negx.jpg
+Skybox/mountain-skyboxes/Teide/posy.jpg
+Skybox/mountain-skyboxes/Teide/negy.jpg
+Skybox/mountain-skyboxes/Teide/posz.jpg
+Skybox/mountain-skyboxes/Teide/negz.jpg
+
+# Wwise SoundBanks (Web platform). Add "Web" platform in Wwise Authoring and
+# generate SoundBanks so this folder exists.
+WwiseProject/GeneratedSoundBanks/Web

@@ -18,6 +18,7 @@ export namespace Elevate
 	class EditorRenderer
 	{
 	public:
+		static void BeginFrame();
 		static void DrawBillboard(const glm::vec3& position, std::shared_ptr<Texture> icon, float scale = 0.5f, glm::vec4 colorModifier = glm::vec4(1.0f));
 	};
 }

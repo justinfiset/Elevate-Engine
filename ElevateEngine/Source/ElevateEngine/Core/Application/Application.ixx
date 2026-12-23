@@ -16,6 +16,8 @@ import Elevate.Core.Events;
 import Elevate.Core.Layers.Layer;
 import Elevate.Core.Layers.LayerStack;
 import Elevate.Physics;
+// UI
+import Elevate.UI.Manager;
 
 #ifdef EE_USES_WWISE
 import Elevate.Audio.Wwise.SoundEngine;
@@ -24,7 +26,7 @@ import Elevate.Audio.Wwise.SoundEngine;
 export namespace Elevate
 {
 	class Application;
-	using ApplicationFactory = Application * (*)();
+	using ApplicationFactory = Application* (*)();
 
 	struct ApplicationArguments
 	{
@@ -32,8 +34,7 @@ export namespace Elevate
 		char** argv;
 
 		ApplicationArguments() = default;
-		ApplicationArguments(int argc, char** argv)
-			: argc(argc), argv(argv)
+		ApplicationArguments(int argc, char** argv) : argc(argc), argv(argv)
 		{
 		}
 	};
@@ -63,15 +64,24 @@ export namespace Elevate
 		void PushLayer(Layer* layer);
 		void PushOverlay(Layer* overlay);
 
-		inline static Application& Get() { return *s_Instance; }
-		inline Window& GetWindow() { return *m_Window; }
+		inline static Application& Get()
+		{
+			return *s_Instance;
+		}
+		inline Window& GetWindow()
+		{
+			return *m_Window;
+		}
 		static ApplicationArguments GetArguments();
 
 		// GameContextState
 		static const GameContextState& GetGameState();
 		static void SetGameState(GameContextState newState);
 
-		ServiceProvider& GetServices() { return *m_Provider; }
+		ServiceProvider& GetServices()
+		{
+			return *m_Provider;
+		}
 
 	protected:
 		void OnStateChange(GameContextState oldState, GameContextState newState);
@@ -99,6 +109,10 @@ export namespace Elevate
 		LayerStack m_LayerStack;
 
 		bool m_Running = true;
+		bool m_hasFocus = true;
+
+		SharedService<UI::Manager> m_UIManager;
+
 		GameContextState m_state = Initializing;
 		ApplicationArguments m_args;
 

@@ -46,6 +46,7 @@ function(ee_web_compile_settings target)
   # All objects linked into a pthreaded Wasm binary must agree on atomics,
   # bulk-memory and SIMD target features, including vendored static libraries.
   target_compile_options(${target} PRIVATE
+    --use-port=contrib.glfw3
     -pthread -matomics -mbulk-memory -msimd128 -msse4.1
     $<$<OR:$<CONFIG:Editor_Debug>,$<CONFIG:Debug>>:-O2>
   )
@@ -131,6 +132,12 @@ function(ee_common_settings target)
   # targets opt in here. FILE_SET CXX_MODULES sources are always scanned.
   set_target_properties(${target} PROPERTIES CXX_SCAN_FOR_MODULES ON)
   ee_setup_outputs(${target})
+
+  # Formatting runs before compilation so sources are always clean in the
+  # working tree by the time a build finishes.
+  if(EE_FORMAT_ON_BUILD AND TARGET format)
+    add_dependencies(${target} format)
+  endif()
 endfunction()
 
 function(ee_safe_project_name name output)

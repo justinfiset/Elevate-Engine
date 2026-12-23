@@ -16,6 +16,7 @@ set(ee_vendor_include_dirs
   "${VENDOR_DIR}/entt/src"
   "${VENDOR_DIR}/stduuid/include"
   "${VENDOR_DIR}/JoltPhysics"
+  "${VENDOR_DIR}/RmlUi/Include"
   "${VENDOR_DIR}/_config_headers"
   "${VENDOR_DIR}/_config_headers/assimp"
 )

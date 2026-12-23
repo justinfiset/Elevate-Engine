@@ -18,16 +18,19 @@ import Elevate.Core.Scene;
 
 import Elevate.Renderer.Texture;
 
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
+import Elevate.Core.Objects.Object;
 
 export namespace Elevate::Editor
 {
-	class AnalyserPanel : public Widget
+	class AnalyserPanel : public EditorPanel
 	{
 	public:
 		AnalyserPanel();
 		void OnImGuiRender() override;
+
 	private:
+		void RenderSelectionToolbar(const std::shared_ptr<EEObject>& selected);
 		void RenderComponent(Component* component);
 		void RenderComponentLayout(const TypeLayout& layout, Component* component = nullptr);
 		bool RenderField(const TypeField& field);
@@ -45,11 +48,15 @@ export namespace Elevate::Editor
 		void DrawCategoryMenu(const CategoryMenu& menu, std::weak_ptr<GameObject> obj);
 
 		std::vector<std::type_index> m_alredyAddedComponents;
+		std::weak_ptr<EEObject> m_previousSelection;
 
 		std::map<Component*, const void*> m_textureCache;
 		std::shared_ptr<Texture> pickerIcon;
 		std::shared_ptr<Texture> noneIcon;
 		std::shared_ptr<Texture> navigateToIcon;
+
+		bool m_saveFailed = false;
+		bool m_hasSavedChanges = false;
 	};
 }
 

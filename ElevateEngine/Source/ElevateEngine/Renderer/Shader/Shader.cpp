@@ -20,12 +20,14 @@ namespace Elevate
 {
 	EEObjectPtr<Shader> Shader::CreateDefault()
 	{
-		return Create(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()), std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetFragmentShader()));
+		return Create(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
+			std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetFragmentShader()));
 	}
 
 	EEObjectPtr<Shader> Shader::CreateDefaultError()
 	{
-		return Create(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()), std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetErrorShader()));
+		return Create(std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetVertexShader()),
+			std::string(Internal::ShaderHeader) + std::string(DefaultShader::GetErrorShader()));
 	}
 
 	EEObjectPtr<Shader> Shader::CreateFromFiles(const std::string& vertexSrcPath, const std::string& fragSrcPath)
@@ -35,7 +37,8 @@ namespace Elevate
 		return Create(vertexSource, fragmentSource);
 	}
 
-	EEObjectPtr<Shader> Shader::CreateFromFiles(const std::string& vertexSrcPath, const std::string& fragSrcPath, const std::string& customVertCode, const std::string& customFragCode)
+	EEObjectPtr<Shader> Shader::CreateFromFiles(
+		const std::string& vertexSrcPath, const std::string& fragSrcPath, const std::string& customVertCode, const std::string& customFragCode)
 	{
 		std::string vertexContent = Files::GetFileContent(vertexSrcPath);
 		std::string fragmentContent = Files::GetFileContent(fragSrcPath);
@@ -48,7 +51,8 @@ namespace Elevate
 		}
 		else
 		{
-			CoreLogger::Error("Error : Tried to create a shader with an empty vertex or fragment source -> Vertex : {} And Fragment : {}", vertexContent, fragmentContent);
+			CoreLogger::Error(
+				"Error : Tried to create a shader with an empty vertex or fragment source -> Vertex : {} And Fragment : {}", vertexContent, fragmentContent);
 			return CreateDefaultError();
 		}
 	}

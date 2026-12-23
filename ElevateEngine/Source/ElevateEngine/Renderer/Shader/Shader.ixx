@@ -33,7 +33,9 @@ export namespace Elevate
 	class Shader : public EEObject
 	{
 	public:
-		~Shader() {}
+		~Shader()
+		{
+		}
 
 		virtual uint32_t GetID() const = 0;
 		virtual uint32_t GetHashCode() const = 0;
@@ -67,7 +69,8 @@ export namespace Elevate
 
 		static EEObjectPtr<Shader> Create(const std::string& vertexSource, const std::string& fragmentSouce);
 		static EEObjectPtr<Shader> CreateFromFiles(const std::string& vertexSrcPath, const std::string& fragSrcPath);
-		static EEObjectPtr<Shader> CreateFromFiles(const std::string& vertexSrcPath, const std::string& fragSrcPath, const std::string& customVertCode, const std::string& customFragCode);
+		static EEObjectPtr<Shader> CreateFromFiles(
+			const std::string& vertexSrcPath, const std::string& fragSrcPath, const std::string& customVertCode, const std::string& customFragCode);
 
 		// Lights
 		void UseLight(const Light* newLightSetting, const std::string& lightName) const;
@@ -136,16 +139,25 @@ export namespace Elevate
 
 		virtual unsigned int GetRendererID() const = 0;
 
-		inline bool IsInitialized() { return m_isInitialized; }
+		inline bool IsInitialized()
+		{
+			return m_isInitialized;
+		}
 
-		inline const BufferLayout& GetLayout() { return m_layout; }
+		inline const BufferLayout& GetLayout()
+		{
+			return m_layout;
+		}
 
 		virtual void Bind() const = 0;
 		virtual void Unbind() const = 0;
 
 	protected:
 		virtual BufferLayout ExtractReflectionData() const = 0;
-		inline void SetInitializationStatus(bool initialized) { m_isInitialized = initialized; }
+		inline void SetInitializationStatus(bool initialized)
+		{
+			m_isInitialized = initialized;
+		}
 
 	private:
 		inline static NativeFactory s_defaultNativeFactory = nullptr;
@@ -212,7 +224,8 @@ void main()
 		}
 		else
 		{
-			CoreLogger::Error("Error : Tried to create a shader with an empty vertex or fragment source -> Vertex : {} And Fragment : {}", vertexSource, fragmentSouce);
+			CoreLogger::Error(
+				"Error : Tried to create a shader with an empty vertex or fragment source -> Vertex : {} And Fragment : {}", vertexSource, fragmentSouce);
 			return CreateDefaultErrorNative();
 		}
 

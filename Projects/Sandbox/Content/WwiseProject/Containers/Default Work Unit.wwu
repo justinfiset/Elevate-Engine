@@ -1,30 +1,613 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" SchemaVersion="133">
+<WwiseDocument Type="WorkUnit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" SchemaVersion="139">
 	<Containers>
 		<WorkUnit Name="Default Work Unit" ID="{9612613A-CE94-4E9F-9B4D-2E98FA2BCA3A}" PersistMode="Standalone">
 			<ChildrenList>
-				<Sound Name="470281__erokia__menu-ui-click-229" ID="{C85EBF6F-4BF5-474B-A42E-91B79E47B421}" ShortID="311411083">
-					<ReferenceList>
-						<Reference Name="Conversion">
-							<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
-						</Reference>
-						<Reference Name="OutputBus">
-							<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
-						</Reference>
-					</ReferenceList>
+				<Folder Name="SFX" ID="{F54ACED6-CFB0-481B-92AB-2A60BA4B455C}" ShortID="641185885">
 					<ChildrenList>
-						<AudioFileSource Name="470281__erokia__menu-ui-click-229" ID="{9455F204-0FE2-4B8E-90D1-DC3E6D193DD9}">
-							<Language>SFX</Language>
-							<AudioFile>470281__erokia__menu-ui-click-229.wav</AudioFile>
-							<MediaIDList>
-								<MediaID ID="119985504"/>
-							</MediaIDList>
-						</AudioFileSource>
+						<Folder Name="Weapons" ID="{A5870BFE-AE9F-47F5-8E6F-4FB2FC3D1D85}" ShortID="554612184">
+							<ChildrenList>
+								<Folder Name="9mm" ID="{D688A94F-6909-42AD-8EE9-39756368E362}" ShortID="538416491">
+									<ChildrenList>
+										<Folder Name="Cartridge" ID="{23B22E51-6D71-483F-8A2A-E3457832558D}" ShortID="732250109">
+											<ChildrenList>
+												<RandomSequenceContainer Name="Concrete" ID="{21A91DA9-D6F9-4B80-A705-73A1407FE3C1}" ShortID="545351122">
+													<ReferenceList>
+														<Reference Name="Conversion">
+															<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+														</Reference>
+														<Reference Name="OutputBus">
+															<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+														</Reference>
+													</ReferenceList>
+													<ChildrenList>
+														<Sound Name="BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com" ID="{60D8C564-7F49-4C54-99B2-C9DA214D3AC8}" ShortID="340016788">
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com" ID="{A7C5B5AE-64AD-44E4-B423-FD2D03766291}">
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank.com.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="890483873"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="BLLTShel_Bullet case 9 mm on concrete 1 (ID 1355)_BigSoundBank_com" ID="{A7C5B5AE-64AD-44E4-B423-FD2D03766291}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+														<Sound Name="BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com" ID="{76E2DEE1-8B91-4E9D-A230-5F091656B3CC}" ShortID="455730028">
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com" ID="{A483BB5D-E220-45BC-89D0-A365F8311286}">
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank.com.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="351286594"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="BLLTShel_Bullet case 9 mm on concrete 3 (ID 1357)_BigSoundBank_com" ID="{A483BB5D-E220-45BC-89D0-A365F8311286}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+														<Sound Name="BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com" ID="{D86AA3FC-1A6B-43BB-8D37-7A47D95953A8}" ShortID="840440838">
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com" ID="{68136A35-BDE9-42AB-9969-6B2DE5D1C1BD}">
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank.com.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="215983327"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="BLLTShel_Bullet case 9 mm on concrete 4 (ID 1358)_BigSoundBank_com" ID="{68136A35-BDE9-42AB-9969-6B2DE5D1C1BD}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+														<Sound Name="BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com" ID="{68674AB6-28D7-4268-98D8-06BA088E23F6}" ShortID="194438974">
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com" ID="{4051058B-4C02-4A39-A8DE-1DB1F8892A9C}">
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank.com.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="190621959"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="BLLTShel_Bullet case 9 mm on concrete 2 (ID 1356)_BigSoundBank_com" ID="{4051058B-4C02-4A39-A8DE-1DB1F8892A9C}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+														<Sound Name="BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com" ID="{3C765896-537D-4F16-AF13-BD5F77A9BD45}" ShortID="432317725">
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com" ID="{63AED9BB-7735-40AF-A2F0-5C8643C3C8EE}">
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Cartridge\Concrete\BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank.com.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="71487777"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="BLLTShel_Bullet case 9 mm on concrete 5 (ID 1359)_BigSoundBank_com" ID="{63AED9BB-7735-40AF-A2F0-5C8643C3C8EE}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+													</ChildrenList>
+												</RandomSequenceContainer>
+											</ChildrenList>
+										</Folder>
+										<Folder Name="Shooting" ID="{AFC86B6B-AFA9-4FDB-B7DE-1C4B3E646886}" ShortID="528643083">
+											<ChildrenList>
+												<RandomSequenceContainer Name="Pistol_Shoot" ID="{D029B710-C3B6-4761-8C82-88E9FBAAAB67}" ShortID="706841459">
+													<ReferenceList>
+														<Reference Name="Conversion">
+															<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+														</Reference>
+														<Reference Name="OutputBus">
+															<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+														</Reference>
+													</ReferenceList>
+													<ChildrenList>
+														<Sound Name="gunshot-fx-metallic" ID="{31DABFC1-8CCE-49AF-AD80-CE73AB6D45B5}" ShortID="126505874">
+															<PropertyList>
+																<Property Name="Highpass" Type="int16">
+																	<ModifierList>
+																		<ModifierInfo>
+																			<Modifier Name="" ID="{19921C31-0BDE-4BE5-B034-D14449E099CC}">
+																				<PropertyList>
+																					<Property Name="Enabled" Type="bool" Value="True"/>
+																					<Property Name="Max" Type="Real64" Value="8"/>
+																				</PropertyList>
+																			</Modifier>
+																		</ModifierInfo>
+																	</ModifierList>
+																</Property>
+																<Property Name="Lowpass" Type="int16">
+																	<ModifierList>
+																		<ModifierInfo>
+																			<Modifier Name="" ID="{B2E0EA69-0EFE-492B-B9A6-7DA3E6B6096A}">
+																				<PropertyList>
+																					<Property Name="Enabled" Type="bool" Value="True"/>
+																					<Property Name="Max" Type="Real64" Value="8"/>
+																				</PropertyList>
+																			</Modifier>
+																		</ModifierInfo>
+																	</ModifierList>
+																</Property>
+																<Property Name="Pitch" Type="int32">
+																	<ValueList>
+																		<Value>20</Value>
+																	</ValueList>
+																	<ModifierList>
+																		<ModifierInfo>
+																			<Modifier Name="" ID="{B26C6088-8DE6-4665-90BF-EB2B01DCF35D}">
+																				<PropertyList>
+																					<Property Name="Enabled" Type="bool" Value="True"/>
+																					<Property Name="Max" Type="Real64" Value="90"/>
+																					<Property Name="Min" Type="Real64" Value="-90"/>
+																				</PropertyList>
+																			</Modifier>
+																		</ModifierInfo>
+																	</ModifierList>
+																</Property>
+																<Property Name="Volume" Type="Real64">
+																	<ValueList>
+																		<Value>-4</Value>
+																	</ValueList>
+																</Property>
+															</PropertyList>
+															<ReferenceList>
+																<Reference Name="Conversion">
+																	<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+																</Reference>
+																<Reference Name="OutputBus">
+																	<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+																</Reference>
+															</ReferenceList>
+															<ChildrenList>
+																<AudioFileSource Name="gunshot-fx-metallic" ID="{37EE06FB-1E9C-4EE7-A273-6235B95DECDB}">
+																	<PropertyList>
+																		<Property Name="FadeInDuration" Type="Real64" Value="0.0127513695168532"/>
+																		<Property Name="FadeOutDuration" Type="Real64" Value="0.0902404611961919"/>
+																		<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+																		<Property Name="TrimEnd" Type="Real64" Value="0.425699565179388"/>
+																	</PropertyList>
+																	<Language>SFX</Language>
+																	<AudioFile>SFX\Weapons\9mm\Shooting\gunshot-fx-metallic.wav</AudioFile>
+																	<MediaIDList>
+																		<MediaID ID="383286214"/>
+																	</MediaIDList>
+																</AudioFileSource>
+															</ChildrenList>
+															<ActiveSourceList>
+																<ActiveSource Name="gunshot-fx-metallic" ID="{37EE06FB-1E9C-4EE7-A273-6235B95DECDB}" Platform="Linked"/>
+															</ActiveSourceList>
+														</Sound>
+													</ChildrenList>
+												</RandomSequenceContainer>
+											</ChildrenList>
+										</Folder>
+										<Folder Name="Impact" ID="{787A88AC-91CC-4B30-B0E1-5CA219693F8D}" ShortID="776600383">
+											<ChildrenList>
+												<Sound Name="universfield-punch-impact-hit-567196" ID="{D2257C02-11AC-4F9A-9673-6985970E0497}" ShortID="782137865">
+													<PropertyList>
+														<Property Name="Lowpass" Type="int16">
+															<ModifierList>
+																<ModifierInfo>
+																	<Modifier Name="" ID="{628ADD37-522B-471B-BB9F-0F13C09C14BF}">
+																		<PropertyList>
+																			<Property Name="Enabled" Type="bool" Value="True"/>
+																		</PropertyList>
+																	</Modifier>
+																</ModifierInfo>
+															</ModifierList>
+														</Property>
+														<Property Name="Pitch" Type="int32">
+															<ModifierList>
+																<ModifierInfo>
+																	<Modifier Name="" ID="{1163C929-695F-43AD-9231-25458EE739D2}">
+																		<PropertyList>
+																			<Property Name="Enabled" Type="bool" Value="True"/>
+																			<Property Name="Max" Type="Real64" Value="50"/>
+																			<Property Name="Min" Type="Real64" Value="-50"/>
+																		</PropertyList>
+																	</Modifier>
+																</ModifierInfo>
+															</ModifierList>
+														</Property>
+														<Property Name="Volume" Type="Real64">
+															<ValueList>
+																<Value>-1</Value>
+															</ValueList>
+															<ModifierList>
+																<ModifierInfo>
+																	<Modifier Name="" ID="{EE7235B3-1215-4CD7-8182-A0573547B234}">
+																		<PropertyList>
+																			<Property Name="Enabled" Type="bool" Value="True"/>
+																			<Property Name="Min" Type="Real64" Value="-8"/>
+																		</PropertyList>
+																	</Modifier>
+																</ModifierInfo>
+															</ModifierList>
+														</Property>
+													</PropertyList>
+													<ReferenceList>
+														<Reference Name="Conversion">
+															<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+														</Reference>
+														<Reference Name="OutputBus">
+															<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+														</Reference>
+													</ReferenceList>
+													<ChildrenList>
+														<AudioFileSource Name="universfield-punch-impact-hit-567196" ID="{0FE6F4FF-EF94-4497-892C-6BC69CCAA133}">
+															<PropertyList>
+																<Property Name="FadeInDuration" Type="Real64" Value="0.0475974968778295"/>
+																<Property Name="FadeOutDuration" Type="Real64" Value="0.173040736467108"/>
+																<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+																<Property Name="TrimEnd" Type="Real64" Value="0.288413565752286"/>
+															</PropertyList>
+															<Language>SFX</Language>
+															<AudioFile>universfield-punch-impact-hit-567196.wav</AudioFile>
+															<MediaIDList>
+																<MediaID ID="77980341"/>
+															</MediaIDList>
+														</AudioFileSource>
+													</ChildrenList>
+													<ActiveSourceList>
+														<ActiveSource Name="universfield-punch-impact-hit-567196" ID="{0FE6F4FF-EF94-4497-892C-6BC69CCAA133}" Platform="Linked"/>
+													</ActiveSourceList>
+												</Sound>
+											</ChildrenList>
+										</Folder>
+									</ChildrenList>
+								</Folder>
+							</ChildrenList>
+						</Folder>
+						<Sound Name="470281__erokia__menu-ui-click-229" ID="{6C0A17B7-35E1-482A-90B6-878DB8EFAC76}" ShortID="590633495">
+							<ReferenceList>
+								<Reference Name="Conversion">
+									<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+								</Reference>
+								<Reference Name="OutputBus">
+									<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+								</Reference>
+							</ReferenceList>
+							<ChildrenList>
+								<AudioFileSource Name="470281__erokia__menu-ui-click-229" ID="{C3088358-57EA-49AC-AFD7-03767813503F}">
+									<Language>SFX</Language>
+									<AudioFile>SFX\470281__erokia__menu-ui-click-229.wav</AudioFile>
+									<MediaIDList>
+										<MediaID ID="209800275"/>
+									</MediaIDList>
+								</AudioFileSource>
+							</ChildrenList>
+							<ActiveSourceList>
+								<ActiveSource Name="470281__erokia__menu-ui-click-229" ID="{C3088358-57EA-49AC-AFD7-03767813503F}" Platform="Linked"/>
+							</ActiveSourceList>
+						</Sound>
+						<Folder Name="Footsteps" ID="{AD78E0E1-2BE8-466B-A038-EA92BC2C1114}" ShortID="313921590">
+							<ChildrenList>
+								<RandomSequenceContainer Name="Stone" ID="{4DEDB742-7F4A-44D9-A4E3-59B89A3EDA15}" ShortID="1026562267">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ModifierList>
+												<ModifierInfo>
+													<Modifier Name="" ID="{533C9854-DFAB-438D-9EF5-BD93DD98C4BA}">
+														<PropertyList>
+															<Property Name="Enabled" Type="bool" Value="True"/>
+															<Property Name="Max" Type="Real64" Value="2"/>
+															<Property Name="Min" Type="Real64" Value="-2"/>
+														</PropertyList>
+													</Modifier>
+												</ModifierInfo>
+											</ModifierList>
+										</Property>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_01" ID="{E3B7485E-E5F4-449E-96E2-465C6DCA2BA8}" ShortID="841508334">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{44ADA4F6-010C-41A7-93C1-4562E35FD70A}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.118780971628375"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="0.99479063738764"/>
+														<Property Name="TrimEnd" Type="Real64" Value="1.75696864166653"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="562315770"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{44ADA4F6-010C-41A7-93C1-4562E35FD70A}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{DCC19F70-A0B8-4D1F-A47D-0ED23B8F9DE5}" ShortID="960841888">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{0D5E2949-5355-4572-8DB8-054EF6E12A3F}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.0989841430236456"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimEnd" Type="Real64" Value="0.455327160905591"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="857784207"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{0D5E2949-5355-4572-8DB8-054EF6E12A3F}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_04" ID="{63F42EBB-174E-48E4-8D57-79CEB5B97A3E}" ShortID="437450642">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{902A548E-AE42-4106-88C8-7B08B6F8D414}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.143527007384286"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="5.96379461717465"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="689713534"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{902A548E-AE42-4106-88C8-7B08B6F8D414}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_03" ID="{BB80B6AA-132B-446A-83CD-95FAD1770EEC}" ShortID="919179035">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{3A3DA81E-5D66-4E0E-8D46-D79C9D5BF84B}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.341495293431577"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="3.38525769140868"/>
+														<Property Name="TrimEnd" Type="Real64" Value="4.3355055674325"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="679623684"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{3A3DA81E-5D66-4E0E-8D46-D79C9D5BF84B}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+										<Sound Name="813622__securesubset__footsteps-stone-rock-concrete-cement_02" ID="{CA85142F-D90E-4518-AEA7-3232CACBF273}" ShortID="168838521">
+											<ReferenceList>
+												<Reference Name="Conversion">
+													<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+												</Reference>
+												<Reference Name="OutputBus">
+													<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+												</Reference>
+											</ReferenceList>
+											<ChildrenList>
+												<AudioFileSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{59433829-2511-42C3-972D-6647BABBEC9E}">
+													<PropertyList>
+														<Property Name="FadeOutDuration" Type="Real64" Value="0.217765114652021"/>
+														<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+														<Property Name="TrimBegin" Type="Real64" Value="2.13805748931075"/>
+														<Property Name="TrimEnd" Type="Real64" Value="3.02891487952038"/>
+													</PropertyList>
+													<Language>SFX</Language>
+													<AudioFile>813622__securesubset__footsteps-stone-rock-concrete-cement.wav</AudioFile>
+													<MediaIDList>
+														<MediaID ID="481437349"/>
+													</MediaIDList>
+												</AudioFileSource>
+											</ChildrenList>
+											<ActiveSourceList>
+												<ActiveSource Name="813622__securesubset__footsteps-stone-rock-concrete-cement" ID="{59433829-2511-42C3-972D-6647BABBEC9E}" Platform="Linked"/>
+											</ActiveSourceList>
+										</Sound>
+									</ChildrenList>
+								</RandomSequenceContainer>
+							</ChildrenList>
+						</Folder>
+						<Folder Name="Hitmarker" ID="{4B5B794D-BEFE-4C7E-8AF9-796CA72DC27B}" ShortID="104729225">
+							<ChildrenList>
+								<Sound Name="hitmarker_noise" ID="{1A5D4847-E66D-4CF2-B166-029408FD177F}" ShortID="582796643">
+									<PropertyList>
+										<Property Name="Volume" Type="Real64">
+											<ValueList>
+												<Value>-4</Value>
+											</ValueList>
+										</Property>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="hitmarker_noise" ID="{ED4066FC-0FA5-43CB-A309-C8DD437AA7DD}">
+											<Language>SFX</Language>
+											<AudioFile>hitmarker_noise.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="600380441"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="hitmarker_noise" ID="{ED4066FC-0FA5-43CB-A309-C8DD437AA7DD}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+							</ChildrenList>
+						</Folder>
+						<Folder Name="Impacts" ID="{D00CCF96-A14C-4799-9C66-ECAEA50B52A7}" ShortID="704331706">
+							<ChildrenList>
+								<Sound Name="794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99" ID="{290A9886-D8AA-4C77-9495-D230D2E2336A}" ShortID="832932178">
+									<PropertyList>
+										<Property Name="Pitch" Type="int32">
+											<ModifierList>
+												<ModifierInfo>
+													<Modifier Name="" ID="{E62FD110-DB13-48DF-8089-5ABD579BCFBF}">
+														<PropertyList>
+															<Property Name="Enabled" Type="bool" Value="True"/>
+															<Property Name="Max" Type="Real64" Value="300"/>
+															<Property Name="Min" Type="Real64" Value="-300"/>
+														</PropertyList>
+													</Modifier>
+												</ModifierInfo>
+											</ModifierList>
+										</Property>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99" ID="{5E15E735-DB52-44A7-8337-E50C36192C69}">
+											<PropertyList>
+												<Property Name="FadeInDuration" Type="Real64" Value="0.0064846301189346"/>
+												<Property Name="FadeOutDuration" Type="Real64" Value="0.0324231505946729"/>
+												<Property Name="OverrideWavLoop" Type="bool" Value="True"/>
+											</PropertyList>
+											<Language>SFX</Language>
+											<AudioFile>794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="247376425"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="794196__cvltiv8r__kicks-bass-impacts-subs-by-cvltiv8r-99" ID="{5E15E735-DB52-44A7-8337-E50C36192C69}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+							</ChildrenList>
+						</Folder>
 					</ChildrenList>
-					<ActiveSourceList>
-						<ActiveSource Name="470281__erokia__menu-ui-click-229" ID="{9455F204-0FE2-4B8E-90D1-DC3E6D193DD9}" Platform="Linked"/>
-					</ActiveSourceList>
-				</Sound>
+				</Folder>
+				<Folder Name="Ambience" ID="{07373816-4C69-4254-8C36-05E159CD71C3}" ShortID="429942689">
+					<ChildrenList>
+						<Folder Name="Wind" ID="{DF35EFAD-90C7-415A-9A54-77FC90A7F099}" ShortID="979564940">
+							<ChildrenList>
+								<Sound Name="wind_woosh_loop" ID="{812F971F-31A0-4845-9D0C-EF61E3789537}" ShortID="186848204">
+									<PropertyList>
+										<Property Name="IsLoopingEnabled" Type="bool" Value="True"/>
+									</PropertyList>
+									<ReferenceList>
+										<Reference Name="Conversion">
+											<ObjectRef Name="Default Conversion Settings" ID="{6D1B890C-9826-4384-BF07-C15223E9FB56}" WorkUnitID="{9F856EB4-1BEB-4645-8FE8-0AD50E27CDEE}"/>
+										</Reference>
+										<Reference Name="OutputBus">
+											<ObjectRef Name="Main Audio Bus" ID="{1514A4D8-1DA6-412A-A17E-75CA0C2149F3}" WorkUnitID="{29BA7829-F07E-4600-8361-12912C29DBB6}"/>
+										</Reference>
+									</ReferenceList>
+									<ChildrenList>
+										<AudioFileSource Name="wind_woosh_loop" ID="{4E7DB78B-38A9-4B4C-8DB0-69D00E267F67}">
+											<Language>SFX</Language>
+											<AudioFile>wind_woosh_loop.wav</AudioFile>
+											<MediaIDList>
+												<MediaID ID="891535628"/>
+											</MediaIDList>
+										</AudioFileSource>
+									</ChildrenList>
+									<ActiveSourceList>
+										<ActiveSource Name="wind_woosh_loop" ID="{4E7DB78B-38A9-4B4C-8DB0-69D00E267F67}" Platform="Linked"/>
+									</ActiveSourceList>
+								</Sound>
+							</ChildrenList>
+						</Folder>
+					</ChildrenList>
+				</Folder>
 			</ChildrenList>
 		</WorkUnit>
 	</Containers>

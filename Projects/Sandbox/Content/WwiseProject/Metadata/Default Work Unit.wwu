@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<WwiseDocument Type="WorkUnit" ID="{8BACAC07-8ACC-4273-8585-9D2C6A6304D2}" SchemaVersion="133">
+<WwiseDocument Type="WorkUnit" ID="{8BACAC07-8ACC-4273-8585-9D2C6A6304D2}" SchemaVersion="139">
 	<Metadatas>
 		<WorkUnit Name="Default Work Unit" ID="{8BACAC07-8ACC-4273-8585-9D2C6A6304D2}" PersistMode="Standalone"/>
 	</Metadatas>

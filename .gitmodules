@@ -44,3 +44,12 @@
 [submodule "ElevateEngine/Vendor/entt"]
 	path = ElevateEngine/Vendor/entt
 	url = https://github.com/skypjack/entt.git
+[submodule "ElevateEngine/Vendor/nanosvg"]
+	path = ElevateEngine/Vendor/nanosvg
+	url = https://github.com/memononen/nanosvg.git
+[submodule "ElevateEngine/Vendor/RmlUi"]
+	path = ElevateEngine/Vendor/RmlUi
+	url = https://github.com/mikke89/RmlUi.git
+[submodule "ElevateEngine/Vendor/FreeType"]
+	path = ElevateEngine/Vendor/FreeType
+	url = https://github.com/freetype/freetype.git

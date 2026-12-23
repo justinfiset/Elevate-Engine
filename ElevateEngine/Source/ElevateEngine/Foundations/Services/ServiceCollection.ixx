@@ -27,10 +27,10 @@ export namespace Elevate
 		ServiceCollection() = default;
 		~ServiceCollection() = default;
 
-		ServiceCollection(const ServiceCollection &) = delete;
-		ServiceCollection &operator=(const ServiceCollection &) = delete;
-		ServiceCollection(ServiceCollection &&) = default;
-		ServiceCollection &operator=(ServiceCollection &&) = default;
+		ServiceCollection(const ServiceCollection&) = delete;
+		ServiceCollection& operator=(const ServiceCollection&) = delete;
+		ServiceCollection(ServiceCollection&&) = default;
+		ServiceCollection& operator=(ServiceCollection&&) = default;
 
 		template <typename TService, typename TImplementation, typename... TDependencies>
 		void RegisterSingleton()
@@ -39,7 +39,7 @@ export namespace Elevate
 		}
 
 		template <typename TService, typename TFactory>
-		void RegisterSingleton(TFactory &&factory)
+		void RegisterSingleton(TFactory&& factory)
 		{
 			AddServiceDescriptorFromFactory<TService>(Internal::ServiceLifetime::Singleton, std::forward<TFactory>(factory));
 		}
@@ -51,7 +51,7 @@ export namespace Elevate
 		}
 
 		template <typename TService, typename TFactory>
-		void RegisterTransient(TFactory &&factory)
+		void RegisterTransient(TFactory&& factory)
 		{
 			AddServiceDescriptorFromFactory<TService>(Internal::ServiceLifetime::Transient, std::forward<TFactory>(factory));
 		}
@@ -63,7 +63,7 @@ export namespace Elevate
 		}
 
 		template <typename TService, typename TFactory>
-		void RegisterScoped(TFactory &&factory)
+		void RegisterScoped(TFactory&& factory)
 		{
 			AddServiceDescriptorFromFactory<TService>(Internal::ServiceLifetime::Scoped, std::forward<TFactory>(factory));
 		}
@@ -76,52 +76,43 @@ export namespace Elevate
 		{
 			// Create a factory that constructs instances of TImplementation
 			return std::make_unique<Internal::ServiceFactory<TService, TImplementation>>(
-				[](ServiceProvider &provider)
-				{
-					return std::make_shared<TImplementation>(provider.Resolve<TDependencies>()...);
-				});
+				[](ServiceProvider& provider) { return std::make_shared<TImplementation>(provider.Resolve<TDependencies>()...); });
 		}
 
 		template <typename TService, typename TImplementation>
 		void AddDescriptor(Internal::ServiceLifetime lifetime, std::unique_ptr<Internal::IServiceFactory> factory)
 		{
 			// Ensure that TImplementation is derived from TService
-			static_assert(std::is_convertible_v<TImplementation *, TService *>);
+			static_assert(std::is_convertible_v<TImplementation*, TService*>);
 
 			// Create a service descriptor and add it to the collection
 			Internal::ServiceDescriptor descriptor(typeid(TService), lifetime, std::move(factory));
 
-			auto result = m_serviceDescriptors.try_emplace(
-				std::type_index(typeid(TService)),
-				std::move(descriptor));
+			auto result = m_serviceDescriptors.try_emplace(std::type_index(typeid(TService)), std::move(descriptor));
 
 			if (!result.second)
 			{
-				CoreLogger::Warn("ServiceCollection : Service type already registered: {}. While trying to register {}", std::string(typeid(TService).name()), std::string(typeid(TImplementation).name()));
+				CoreLogger::Warn("ServiceCollection : Service type already registered: {}. While trying to register {}", std::string(typeid(TService).name()),
+					std::string(typeid(TImplementation).name()));
 			}
 		}
 
 		template <typename TService, typename TImplementation, typename... TDependencies>
 		void AddServiceDescriptor(Internal::ServiceLifetime lifetime)
 		{
-			AddDescriptor<TService, TImplementation>(
-				lifetime,
-				CreateFactory<TService, TImplementation, TDependencies...>());
+			AddDescriptor<TService, TImplementation>(lifetime, CreateFactory<TService, TImplementation, TDependencies...>());
 		}
 
 		template <typename TService, typename TFactory>
-		void AddServiceDescriptorFromFactory(Internal::ServiceLifetime lifetime, TFactory &&factory)
+		void AddServiceDescriptorFromFactory(Internal::ServiceLifetime lifetime, TFactory&& factory)
 		{
-			using Result = std::invoke_result_t<TFactory &, ServiceProvider &>;
-			static_assert(std::is_same_v<Result, std::shared_ptr<typename Result::element_type>>,
-						  "The factory must return a std::shared_ptr<T>");
+			using Result = std::invoke_result_t<TFactory&, ServiceProvider&>;
+			static_assert(std::is_same_v<Result, std::shared_ptr<typename Result::element_type>>, "The factory must return a std::shared_ptr<T>");
 
 			using TImplementation = typename Result::element_type;
 
 			AddDescriptor<TService, TImplementation>(
-				lifetime,
-				std::make_unique<Internal::ServiceFactory<TService, TImplementation>>(
-					std::forward<TFactory>(factory)));
+				lifetime, std::make_unique<Internal::ServiceFactory<TService, TImplementation>>(std::forward<TFactory>(factory)));
 		}
 
 		// Internal storage for service descriptors

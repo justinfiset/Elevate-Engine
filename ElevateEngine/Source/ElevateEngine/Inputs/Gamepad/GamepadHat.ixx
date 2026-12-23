@@ -20,8 +20,6 @@ export namespace Elevate
 
 	constexpr GamepadHat operator|(GamepadHat lhs, GamepadHat rhs)
 	{
-		return static_cast<GamepadHat>(
-			static_cast<int>(lhs) | static_cast<int>(rhs)
-			);
+		return static_cast<GamepadHat>(static_cast<int>(lhs) | static_cast<int>(rhs));
 	}
 }

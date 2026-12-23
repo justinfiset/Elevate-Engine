@@ -19,8 +19,7 @@ export namespace Elevate
 	class SceneManager
 	{
 	public:
-		SceneManager(SharedService<ComponentRegistry> componentRegistry)
-			: m_componentRegistry(componentRegistry)
+		SceneManager(SharedService<ComponentRegistry> componentRegistry) : m_componentRegistry(componentRegistry)
 		{
 		}
 
@@ -29,7 +28,8 @@ export namespace Elevate
 			return CreateScene<Scene>(name, type);
 		}
 
-		template<typename T> requires std::derived_from<T, Scene>
+		template <typename T>
+			requires std::derived_from<T, Scene>
 		std::shared_ptr<T> CreateScene(std::string name, SceneType type = SceneType::RuntimeScene)
 		{
 			auto scene = std::make_shared<T>(this, std::move(name), type);
@@ -77,10 +77,22 @@ export namespace Elevate
 			return nullptr;
 		}
 
-		auto begin() { return m_scenes.begin(); }
-		auto end() { return m_scenes.end(); }
-		auto begin() const { return m_scenes.begin(); }
-		auto end() const { return m_scenes.end(); }
+		auto begin()
+		{
+			return m_scenes.begin();
+		}
+		auto end()
+		{
+			return m_scenes.end();
+		}
+		auto begin() const
+		{
+			return m_scenes.begin();
+		}
+		auto end() const
+		{
+			return m_scenes.end();
+		}
 
 	private:
 		std::shared_ptr<ComponentRegistry> m_componentRegistry;

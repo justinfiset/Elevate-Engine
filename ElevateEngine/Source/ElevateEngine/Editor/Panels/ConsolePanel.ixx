@@ -12,20 +12,20 @@ export module Elevate.Editor.Panels.ConsolePanel;
 import Elevate.Foundations.Logger;
 import Elevate.Foundations.Callbacks;
 // Editor
-import Elevate.Editor.Widgets.Widget;
+import Elevate.Editor.Panels.EditorPanel;
 import Elevate.Editor.Message;
 
 export namespace Elevate::Editor
 {
 	struct ConsoleMessage : EditorMessage
 	{
-		std::string timeText;	// Contains the timestamp already formatted
-		ImVec4 color;			// Resolve the color once
+		std::string timeText; // Contains the timestamp already formatted
+		ImVec4 color;		  // Resolve the color once
 
 		ConsoleMessage(std::string message, Type type);
 	};
 
-	class ConsolePanel : public Widget
+	class ConsolePanel : public EditorPanel
 	{
 	public:
 		ConsolePanel();

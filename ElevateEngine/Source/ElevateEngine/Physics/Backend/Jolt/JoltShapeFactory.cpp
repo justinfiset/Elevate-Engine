@@ -100,7 +100,7 @@ namespace Elevate::Jolt
 	JPH::ShapeRefC JoltShapeFactory::CreatePlaneShape(const PlaneShape& shape)
 	{
 		const auto& size = shape.GetSize();
-		JPH::BoxShapeSettings shapeSettings(JPH::Vec3(size.x * 0.5f, PLANE_COLLIDER_THICKNESS, size.y * 0.5f));
+		JPH::BoxShapeSettings shapeSettings(JPH::Vec3(size.x, PLANE_COLLIDER_THICKNESS, size.y));
 		JPH::ShapeSettings::ShapeResult shapeResult = shapeSettings.Create();
 		ValidateShapeResult(shapeResult);
 		return shapeResult.Get();

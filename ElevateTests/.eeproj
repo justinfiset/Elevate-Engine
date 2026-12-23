@@ -1,5 +1,5 @@
 {
-    "name":"ElevateEngine Tests",
-    "usesSoundEngine":false,
-    "usesWaapi":false
+    "Name": "ElevateEngine Tests",
+    "UsesSoundEngine": false,
+    "UsesWaapi": false
 }

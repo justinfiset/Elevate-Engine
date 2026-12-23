@@ -5,6 +5,8 @@
 
 namespace Elevate
 {
-	class LinuxInput : public GlfwInput { };
+	class LinuxInput : public GlfwInput
+	{
+	};
 }
 #endif

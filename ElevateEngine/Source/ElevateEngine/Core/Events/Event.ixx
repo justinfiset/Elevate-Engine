@@ -13,11 +13,20 @@ export namespace Elevate
 	{
 		None = 0,
 		GameContextChanged,
-		WindowClose, WindowResize, WindowFocus,
+		WindowClose,
+		WindowResize,
+		WindowFocus,
 		FramebufferResize,
-		AppTick, AppUpdate, AppRender,
-		KeyPressed, KeyReleased, KeyTyped,
-		MouseButtonPressed, MouseButtonReleased, MouseMoved, MouseScrolled
+		AppTick,
+		AppUpdate,
+		AppRender,
+		KeyPressed,
+		KeyReleased,
+		KeyTyped,
+		MouseButtonPressed,
+		MouseButtonReleased,
+		MouseMoved,
+		MouseScrolled
 	};
 
 	enum EventCategory : uint8_t
@@ -34,18 +43,24 @@ export namespace Elevate
 	class Event
 	{
 		friend class EventDispatcher;
+
 	public:
 		bool Handled = false;
 
 		virtual EventType GetEventType() const = 0;
 		virtual const char* GetName() const = 0;
 		virtual int GetCategoryFlags() const = 0;
-		virtual std::string ToString() const { return GetName(); }
+		virtual std::string ToString() const
+		{
+			return GetName();
+		}
 
 		inline bool IsInCategory(EventCategory category)
 		{
-			return GetCategoryFlags() & static_cast<uint8_t>(category);;
+			return GetCategoryFlags() & static_cast<uint8_t>(category);
+			;
 		}
+
 	protected:
 		bool m_Handled = false;
 	};
@@ -54,15 +69,15 @@ export namespace Elevate
 
 	class EventDispatcher
 	{
-		template<typename T>
+		template <typename T>
 		using EventFn = std::function<bool(T&)>;
+
 	public:
-		EventDispatcher(Event& event)
-			: m_Event(event)
+		EventDispatcher(Event& event) : m_Event(event)
 		{
 		}
 
-		template<typename T>
+		template <typename T>
 		bool Dispatch(EventFn<T> func)
 		{
 			if (m_Event.GetEventType() == T::GetStaticType())
@@ -72,6 +87,7 @@ export namespace Elevate
 			}
 			return false;
 		}
+
 	private:
 		Event& m_Event;
 	};

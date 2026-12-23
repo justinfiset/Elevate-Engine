@@ -14,6 +14,7 @@ export import Elevate.Renderer.Lights;
 export import Elevate.Renderer.Renderer;
 export import Elevate.Renderer.RenderState;
 export import Elevate.Renderer.Shaders;
+export import Elevate.Renderer.Skybox;
 export import Elevate.Renderer.Texture;
 export import Elevate.Renderer.Vertex;
 export import Elevate.Renderer.Scene;

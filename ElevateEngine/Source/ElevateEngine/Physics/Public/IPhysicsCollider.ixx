@@ -17,6 +17,9 @@ export namespace Elevate
 
 		// Colliders without a primitive shape keep the default and are reported
 		// as unsupported by the physics backend.
-		virtual const PhysicsShape* GetPhysicsShape() const { return nullptr; }
+		virtual const PhysicsShape* GetPhysicsShape() const
+		{
+			return nullptr;
+		}
 	};
 }

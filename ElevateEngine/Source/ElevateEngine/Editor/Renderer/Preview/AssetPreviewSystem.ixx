@@ -69,9 +69,8 @@ export namespace Elevate
 				return nullptr;
 			}
 
-			std::shared_ptr<Asset> asset = (entry->isLoaded && entry->Instance)
-				? std::static_pointer_cast<Asset>(entry->Instance)
-				: AssetRegistry::GetAsset<Asset>(entry->AssetGuid);
+			std::shared_ptr<Asset> asset =
+				(entry->isLoaded && entry->Instance) ? std::static_pointer_cast<Asset>(entry->Instance) : AssetRegistry::GetAsset<Asset>(entry->AssetGuid);
 
 			return asset ? GetPreview(asset, size) : nullptr;
 		}

@@ -29,8 +29,7 @@ namespace Elevate
 	};
 
 	// Special members are defined here, where Impl is a complete type.
-	ComponentRegistry::ComponentRegistry()
-		: m_Impl(std::make_unique<Impl>())
+	ComponentRegistry::ComponentRegistry() : m_Impl(std::make_unique<Impl>())
 	{
 	}
 

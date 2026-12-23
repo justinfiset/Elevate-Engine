@@ -2,7 +2,6 @@ module;
 
 #include <cstdint>
 
-
 #include <glm/vec4.hpp>
 #include <string>
 
@@ -50,8 +49,7 @@ namespace Elevate
 	void PointLight::Render()
 	{
 		bool isSelected = Editor::Selection::IsSelected(gameObject);
-		glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f)
-			: glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+		glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f) : glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 		EditorRenderer::DrawBillboard(gameObject->GetGlobalPosition(), GetEditorIcon(), 0.5f, colorMod);
 	}
 #endif

@@ -23,12 +23,18 @@ namespace Elevate
 	{
 		switch (state)
 		{
-			case Initializing: return "Initializing";
-			case EditorMode: return "EditorMode";
-			case Runtime: return "Runtime";
-			case Paused: return "Paused";
-			case Stopped: return "Stopped";
-			default: return "Unknown";
+		case Initializing:
+			return "Initializing";
+		case EditorMode:
+			return "EditorMode";
+		case Runtime:
+			return "Runtime";
+		case Paused:
+			return "Paused";
+		case Stopped:
+			return "Stopped";
+		default:
+			return "Unknown";
 		}
 	}
 }

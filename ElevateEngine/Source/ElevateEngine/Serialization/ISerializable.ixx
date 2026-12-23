@@ -18,6 +18,8 @@ export namespace Elevate
 		{
 			return ByteBuffer();
 		}
-		virtual void Deserialize(const ByteBuffer& data) {}
+		virtual void Deserialize(const ByteBuffer& data)
+		{
+		}
 	};
 }

@@ -1,6 +1,7 @@
 module;
 
 #ifdef EE_EDITOR_BUILD
+#include <cstdint>
 #include <vector>
 #include <memory>
 #include <glm/glm.hpp>
@@ -39,11 +40,16 @@ export namespace Elevate
 	{
 	public:
 		static void Init();
+		static void Shutdown();
 		static void Render();
 
 		static void AddDebugLine(DebugLineData line);
 		static void AddDebugCone(const glm::vec3& origin, const glm::vec3& direction, float radius, float range, uint16_t segmentCount, const glm::vec4& color);
-		static void AddDebugCube(const glm::vec3& origin, const glm::vec3& extent, const glm::vec4& color, glm::vec3 up = { 0.0f, 1.0f, 0.0f }, const glm::vec3& left = { -1.0f, 0.0f, 0.0f });
+		static void AddDebugCube(const glm::vec3& origin, const glm::vec3& extent, const glm::vec4& color, glm::vec3 up = {0.0f, 1.0f, 0.0f},
+			const glm::vec3& left = {-1.0f, 0.0f, 0.0f});
+		static void AddDebugSphere(const glm::vec3& center, float radius, const glm::vec4& color, uint16_t segments = 20, uint16_t rings = 10);
+		static void AddDebugCapsule(const glm::vec3& center, float radius, float halfHeight, const glm::vec4& color, glm::vec3 up = {0.0f, 1.0f, 0.0f},
+			uint16_t segments = 16, uint16_t capRings = 6);
 
 	private:
 		static DebugRenderer& Get()
@@ -53,7 +59,11 @@ export namespace Elevate
 		}
 
 	private:
+		static void AppendDebugLine(const DebugLineData& line);
+		static void UploadDebugLines();
+
 		void InternalInit();
+		void InternalShutdown();
 		void InternalRender();
 
 		// Line debugger
@@ -71,9 +81,18 @@ export namespace Elevate
 	class DebugRenderer
 	{
 	public:
-		static void Init() {}
-		static void Render() {}
-		static void AddDebugLine(DebugLineData line) {}
+		static void Init()
+		{
+		}
+		static void Shutdown()
+		{
+		}
+		static void Render()
+		{
+		}
+		static void AddDebugLine(DebugLineData line)
+		{
+		}
 	};
 #endif
 }

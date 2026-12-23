@@ -23,15 +23,17 @@ export namespace Elevate
 
 	struct WindowProps
 	{
-		std::string Title;
-		unsigned int Width;
-		unsigned int Height;
-		bool VSync;
+		std::string Title = "Elevate Game";
+		unsigned int Width = 1920;
+		unsigned int Height = 1080;
+		bool VSync = false;
 
-		WindowProps() : Title("ElevateEngine Dev"), Width(1280), Height(720), VSync(false) {}
+		WindowProps() : Title("ElevateEngine Dev"), Width(1280), Height(720), VSync(false)
+		{
+		}
 
-		WindowProps(const std::string& title, unsigned int width, unsigned int height, bool vsync)
-			: Title(title), Width(width), Height(height), VSync(vsync) {
+		WindowProps(const std::string& title, unsigned int width, unsigned int height, bool vsync) : Title(title), Width(width), Height(height), VSync(vsync)
+		{
 		}
 
 		// To get all the revelant data from a .config file written in json
@@ -49,8 +51,14 @@ export namespace Elevate
 
 		virtual unsigned int GetWidth() const = 0;
 		virtual unsigned int GetHeight() const = 0;
-		inline unsigned int GetFramebufferWidth() const { return m_Data.FramebufferWidth; }
-		inline unsigned int GetFramebufferHeight() const { return m_Data.FramebufferHeight; }
+		inline unsigned int GetFramebufferWidth() const
+		{
+			return m_Data.FramebufferWidth;
+		}
+		inline unsigned int GetFramebufferHeight() const
+		{
+			return m_Data.FramebufferHeight;
+		}
 		virtual bool GetFocus() const = 0;
 
 		// Window attributes
@@ -65,10 +73,16 @@ export namespace Elevate
 
 		virtual void* GetNativeWindow() const = 0; // Ex: Get the GLFW window on Windows
 
-		const WindowData& GetWindowData() const { return m_Data; }
+		const WindowData& GetWindowData() const
+		{
+			return m_Data;
+		}
 
 		void SetWindowSize(unsigned int width, unsigned int height);
-		void EventCallback(Event& event) { m_Data.EventCallback(event); }
+		void EventCallback(Event& event)
+		{
+			m_Data.EventCallback(event);
+		}
 
 	protected:
 		WindowData m_Data;

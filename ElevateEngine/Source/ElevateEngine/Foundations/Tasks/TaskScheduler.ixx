@@ -35,22 +35,22 @@ export namespace Elevate
 			{
 				const std::uint32_t hw = std::thread::hardware_concurrency();
 				workerCount = hw > 3 ? hw - 2 : 1; // leave room for the main and IO threads
+
+#ifdef EE_PLATFORM_WEB
+				// Emscripten uses a fixed pthread pool (currently 24). A browser can
+				// report far more logical CPUs than that, so cap our worker count and
+				// leave most of the pool for Wwise and other platform threads.
+				constexpr std::uint32_t MaxWebWorkers = 4;
+				workerCount = std::min(workerCount, MaxWebWorkers);
+#endif
 			}
 
 			for (std::uint32_t i = 0; i < workerCount; ++i)
 			{
-				m_workers.emplace_back(
-					[this]
-					{
-						WorkerLoop(TaskAffinity::Any);
-					});
+				m_workers.emplace_back([this] { WorkerLoop(TaskAffinity::Any); });
 			}
 
-			m_ioThread = std::thread(
-				[this]
-				{
-					WorkerLoop(TaskAffinity::IOThread);
-				});
+			m_ioThread = std::thread([this] { WorkerLoop(TaskAffinity::IOThread); });
 		}
 
 		~TaskScheduler()
@@ -74,9 +74,7 @@ export namespace Elevate
 		TaskScheduler(const TaskScheduler&) = delete;
 		TaskScheduler& operator=(const TaskScheduler&) = delete;
 
-		TaskHandle Submit(TaskDescriptor descriptor,
-			TaskFunction function,
-			std::span<const TaskHandle> dependsOn = {})
+		TaskHandle Submit(TaskDescriptor descriptor, TaskFunction function, std::span<const TaskHandle> dependsOn = {})
 		{
 			std::lock_guard lock(m_mutex);
 
@@ -109,8 +107,7 @@ export namespace Elevate
 		void Wait(TaskHandle handle)
 		{
 			std::unique_lock lock(m_mutex);
-			m_condition.wait(lock, [&]
-				{ return m_taskPool.Resolve(handle) == nullptr; });
+			m_condition.wait(lock, [&] { return m_taskPool.Resolve(handle) == nullptr; });
 		}
 
 		void Update()
@@ -146,8 +143,7 @@ export namespace Elevate
 				return;
 			}
 
-			Queue(task->Descriptor.Affinity)
-				.Push(handle, task->Descriptor.Priority);
+			Queue(task->Descriptor.Affinity).Push(handle, task->Descriptor.Priority);
 
 			m_condition.notify_all();
 		}
@@ -204,8 +200,7 @@ export namespace Elevate
 				TaskHandle handle;
 				{
 					std::unique_lock lock(m_mutex);
-					m_condition.wait(lock, [&]
-						{ return m_isDisposing || !queue.IsEmpty(); });
+					m_condition.wait(lock, [&] { return m_isDisposing || !queue.IsEmpty(); });
 
 					if (m_isDisposing)
 					{

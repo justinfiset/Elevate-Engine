@@ -12,12 +12,24 @@ module Elevate.Core.Types.TypeLayout;
 import Elevate.Foundations.Data;
 import Elevate.Foundations.CoreLogger;
 
+import Elevate.Core.Types.TypeField;
 import Elevate.Core.Types.ValueCodec;
 
 import Elevate.Serialization.PropertyField;
 
 namespace Elevate
 {
+	namespace
+	{
+		void ResolveCustomChildren(TypeField& field)
+		{
+			if (field.type == EngineDataType::Custom && field.children.empty() && field.targetTypeKey)
+			{
+				field.children = GetFieldsForTypeKey(field.targetTypeKey);
+			}
+		}
+	}
+
 	TypeLayout::TypeLayout(const void* target, const std::string& name, const std::initializer_list<TypeField> fields)
 		: m_objectInstance(target), m_name(name), m_fields(fields)
 	{
@@ -32,6 +44,8 @@ namespace Elevate
 
 	void TypeLayout::BindFieldRecursively(TypeField& field, const void* parentAddress)
 	{
+		ResolveCustomChildren(field);
+
 		if (field.data == nullptr && parentAddress != nullptr)
 		{
 			field.data = static_cast<const char*>(parentAddress) + field.offset;
@@ -142,11 +156,16 @@ namespace Elevate
 
 			if (field.type == EngineDataType::Array)
 			{
-				prop.Value = PropertyContainer{ CaptureArray(field, path, depth + 1) };
+				prop.Value = PropertyContainer{CaptureArray(field, path, depth + 1)};
 			}
 			else if (!field.children.empty())
 			{
-				prop.Value = PropertyContainer{ CaptureChildren(field, path, depth + 1) };
+				prop.Value = PropertyContainer{CaptureChildren(field, path, depth + 1)};
+			}
+			else if (field.type == EngineDataType::None || field.type == EngineDataType::Array || field.type == EngineDataType::Custom ||
+					 field.type == EngineDataType::Unknown)
+			{
+				// Structural/unbound fields have no scalar codec by design.
 			}
 			else if (const ValueCodec* codec = ValueCodecRegistry::Find(field.type); codec && field.data)
 			{
@@ -154,8 +173,7 @@ namespace Elevate
 			}
 			else
 			{
-				CoreLogger::Warn("CaptureState: no codec for '{}' (type {}, children {})",
-					path, static_cast<int>(field.type), field.children.size());
+				CoreLogger::Warn("CaptureState: no codec for '{}' (type {}, children {})", path, static_cast<int>(field.type), field.children.size());
 			}
 
 			return prop;
@@ -166,16 +184,14 @@ namespace Elevate
 		// ------------------------------------------------------------------
 		const PropertyField* FindByPath(const PropertySet& set, const std::string& path)
 		{
-			auto it = std::find_if(set.begin(), set.end(),
-				[&path](const PropertyField& p) { return p.Path == path; });
+			auto it = std::find_if(set.begin(), set.end(), [&path](const PropertyField& p) { return p.Path == path; });
 
 			return it != set.end() ? &*it : nullptr;
 		}
 
 		void ApplyField(const TypeField& field, const PropertyField& prop, const std::string& path);
 
-		void ApplyFields(const std::vector<TypeField>& fields, const void* parentData,
-			const PropertySet& props, const std::string& parentPath)
+		void ApplyFields(const std::vector<TypeField>& fields, const void* parentData, const PropertySet& props, const std::string& parentPath)
 		{
 			for (const TypeField& field : fields)
 			{
@@ -243,6 +259,11 @@ namespace Elevate
 					CoreLogger::Warn("ApplyState: '{}' should hold a container", path);
 				}
 			}
+			else if (field.type == EngineDataType::None || field.type == EngineDataType::Array || field.type == EngineDataType::Custom ||
+					 field.type == EngineDataType::Unknown)
+			{
+				// Structural/unbound fields have no scalar codec by design.
+			}
 			else if (const ValueCodec* codec = ValueCodecRegistry::Find(field.type); codec && field.data)
 			{
 				if (!codec->Apply(const_cast<void*>(field.data), prop))
@@ -252,8 +273,7 @@ namespace Elevate
 			}
 			else
 			{
-				CoreLogger::Warn("ApplyState: no codec for '{}' (type {}, children {})",
-					path, static_cast<int>(field.type), field.children.size());
+				CoreLogger::Warn("ApplyState: no codec for '{}' (type {}, children {})", path, static_cast<int>(field.type), field.children.size());
 			}
 		}
 	}

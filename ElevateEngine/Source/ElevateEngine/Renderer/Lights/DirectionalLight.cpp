@@ -75,7 +75,7 @@ namespace Elevate
 
 		const glm::vec4 rayColor = glm::vec4(1.0f, 0.85f, 0.1f, 1.0f);
 
-		DebugRenderer::AddDebugLine({ position, position + forward * rayLength, rayColor });
+		DebugRenderer::AddDebugLine({position, position + forward * rayLength, rayColor});
 
 		constexpr float TWO_PI = glm::two_pi<float>();
 
@@ -87,7 +87,7 @@ namespace Elevate
 			glm::vec3 start = position + offset;
 			glm::vec3 end = start + forward * rayLength;
 
-			DebugRenderer::AddDebugLine({ start, end, rayColor });
+			DebugRenderer::AddDebugLine({start, end, rayColor});
 		}
 
 		for (int i = 0; i < rayCount; i++)
@@ -98,7 +98,7 @@ namespace Elevate
 			glm::vec3 p0 = position + (right * std::cos(angle0) + up * std::sin(angle0)) * circleRadius;
 			glm::vec3 p1 = position + (right * std::cos(angle1) + up * std::sin(angle1)) * circleRadius;
 
-			DebugRenderer::AddDebugLine({ p0, p1, rayColor });
+			DebugRenderer::AddDebugLine({p0, p1, rayColor});
 		}
 	}
 

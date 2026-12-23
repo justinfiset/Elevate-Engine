@@ -43,7 +43,22 @@ function(ee_escape_cpp_string input output)
 endfunction()
 
 function(ee_generate_resources rootDir uriPrefix outFile namespace moduleName)
-  file(GLOB_RECURSE resourceFiles CONFIGURE_DEPENDS LIST_DIRECTORIES false "${rootDir}/*.png")
+  # Prefer vector sources when a raster export shares the same stem. This lets
+  # an icon be migrated to SVG by adding the .svg next to the old .png.
+  set(resourceFiles "")
+  set(resourceKeys "")
+  foreach(pattern IN ITEMS "*.svg" "*.png")
+    file(GLOB_RECURSE candidates CONFIGURE_DEPENDS LIST_DIRECTORIES false "${rootDir}/${pattern}")
+    foreach(candidate IN LISTS candidates)
+      file(RELATIVE_PATH candidateRelative "${rootDir}" "${candidate}")
+      string(REGEX REPLACE "\\.[^.]*$" "" candidateKey "${candidateRelative}")
+      if(candidateKey IN_LIST resourceKeys)
+        continue()
+      endif()
+      list(APPEND resourceKeys "${candidateKey}")
+      list(APPEND resourceFiles "${candidate}")
+    endforeach()
+  endforeach()
   list(SORT resourceFiles)
 
   ee_normalize_uri_prefix("${uriPrefix}" prefix)

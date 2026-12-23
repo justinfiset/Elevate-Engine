@@ -19,6 +19,8 @@ import Elevate.Foundations.Assert;
 import Elevate.Core.Assets.Asset;
 import Elevate.Core.Objects.ObjectPtr;
 import Elevate.Core.Types.TypeLayout;
+// Serialization
+import Elevate.Serialization.PropertyField;
 // Renderer
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Shaders;
@@ -50,42 +52,102 @@ export namespace Elevate
 		static void SetRendererBindings(ShaderBinder shaderBinder, TextureBinder textureBinder);
 
 		TypeLayout GetLayout() const override;
+		void SetFromProperties(const PropertySet& props) override;
 
-		template<typename T>
+		template <typename T>
 		void Set(const std::string& name, const T& value)
 		{
 			ResolveShader();
 
-			for (const auto& uniform : m_shader->GetLayout())
+			if (!m_shader)
 			{
-				if (uniform.Name == name)
-				{
-					Assert::That(uniform.Offset + sizeof(T) <= m_buffer.size(),
-						"Set Uniform: data size greater then buffer size!");
-
-					std::memcpy(m_buffer.data() + uniform.Offset, &value, sizeof(T));
-					m_definedUniforms[uniform.Index] = true;
-					return;
-				}
+				return;
 			}
 
-			CoreLogger::Warn("Uniform '{0}' not found in the shader : {1}", name, m_shader->GetID());
+			for (const auto& uniform : m_shader->GetLayout())
+			{
+				if (uniform.Name.compare(name) != 0)
+				{
+					continue;
+				}
+
+				Assert::That(uniform.Offset + sizeof(T) <= m_buffer.size(), "Set Uniform: data size greater than buffer size!");
+
+				std::memcpy(m_buffer.data() + uniform.Offset, &value, sizeof(T));
+
+				if (uniform.Index < m_definedUniforms.size())
+					m_definedUniforms[uniform.Index] = true;
+
+				return;
+			}
+
+			CoreLogger::Warn("Uniform '{0}' not found in the shader: {1}", name, m_shader->GetID());
+		}
+
+		template <typename T>
+		bool Get(const std::string& name, T& value) const
+		{
+			ResolveShader();
+
+			if (!m_shader)
+			{
+				return false;
+			}
+
+			for (const auto& uniform : m_shader->GetLayout())
+			{
+				if (uniform.Name.compare(name) != 0)
+				{
+					continue;
+				}
+
+				if (uniform.Offset + sizeof(T) > m_buffer.size())
+				{
+					return false;
+				}
+
+				std::memcpy(&value, m_buffer.data() + uniform.Offset, sizeof(T));
+				return true;
+			}
+
+			return false;
 		}
 
 		void SetTexture(const std::string& name, std::shared_ptr<Texture> texture);
 		void Apply();
 
 		std::shared_ptr<Shader> GetShader() const;
-		MaterialID GetID() const { return m_id; }
+		MaterialID GetID() const
+		{
+			return m_id;
+		}
 
-		RenderState& GetRenderState() { return m_state; }
-		const RenderState& GetRenderState() const { return m_state; }
-		void SetRenderState(const RenderState& state) { m_state = state; }
+		RenderState& GetRenderState()
+		{
+			return m_state;
+		}
+		const RenderState& GetRenderState() const
+		{
+			return m_state;
+		}
+		void SetRenderState(const RenderState& state)
+		{
+			m_state = state;
+		}
 
-		RenderBucketType GetBucket() const { return m_bucket; }
-		void SetBucket(RenderBucketType bucket) { m_bucket = bucket; }
+		RenderBucketType GetBucket() const
+		{
+			return m_bucket;
+		}
+		void SetBucket(RenderBucketType bucket)
+		{
+			m_bucket = bucket;
+		}
 
-		size_t GetTextureCount() const { return m_textures.size(); }
+		size_t GetTextureCount() const
+		{
+			return m_textures.size();
+		}
 
 		Material();
 
@@ -108,14 +170,16 @@ export namespace Elevate
 
 		void ResolveShader() const
 		{
-			if (m_hasExplicitShader)
+			if (m_hasExplicitShader || !m_shaderAsset)
 			{
 				return;
 			}
 
-			if (m_shaderAsset)
+			auto shader = m_shaderAsset->GetShader();
+
+			if (m_shader.get() != shader.get())
 			{
-				m_shader = m_shaderAsset->GetShader();
+				m_shader = shader;
 				BuildUniformStorage();
 			}
 		}
@@ -123,9 +187,9 @@ export namespace Elevate
 		std::shared_ptr<Texture> GetTextureForUniform(const std::string& uniformName) const;
 
 		bool m_hasExplicitShader = false;
-		mutable EEObjectPtr<Shader> m_shader{ nullptr };
+		mutable EEObjectPtr<Shader> m_shader{nullptr};
 
-		EEObjectPtr<ShaderAsset> m_shaderAsset{ nullptr };
+		EEObjectPtr<ShaderAsset> m_shaderAsset{nullptr};
 		PROPERTY(m_shaderAsset);
 
 		mutable std::vector<uint8_t> m_buffer;
@@ -133,7 +197,7 @@ export namespace Elevate
 
 		std::unordered_map<std::string, std::shared_ptr<Texture>> m_textures;
 
-		MaterialID m_id{ 0 };
+		MaterialID m_id{0};
 		static MaterialID s_nextId;
 
 		RenderState m_state;

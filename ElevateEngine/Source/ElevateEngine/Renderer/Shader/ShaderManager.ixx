@@ -33,7 +33,8 @@ export namespace Elevate
 
 		static EEObjectPtr<Shader> LoadShader(const std::string& name, EEObjectPtr<Shader> shader);
 		static EEObjectPtr<Shader> LoadShader(const std::string& name, const std::string& vertexSrcPath, const std::string& fragSrcPath);
-		static EEObjectPtr<Shader> LoadShader(const std::string& name, const std::string& vertexSrcPath, const std::string&, const std::string& customVertCode, const std::string& customFragCode);
+		static EEObjectPtr<Shader> LoadShader(const std::string& name, const std::string& vertexSrcPath, const std::string&, const std::string& customVertCode,
+			const std::string& customFragCode);
 
 		static EEObjectPtr<Shader> GetShader(const std::string& name);
 

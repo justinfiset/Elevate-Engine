@@ -3,13 +3,20 @@
   "Project": {
    "Name": "WwiseProject",
    "GUID": "{176E1BC4-235F-492E-A24E-62FC3DB18A92}",
-   "Generator": "2025.1.2.8976"
+   "Generator": "2026.1.5.9357"
   },
   "CacheRoot": "../.cache",
   "Platforms": [
    {
+    "Name": "Web",
+    "GUID": "{D0D0800D-0000-0000-0000-000000000000}",
+    "BasePlatform": "Web",
+    "BasePlatformGUID": "{639AD233-23F2-4C0F-9127-79F44C15E1DA}",
+    "Path": "Web"
+   },
+   {
     "Name": "Windows",
-    "GUID": "{3F96F013-4648-40FF-BA2A-936EE0CE4522}",
+    "GUID": "{3F96F013-0000-0000-0000-000000000000}",
     "BasePlatform": "Windows",
     "BasePlatformGUID": "{6E0CB257-C6C8-4C5C-8366-2740DFC441EB}",
     "Path": "Windows"
@@ -24,6 +31,6 @@
     "UseAsStandIn": "true"
    }
   ],
-  "FileHash": "{2586FEFA-D2DC-C711-D15A-89A5A24F26C1}"
+  "FileHash": "{4CE13C09-2FFB-1901-644F-6DE8E7C95270}"
  }
 }

@@ -23,13 +23,18 @@ import Elevate.Core.Layers.LayerStack;
 import Elevate.Core.Window;
 import Elevate.Core.Events;
 import Elevate.Audio.SoundEngine;
+#ifdef EE_USES_WWISE
+import Elevate.Audio.Wwise.SoundEngine;
+#endif
 import Elevate.Renderer.Texture;
 import Elevate.Renderer.Renderer;
 import Elevate.Input;
 import Elevate.Physics.PhysicsSystem;
+
 import Elevate.Foundations.DI;
 import Elevate.Core.DI;
 import Elevate.Renderer.DI;
+import Elevate.UI.DI;
 
 #ifdef EE_EDITOR_BUILD
 import Elevate.Editor.Layer;
@@ -75,13 +80,14 @@ namespace Elevate
 		ServiceCollection collection;
 
 		m_modules = ServiceModuleRegistry::Create()
-			.Register<FoundationsServiceModule>()
-			.Register<CoreServiceModule>()
-			.Register<RendererServiceModule>()
+						.Register<FoundationsServiceModule>()
+						.Register<CoreServiceModule>()
+						.Register<RendererServiceModule>()
+						.Register<UIServiceModule>()
 #ifdef EE_EDITOR_BUILD
-			.Register<EditorServiceModule>()
+						.Register<EditorServiceModule>()
 #endif
-			.Build(collection);
+						.Build(collection);
 
 		m_Provider = std::make_unique<ServiceProvider>(std::move(collection).Build());
 	}
@@ -113,6 +119,12 @@ namespace Elevate
 		// Mousse
 		dispatcher.Dispatch<MouseButtonPressedEvent>(BIND_EVENT_FN(OnMouseButtonPressedEvent));
 		dispatcher.Dispatch<MouseButtonReleasedEvent>(BIND_EVENT_FN(OnMouseButtonReleasedEvent));
+
+		if (m_UIManager && m_UIManager->OnEvent(e))
+		{
+			e.Handled = true;
+			return;
+		}
 
 		for (auto it = m_LayerStack.end(); it != m_LayerStack.begin();)
 		{
@@ -158,17 +170,30 @@ namespace Elevate
 		RendererBackend::Register();
 		m_modules->Configure(*m_Provider);
 
-		Renderer::Init(m_Window->GetWidth(), m_Window->GetHeight());
+		// Todo : move to a sound engine factory that can be configured in the project config. This is a temporary solution to support Wwise.
+#ifdef EE_USES_WWISE
+		if (!SoundEngine::GetImpl())
+		{
+			CoreLogger::Info("Creating Wwise SoundEngine implementation...");
+			SoundEngine::SetImplementation(Audio::Wwise::CreateWwiseSoundEngine(*m_Scheduler.get()));
+		}
+#endif
+
+		Renderer::Init(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
+
+#ifndef EE_PLATFORM_WEB
 		SoundEngine::Init(); // todo move to audio module DI config
+#endif
+
+		m_UIManager = m_Provider->Resolve<UI::Manager>();
+		m_UIManager->Init(*m_Window);
 
 		CreateLayers();
 	}
 
 	void Application::CreateLayers()
 	{
-		// ImGuiLayer::OnAttach() creates the ImGui context. Attach it first so
-		// user and editor layers can safely use ImGui from their OnAttach().
-		// PushLayer still inserts before overlays, so render order is unchanged.
+
 		PushOverlay(new ImGuiLayer());
 
 		OnCreateLayers();
@@ -188,7 +213,7 @@ namespace Elevate
 #if !EE_ASSERTS_ENABLED
 		try
 		{
-#endif // #if EE_ASSERTS_ENABLED
+#endif // #if EE_ASSERTS_ENABLED \
 			// TIME UPDATE //////////////////
 			float currentTime = Time::GetCurrentTime();
 			float rawDeltaTime = currentTime - lastTime;
@@ -198,6 +223,8 @@ namespace Elevate
 			/////////////////////////////////
 
 			m_Scheduler->Update();
+			m_UIManager->Update(deltaTime);
+			SoundEngine::Update();
 
 			SoundEngine::RenderAudio();
 			m_PhysicsSystem->Update(Time::GetDeltaTime());
@@ -218,7 +245,7 @@ namespace Elevate
 
 			// If not in the editor, dump the content of the main color buffer to the main buffer
 #ifndef EE_EDITOR_BUILD
-			Renderer::Present(m_Window->GetWidth(), m_Window->GetHeight());
+			Renderer::Present(m_Window->GetFramebufferWidth(), m_Window->GetFramebufferHeight());
 #endif
 
 			// imgui
@@ -237,7 +264,11 @@ namespace Elevate
 				layer->OnImGuiRenderEnd();
 			}
 
-			Renderer::InvalidateStateCache(); // Clear the renderer state after ImGui rendering
+			// Composite the UI on top of the rendered scene and ImGui so it is
+			// never cleared by later render passes.
+			Renderer::InvalidateStateCache();
+			m_UIManager->Render();
+			Renderer::InvalidateStateCache(); // Clear the renderer state after UI rendering
 			Input::ManageMidStates();		  // Manage Key/Button up and down state
 
 			Renderer::FlushBuffers();
@@ -283,6 +314,9 @@ namespace Elevate
 
 		SoundEngine::Terminate();
 		m_PhysicsSystem->Shutdown();
+		m_UIManager->Shutdown();
+		TextureManager::Shutdown();
+		Renderer::Shutdown();
 	}
 
 	const GameContextState& Application::GetGameState()
@@ -297,9 +331,7 @@ namespace Elevate
 			GameContextState oldState = s_Instance->m_state;
 			s_Instance->m_state = newState;
 
-			CoreLogger::Info("GameContext state changed from {} to {}",
-				GetGameContextStateName(oldState),
-				GetGameContextStateName(newState));
+			CoreLogger::Info("GameContext state changed from {} to {}", GetGameContextStateName(oldState), GetGameContextStateName(newState));
 
 			s_Instance->OnStateChange(oldState, newState);
 		}
@@ -315,6 +347,12 @@ namespace Elevate
 	{
 		GameContextEvent e(oldState, newState);
 
+		// Stop gameplay audio when leaving runtime so editor silence is clean.
+		if (oldState == GameContextState::Runtime && newState != GameContextState::Runtime)
+		{
+			SoundEngine::StopAll(200);
+		}
+
 		if (PhysicsSystem::IsInitialized())
 		{
 			PhysicsSystem::Get().FlushAllBodies(); // Reset the physic system
@@ -325,6 +363,7 @@ namespace Elevate
 
 	bool Application::OnKeyPressedEvent(KeyPressedEvent& e)
 	{
+		SoundEngine::EnsureInitialized();
 		Input::OnKeyPressedEvent(e);
 		return true;
 	}
@@ -337,6 +376,7 @@ namespace Elevate
 
 	bool Application::OnMouseButtonPressedEvent(MouseButtonPressedEvent& e)
 	{
+		SoundEngine::EnsureInitialized();
 		Input::OnMouseButtonPressedEvent(e);
 		return true;
 	}
@@ -356,6 +396,10 @@ namespace Elevate
 	bool Application::OnFramebufferResize(FramebufferResizeEvent& e)
 	{
 		Renderer::SetViewport(0, 0, e.GetWidth(), e.GetHeight());
+		if (m_UIManager)
+		{
+			m_UIManager->OnResize(e.GetWidth(), e.GetHeight());
+		}
 		EngineFrame(true);
 		return true;
 	}
@@ -364,17 +408,26 @@ namespace Elevate
 	{
 		Input::ResetAllStates();
 
-		if (e.GetFocusState())
+		const bool hasFocus = e.GetFocusState();
+
+		if (m_hasFocus == hasFocus)
 		{
-			// todo add a setting to check the type of suspend to impl.
-			SoundEngine::Suspend(true);
+			return false;
+		}
+
+		m_hasFocus = hasFocus;
+
+		if (!hasFocus)
+		{
+			Input::ResetAllStates();
+			SoundEngine::Suspend(false);
 		}
 		else
 		{
 			SoundEngine::Wakeup();
 		}
 
-		return true;
+		return false;
 	}
 
 #pragma endregion

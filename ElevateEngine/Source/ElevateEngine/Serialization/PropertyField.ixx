@@ -20,8 +20,7 @@ export namespace Elevate
 		PropertySet Children;
 	};
 
-	using PropertyValue = std::variant<
-		bool,
+	using PropertyValue = std::variant<bool,
 		int64_t, // Covers all int.
 		double,	 // Covers float and double
 		std::string,
@@ -57,7 +56,7 @@ export namespace Elevate
 			return !IsContainer() && !std::holds_alternative<ByteBuffer>(Value);
 		}
 
-		const PropertySet &GetChildren() const
+		const PropertySet& GetChildren() const
 		{
 			return std::get<PropertyContainer>(Value).Children;
 		}

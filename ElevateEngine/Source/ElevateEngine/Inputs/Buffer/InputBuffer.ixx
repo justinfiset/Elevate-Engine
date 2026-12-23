@@ -53,4 +53,3 @@ export namespace Elevate::Internal
 		void SetMouseButtonState(std::size_t index, InputState value);
 	};
 }
-

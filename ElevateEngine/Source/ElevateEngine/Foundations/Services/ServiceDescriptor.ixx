@@ -31,7 +31,7 @@ export namespace Elevate::Internal
 			return m_lifetime;
 		}
 
-		std::unique_ptr<IServiceInstance> Create(ServiceProvider &provider) const
+		std::unique_ptr<IServiceInstance> Create(ServiceProvider& provider) const
 		{
 			return m_factory->Create(provider);
 		}

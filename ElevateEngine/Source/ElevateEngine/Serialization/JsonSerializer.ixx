@@ -14,6 +14,9 @@ export namespace Elevate
 		JsonSerializer() = default;
 		virtual ~JsonSerializer() = default;
 
+		using ISerializer::Deserialize;
+		using ISerializer::Serialize;
+
 		bool Serialize(const PropertySet& fields, ByteBuffer& outBuffer) const override;
 		bool Deserialize(const ByteBuffer& data, PropertySet& outFields) override;
 	};

@@ -24,7 +24,7 @@ export namespace Elevate
 
 		virtual void SwapBuffers() = 0;
 
-		static const GraphicsContext *Get()
+		static const GraphicsContext* Get()
 		{
 			return s_context;
 		}
@@ -42,6 +42,6 @@ export namespace Elevate
 	private:
 		GraphicsContextState m_state;
 
-		static GraphicsContext *s_context;
+		static GraphicsContext* s_context;
 	};
 }

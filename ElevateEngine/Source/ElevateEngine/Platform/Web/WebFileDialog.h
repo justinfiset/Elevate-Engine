@@ -12,30 +12,30 @@ namespace Elevate
 {
 	class WebFileDialog : public FileDialogImpl
 	{
-    public:
-        WebFileDialog() = default;
+	public:
+		WebFileDialog() = default;
 
-        void OpenFile(const std::string& title, const std::string& defaultPathOrFile,
-            const std::vector<std::string>& filters, const std::string& filterDescription, bool allowMultiple) override;
+		void OpenFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+			const std::string& filterDescription, bool allowMultiple) override;
 
-        void SaveFile(const std::string& title, const std::string& defaultPathOrFile,
-            const std::vector<std::string>& filters, const std::string& filterDescription) override;
+		void SaveFile(const std::string& title, const std::string& defaultPathOrFile, const std::vector<std::string>& filters,
+			const std::string& filterDescription) override;
 
-        void SelectFolder(const std::string& title, const std::string& defaultPath) override;
+		void SelectFolder(const std::string& title, const std::string& defaultPath) override;
 
-    protected:
-        bool DisplayAndGetResult(std::string& outPath) override;
+	protected:
+		bool DisplayAndGetResult(std::string& outPath) override;
 
-        void SetWaitingForDirPath();
-        void SetWaitingForFilePath();
+		void SetWaitingForDirPath();
+		void SetWaitingForFilePath();
 
-    private:
-        std::string m_titleCache = "";
-        bool m_isActive = false;
-        bool m_waitingForDirPath = false;
-        bool m_waitiingForFilePath = false;
+	private:
+		std::string m_titleCache = "";
+		bool m_isActive = false;
+		bool m_waitingForDirPath = false;
+		bool m_waitiingForFilePath = false;
 
-        std::string ConvertFilters(const std::vector<std::string>& filters) const;
+		std::string ConvertFilters(const std::vector<std::string>& filters) const;
 	};
 }
 

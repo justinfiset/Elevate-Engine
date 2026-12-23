@@ -31,8 +31,8 @@ export namespace Elevate
 		BufferElement() = default;
 
 		BufferElement(ShaderDataType type, const std::string& name, bool normalized = false)
-			: Name(name), Type(type), Size(GetDataTypeSize(type)), Offset(0), Count(GetDataTypeCount(type)),
-			Normalized(normalized), Index(0) {
+			: Name(name), Type(type), Size(GetDataTypeSize(type)), Offset(0), Count(GetDataTypeCount(type)), Normalized(normalized), Index(0)
+		{
 		}
 	};
 
@@ -41,26 +41,43 @@ export namespace Elevate
 	public:
 		BufferLayout() = default;
 
-		BufferLayout(const std::initializer_list<BufferElement>& elements)
-			: m_elements(elements)
+		BufferLayout(const std::initializer_list<BufferElement>& elements) : m_elements(elements)
 		{
 			CalculateOffsetAndStride();
 		}
 
-		BufferLayout(const std::vector<BufferElement>& elements)
-			: m_elements(elements)
+		BufferLayout(const std::vector<BufferElement>& elements) : m_elements(elements)
 		{
 			CalculateOffsetAndStride();
 		}
 
-		inline const std::vector<BufferElement>& GetElements() const { return m_elements; }
+		inline const std::vector<BufferElement>& GetElements() const
+		{
+			return m_elements;
+		}
 
-		std::vector<BufferElement>::iterator begin() { return m_elements.begin(); }
-		std::vector<BufferElement>::iterator end() { return m_elements.end(); }
-		std::vector<BufferElement>::const_iterator begin() const { return m_elements.begin(); }
-		std::vector<BufferElement>::const_iterator end() const { return m_elements.end(); }
+		std::vector<BufferElement>::iterator begin()
+		{
+			return m_elements.begin();
+		}
+		std::vector<BufferElement>::iterator end()
+		{
+			return m_elements.end();
+		}
+		std::vector<BufferElement>::const_iterator begin() const
+		{
+			return m_elements.begin();
+		}
+		std::vector<BufferElement>::const_iterator end() const
+		{
+			return m_elements.end();
+		}
 
-		inline uint32_t GetStride() const { return m_stride; }
+		inline uint32_t GetStride() const
+		{
+			return m_stride;
+		}
+
 	private:
 		void CalculateOffsetAndStride()
 		{
@@ -75,6 +92,7 @@ export namespace Elevate
 				element.Index = index++;
 			}
 		}
+
 	private:
 		std::vector<BufferElement> m_elements;
 		uint32_t m_stride = 0;
@@ -83,8 +101,8 @@ export namespace Elevate
 	class VertexBuffer
 	{
 	public:
-		VertexBuffer(const void* vertices, uint32_t size)
-			: m_data(vertices), m_size(size) {
+		VertexBuffer(const void* vertices, uint32_t size) : m_data(vertices), m_size(size)
+		{
 		}
 
 		virtual ~VertexBuffer() = default;
@@ -110,9 +128,17 @@ export namespace Elevate
 			return s_factory ? s_factory(vertices, size) : nullptr;
 		}
 
-		uint32_t GetSize() { return m_size; }
+		uint32_t GetSize()
+		{
+			return m_size;
+		}
+
 	protected:
-		void SetSize(uint32_t newSize) { m_size = newSize; }
+		void SetSize(uint32_t newSize)
+		{
+			m_size = newSize;
+		}
+
 	private:
 		inline static Factory s_factory = nullptr;
 		uint32_t m_size;
@@ -122,7 +148,9 @@ export namespace Elevate
 	class IndexBuffer
 	{
 	public:
-		virtual ~IndexBuffer() {}
+		virtual ~IndexBuffer()
+		{
+		}
 
 		virtual void Bind() const = 0;
 		virtual void Unbind() const = 0;

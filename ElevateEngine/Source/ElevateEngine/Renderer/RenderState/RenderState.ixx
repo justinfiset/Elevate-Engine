@@ -15,6 +15,7 @@ export namespace Elevate
 	enum class BlendModeType
 	{
 		Alpha,
+		PremultipliedAlpha,
 		Additive,
 		None
 	};
@@ -37,5 +38,9 @@ export namespace Elevate
 		bool DepthTest = true;
 		DepthFunction DepthFunc = DepthFunction::Less;
 		BlendModeType BlendMode = BlendModeType::None;
+
+		bool PolygonOffset = false;
+		float PolygonOffsetFactor = 0.0f;
+		float PolygonOffsetUnits = 0.0f;
 	};
 }

@@ -2,6 +2,7 @@ module;
 
 #define _SILENCE_STDEXT_ARR_ITERS_DEPRECATION_WARNING
 
+#include <memory>
 #include <spdlog/logger.h>
 #include <spdlog/common.h>
 #include <spdlog/sinks/stdout_color_sinks.h> // iwyu: keep
@@ -23,7 +24,12 @@ namespace Elevate
 {
 	Internal::LogImpl* Logger::GetImpl()
 	{
-		static Internal::LogImpl logger(CreateSpdLogger());
-		return &logger;
+		static bool isDestroyed = false;
+		if (isDestroyed)
+		{
+			return nullptr;
+		}
+		static Internal::LogImplGuard guard(CreateSpdLogger(), isDestroyed);
+		return isDestroyed ? nullptr : &guard.Impl;
 	}
 }

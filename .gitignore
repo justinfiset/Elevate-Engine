@@ -25,6 +25,7 @@ bin-int/
 /build/
 
 # User-specific files
+UserSettings/
 *.rsuser
 *.suo
 *.user

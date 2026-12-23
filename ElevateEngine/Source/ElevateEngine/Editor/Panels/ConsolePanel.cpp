@@ -12,8 +12,7 @@ module Elevate.Editor.Panels.ConsolePanel;
 
 import Elevate.Foundations.CoreLogger;
 
-Elevate::Editor::ConsoleMessage::ConsoleMessage(std::string message, Type type)
-	: EditorMessage(std::move(message), type)
+Elevate::Editor::ConsoleMessage::ConsoleMessage(std::string message, Type type) : EditorMessage(std::move(message), type)
 {
 	timeText = FormatConsoleTimestamp(timestamp);
 
@@ -23,14 +22,8 @@ Elevate::Editor::ConsoleMessage::ConsoleMessage(std::string message, Type type)
 
 Elevate::Editor::ConsolePanel::ConsolePanel()
 {
-	m_coreLoggerCallback = CoreLogger::AddCallback([this](LogLevel level, std::string_view text)
-		{
-			LogCallback(level, text);
-		});
-	m_loggerCallback = Logger::AddCallback([this](LogLevel level, std::string_view text)
-		{
-			LogCallback(level, text);
-		});
+	m_coreLoggerCallback = CoreLogger::AddCallback([this](LogLevel level, std::string_view text) { LogCallback(level, text); });
+	m_loggerCallback = Logger::AddCallback([this](LogLevel level, std::string_view text) { LogCallback(level, text); });
 }
 
 Elevate::Editor::ConsolePanel::~ConsolePanel()
@@ -41,6 +34,8 @@ Elevate::Editor::ConsolePanel::~ConsolePanel()
 
 void Elevate::Editor::ConsolePanel::OnImGuiRender()
 {
+	EditorPanel::OnImGuiRender();
+
 	ImGui::Begin("Console");
 
 	ImGui::BeginGroup();

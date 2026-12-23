@@ -1,21 +1,38 @@
 function(ee_web_link_settings target projectDir isEditorCapable)
+  target_compile_options(${target} PRIVATE
+    "--use-port=contrib.glfw3"
+  )
+
+  # Wwise's AudioWorklet shares the Wasm memory with the audio thread. Growing
+  # that memory invalidates the worklet's views and makes Wwise report
+  # "Hardware audio subsystem stopped responding", followed by stale audio
+  # context handle assertions. Keep a fixed heap for Wwise Web builds.
+  if(ee_wwise_enabled)
+    set(webAllowMemoryGrowth 0)
+  else()
+    set(webAllowMemoryGrowth 1)
+  endif()
+
   target_link_options(${target} PRIVATE
     "SHELL:-pthread -matomics -mbulk-memory"
     "SHELL:-s STACK_SIZE=5MB"
-    "SHELL:-s PTHREAD_POOL_SIZE=8"
-    "SHELL:-s USE_GLFW=3"
+    "SHELL:-s PTHREAD_POOL_SIZE=24"
+    "SHELL:--use-port=contrib.glfw3"
     "SHELL:-s FULL_ES3=1"
-    "SHELL:-s ASSERTIONS=0"
-    "SHELL:-s EMULATE_FUNCTION_POINTER_CASTS=1"
+    "SHELL:-s ASSERTIONS=1"
+    # "SHELL:-s EMULATE_FUNCTION_POINTER_CASTS=1"
     "SHELL:-s NO_EXIT_RUNTIME=1"
     "SHELL:-s DISABLE_DEPRECATED_FIND_EVENT_TARGET_BEHAVIOR=1"
     "SHELL:-s EXPORTED_RUNTIME_METHODS=['FS','wasmTable','ccall','cwrap']"
-    "SHELL:-s ALLOW_MEMORY_GROWTH=1"
+    "SHELL:-s ALLOW_MEMORY_GROWTH=${webAllowMemoryGrowth}"
     "SHELL:-s GROWABLE_ARRAYBUFFERS=0"
     "SHELL:-s INITIAL_MEMORY=512MB"
     "SHELL:-s FORCE_FILESYSTEM=1"
-    "SHELL:-s ERROR_ON_UNDEFINED_SYMBOLS=0"
+    "SHELL:-s ERROR_ON_UNDEFINED_SYMBOLS=1"
     "SHELL:-qext"
+    "SHELL:-s AUDIO_WORKLET=1"
+    "SHELL:-s WASM_WORKERS=1"
+    "SHELL:-Wl,--export-dynamic"
   )
 
   set(engineResources "${CMAKE_SOURCE_DIR}/ElevateEngine/Resources/Engine")

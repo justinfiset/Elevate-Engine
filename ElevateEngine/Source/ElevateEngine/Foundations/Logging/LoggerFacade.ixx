@@ -16,21 +16,28 @@ export namespace Elevate
 {
 	namespace Internal
 	{
-		template<typename TLogger>
+		template <typename TLogger>
 		class LoggerFacade
 		{
 		public:
 			static CallbackID AddCallback(LogCallback callback)
 			{
-				return TLogger::GetImpl()->AddCallback(callback);
+				if (auto* impl = TLogger::GetImpl())
+				{
+					return impl->AddCallback(callback);
+				}
+				return {};
 			}
 
 			static void RemoveCallback(CallbackID callbackId)
 			{
-				TLogger::GetImpl()->RemoveCallback(callbackId);
+				if (auto* impl = TLogger::GetImpl())
+				{
+					impl->RemoveCallback(callbackId);
+				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Trace(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -39,7 +46,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Info(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -48,7 +55,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Warn(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -57,7 +64,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Error(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -66,7 +73,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void Fatal(fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (auto* impl = TLogger::GetImpl())
@@ -75,7 +82,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CTrace(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -84,7 +91,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CInfo(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -93,7 +100,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CWarn(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -102,7 +109,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CError(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)
@@ -111,7 +118,7 @@ export namespace Elevate
 				}
 			}
 
-			template<typename... Args>
+			template <typename... Args>
 			static void CFatal(bool condition, fmt::format_string<Args...> format, Args&&... args)
 			{
 				if (!condition)

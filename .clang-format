@@ -1,0 +1,37 @@
+---
+# Elevate Engine C/C++ formatting rules.
+#
+# Run the "format" build target (or cmake/FormatFiles.cmake) to apply these
+# rules to every first-party source file. Vendored code is excluded through
+# .clang-format-ignore and by the formatter script itself.
+Language: Cpp
+BasedOnStyle: LLVM
+AccessModifierOffset: -4
+AlignAfterOpenBracket: DontAlign
+AlignEscapedNewlines: DontAlign
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortEnumsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLambdasOnASingleLine: All
+AllowShortLoopsOnASingleLine: false
+AlwaysBreakAfterReturnType: None
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeBraces: Allman
+BreakBeforeTernaryOperators: true
+ColumnLimit: 160
+ContinuationIndentWidth: 4
+FixNamespaceComments: false
+IncludeBlocks: Preserve
+IndentCaseLabels: false
+IndentWidth: 4
+NamespaceIndentation: All
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+ReflowComments: false
+SortIncludes: Never
+SpaceBeforeParens: ControlStatements
+TabWidth: 4
+UseTab: Always
+LineEnding: DeriveLF

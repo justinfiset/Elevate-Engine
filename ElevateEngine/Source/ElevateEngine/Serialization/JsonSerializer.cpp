@@ -53,76 +53,64 @@ namespace Elevate
 
 	rapidjson::Value SerializeValue(const PropertyValue& value, rapidjson::Document::AllocatorType& allocator)
 	{
-		return std::visit(overload{ [&](bool v)
-								   { return rapidjson::Value(v); },
-								   [&](int64_t v)
-								   { return rapidjson::Value(v); },
-								   [&](double v)
-								   {
-									   if (std::isfinite(v))
-									   {
-										   return rapidjson::Value(v);
-									   }
+		return std::visit(overload{[&](bool v) { return rapidjson::Value(v); }, [&](int64_t v) { return rapidjson::Value(v); },
+							  [&](double v)
+							  {
+								  if (std::isfinite(v))
+								  {
+									  return rapidjson::Value(v);
+								  }
 
-									   if (std::isnan(v))
-									   {
-										   return rapidjson::Value("NaN", allocator);
-									   }
+								  if (std::isnan(v))
+								  {
+									  return rapidjson::Value("NaN", allocator);
+								  }
 
-									   return rapidjson::Value(v > 0 ? "Infinity" : "-Infinity", allocator);
-								   },
-								   [&](const std::string& v)
-								   {
-									   return rapidjson::Value(v.c_str(), allocator);
-								   },
-								   [&](const ByteBuffer& v)
-								   {
-									   return rapidjson::Value(
-										   reinterpret_cast<const char*>(v.data()),
-										   static_cast<rapidjson::SizeType>(v.size()),
-										   allocator);
-								   },
-								   [&](const PropertyContainer& v)
-								   {
-									   bool isArrayContainer = !v.Children.empty() && v.Children[0].Name.rfind("[", 0) == 0;
+								  return rapidjson::Value(v > 0 ? "Infinity" : "-Infinity", allocator);
+							  },
+							  [&](const std::string& v) { return rapidjson::Value(v.c_str(), allocator); }, [&](const ByteBuffer& v)
+							  { return rapidjson::Value(reinterpret_cast<const char*>(v.data()), static_cast<rapidjson::SizeType>(v.size()), allocator); },
+							  [&](const PropertyContainer& v)
+							  {
+								  bool isArrayContainer = !v.Children.empty() && v.Children[0].Name.rfind("[", 0) == 0;
 
-									   if (isArrayContainer)
-									   {
-										   rapidjson::Value jsonArray(rapidjson::kArrayType);
-										   for (const auto& elem : v.Children)
-										   {
-											   jsonArray.PushBack(SerializeValue(elem.Value, allocator), allocator);
-										   }
-										   return jsonArray;
-									   }
-									   else
-									   {
-										   // Check if the container itself represents an array element or flat items collection
-										   bool allIndices = true;
-										   for (const auto& elem : v.Children)
-										   {
-											   if (elem.Name.rfind("[", 0) != 0)
-											   {
-												   allIndices = false;
-												   break;
-											   }
-										   }
+								  if (isArrayContainer)
+								  {
+									  rapidjson::Value jsonArray(rapidjson::kArrayType);
+									  for (const auto& elem : v.Children)
+									  {
+										  jsonArray.PushBack(SerializeValue(elem.Value, allocator), allocator);
+									  }
+									  return jsonArray;
+								  }
+								  else
+								  {
+									  // Check if the container itself represents an array element or flat items collection
+									  bool allIndices = true;
+									  for (const auto& elem : v.Children)
+									  {
+										  if (elem.Name.rfind("[", 0) != 0)
+										  {
+											  allIndices = false;
+											  break;
+										  }
+									  }
 
-										   if (!v.Children.empty() && allIndices)
-										   {
-											   rapidjson::Value jsonArray(rapidjson::kArrayType);
-											   for (const auto& elem : v.Children)
-											   {
-												   jsonArray.PushBack(SerializeValue(elem.Value, allocator), allocator);
-											   }
-											   return jsonArray;
-										   }
+									  if (!v.Children.empty() && allIndices)
+									  {
+										  rapidjson::Value jsonArray(rapidjson::kArrayType);
+										  for (const auto& elem : v.Children)
+										  {
+											  jsonArray.PushBack(SerializeValue(elem.Value, allocator), allocator);
+										  }
+										  return jsonArray;
+									  }
 
-										   rapidjson::Value childObj(rapidjson::kObjectType);
-										   SerializeRecursive(v.Children, childObj, allocator);
-										   return childObj;
-									   }
-								   } },
+									  rapidjson::Value childObj(rapidjson::kObjectType);
+									  SerializeRecursive(v.Children, childObj, allocator);
+									  return childObj;
+								  }
+							  }},
 			value);
 	}
 
@@ -147,7 +135,9 @@ namespace Elevate
 	void DeserializeRecursive(const rapidjson::Value& jsonObj, PropertySet& outFields, const std::string& parentPath, uint16_t currentDepth)
 	{
 		if (!jsonObj.IsObject())
+		{
 			return;
+		}
 
 		for (auto it = jsonObj.MemberBegin(); it != jsonObj.MemberEnd(); ++it)
 		{
@@ -241,7 +231,9 @@ namespace Elevate
 	bool JsonSerializer::Deserialize(const ByteBuffer& data, PropertySet& outFields)
 	{
 		if (data.empty())
+		{
 			return false;
+		}
 
 		std::string jsonStr(reinterpret_cast<const char*>(data.data()), data.size());
 

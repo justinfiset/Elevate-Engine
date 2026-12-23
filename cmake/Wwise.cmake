@@ -59,10 +59,12 @@ if(ee_wwise_enabled)
     "${EE_WWISE_SDK}/samples/3rdParty/subprojects/rapidjson/include"
   )
   target_compile_definitions(WwiseProjectDatabase PUBLIC
-    WIN32_LEAN_AND_MEAN
     WWISE_DB_STANDARD_TYPES
     TESTING_WWISE_PROJECT_DATABASE
   )
+  if(WIN32)
+    target_compile_definitions(WwiseProjectDatabase PUBLIC WIN32_LEAN_AND_MEAN)
+  endif()
   if(WIN32)
     # Wwise's AkOSChar is wchar_t on Windows. Select the wide Win32 aliases so
     # the SDK samples compile with the same API set under Ninja and MSBuild.
@@ -94,6 +96,27 @@ function(ee_wwise_prepare)
   file(MAKE_DIRECTORY "${ee_wwise_dest}")
   file(COPY "${EE_WWISE_SDK}/samples/SoundEngine/Common" DESTINATION "${ee_wwise_dest}")
   file(COPY "${EE_WWISE_SDK}/samples/SoundEngine/${ee_wwise_sample_platform}" DESTINATION "${ee_wwise_dest}")
+
+  # Wwise 2025.1 SDK samples call AK::IsBankCodecID(), which is defined inline
+  # in AkCommonDefs.h but not consistently visible in all include/module contexts.
+  # Replace with the equivalent codec-id check for robustness.
+  file(GLOB_RECURSE _ee_wwise_sample_sources
+    "${ee_wwise_dest}/*.cpp"
+    "${ee_wwise_dest}/*.inl"
+    "${ee_wwise_dest}/*.h"
+  )
+  foreach(_ee_wwise_src IN LISTS _ee_wwise_sample_sources)
+    file(READ "${_ee_wwise_src}" _ee_wwise_src_content)
+    if(_ee_wwise_src_content MATCHES "IsBankCodecID")
+      set(_ee_wwise_patched "${_ee_wwise_src_content}")
+      string(REPLACE "AK::IsBankCodecID(in_pFlags->uCodecID)" "((in_pFlags->uCodecID) == AKCODECID_BANK || (in_pFlags->uCodecID) == AKCODECID_BANK_EVENT || (in_pFlags->uCodecID) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      string(REPLACE "AK::IsBankCodecID(in_codecId)" "((in_codecId) == AKCODECID_BANK || (in_codecId) == AKCODECID_BANK_EVENT || (in_codecId) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      string(REPLACE "AK::IsBankCodecID(in_FileOpen.pFlags->uCodecID)" "((in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK || (in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK_EVENT || (in_FileOpen.pFlags->uCodecID) == AKCODECID_BANK_BUS)" _ee_wwise_patched "${_ee_wwise_patched}")
+      if(NOT "${_ee_wwise_patched}" STREQUAL "${_ee_wwise_src_content}")
+        file(WRITE "${_ee_wwise_src}" "${_ee_wwise_patched}")
+      endif()
+    endif()
+  endforeach()
 endfunction()
 
 function(ee_wwise_configure_engine target)
@@ -134,9 +157,16 @@ function(ee_wwise_configure_engine target)
     "${ee_wwise_dest}/*.cpp"
     "${ee_wwise_dest}/*.c"
   )
+  
   file(GLOB_RECURSE wwiseSampleHeaders CONFIGURE_DEPENDS
     "${ee_wwise_dest}/*.h"
   )
+
+  # The platform sample provides the real profiler hooks and the Common sample
+  # provides a stub with the same symbols. Compiling both gives LNK4006.
+  list(FILTER wwiseSampleSources EXCLUDE REGEX "AkPlatformProfilerHookStubs[.]c(pp)?$")
+  list(FILTER wwiseSampleHeaders EXCLUDE REGEX "AkPlatformProfilerHookStubs[.]h$")
+
   target_sources(${target} PRIVATE ${wwiseSampleSources} ${wwiseSampleHeaders})
   ee_source_group_tree("${ee_wwise_dest}" "Dependencies/Wwise/SoundEngine"
     ${wwiseSampleSources} ${wwiseSampleHeaders})
@@ -159,10 +189,10 @@ function(ee_wwise_configure_engine target)
     AkSoundEngine
     AkMemoryMgr
     AkStreamMgr
-    AkSpatialAudio
     AkVorbisDecoder
     AkOpusDecoder
   )
+  
   target_link_libraries(${target} PUBLIC
     $<$<OR:$<CONFIG:Debug>,$<CONFIG:Editor_Debug>>:CommunicationCentral>
   )

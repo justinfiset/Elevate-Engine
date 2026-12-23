@@ -26,8 +26,7 @@ namespace Elevate::Internal
 	constexpr std::string_view FATAL_PREFIX = "";
 #endif
 
-	LogImpl::LogImpl(std::shared_ptr<spdlog::logger> logger)
-		: m_logger(logger), m_nextCallbackId(1)
+	LogImpl::LogImpl(std::shared_ptr<spdlog::logger> logger) : m_logger(logger), m_nextCallbackId(1)
 	{
 	}
 
@@ -64,16 +63,13 @@ namespace Elevate::Internal
 	CallbackID LogImpl::AddCallback(LogCallback callback)
 	{
 		const auto callbackId = m_nextCallbackId++;
-		m_callbacks.push_back({ callbackId, callback });
+		m_callbacks.push_back({callbackId, callback});
 		return callbackId;
 	}
 
 	void LogImpl::RemoveCallback(CallbackID callbackId)
 	{
-		const auto it = std::find_if(m_callbacks.begin(), m_callbacks.end(), [callbackId](const LogCallbackEntry& entry)
-			{
-				return entry.Id == callbackId;
-			});
+		const auto it = std::find_if(m_callbacks.begin(), m_callbacks.end(), [callbackId](const LogCallbackEntry& entry) { return entry.Id == callbackId; });
 
 		if (it != m_callbacks.end())
 		{

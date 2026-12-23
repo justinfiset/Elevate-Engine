@@ -1,14 +1,19 @@
 module;
 
 #include <algorithm>
+#include <cctype>
+#include <cstdlib>
 #include <mutex>
 #include <memory>
 #include <vector>
 #include <filesystem>
+#include <string>
 #include <tuple>
 #include <utility>
 
 #include <stb/stb_image.h>
+
+#include "SVGRasterizer.h"
 
 #ifdef EE_PLATFORM_WEB
 #define STB_IMAGE_RESIZE_STATIC
@@ -30,10 +35,31 @@ import Elevate.Foundations.CoreLogger;
 import Elevate.Foundations.Services;
 import Elevate.Foundations.Tasks;
 
-namespace Elevate {
+namespace Elevate
+{
+	namespace
+	{
+		bool IsSvgPath(const std::filesystem::path& path)
+		{
+			std::string extension = path.extension().string();
+			std::transform(
+				extension.begin(), extension.end(), extension.begin(), [](unsigned char character) { return static_cast<char>(std::tolower(character)); });
+			return extension == ".svg";
+		}
+
+		std::string MakeTextureCacheKey(const std::string& absPath, const TextureMetadata& meta)
+		{
+			if ((meta.Width > 0 || meta.Height > 0) && IsSvgPath(absPath))
+			{
+				return absPath + "#" + std::to_string(meta.Width) + "x" + std::to_string(meta.Height);
+			}
+			return absPath;
+		}
+	}
+
 	TextureManager::TextureManager()
 	{
-		m_defaultTexture = Texture::CreateFromColor({ 1.0, 1.0, 1.0, 1.0 }, "default");
+		m_defaultTexture = Texture::CreateFromColor({1.0, 1.0, 1.0, 1.0}, "default");
 
 		CoreLogger::Info("Texture Manager Initialized.");
 	}
@@ -48,13 +74,31 @@ namespace Elevate {
 		int height = 0;
 		int channels = 0;
 
-		unsigned char* data = stbi_load(
-			meta.Path.c_str(),
-			&width,
-			&height,
-			&channels,
-			0
-		);
+		unsigned char* data = nullptr;
+
+		if (IsSvgPath(meta.Path))
+		{
+			// 0 lets the rasterizer use the SVG's native size, clamped to a
+			// minimum so 24px-grid icon SVGs stay crisp at editor icon sizes.
+			const int requestedSize = static_cast<int>(std::max(meta.Width, meta.Height));
+
+			RasterizedImage rasterized;
+			if (RasterizeSVG(meta.Path.c_str(), requestedSize, rasterized))
+			{
+				data = rasterized.Pixels;
+				width = rasterized.Width;
+				height = rasterized.Height;
+				channels = rasterized.Channels;
+			}
+			else
+			{
+				CoreLogger::Warn("Failed to rasterize SVG texture: {}", meta.Path);
+			}
+		}
+		else
+		{
+			data = stbi_load(meta.Path.c_str(), &width, &height, &channels, 0);
+		}
 
 #ifdef EE_PLATFORM_WEB
 		// Large source textures make glGenerateMipmap the dominant upload cost on Web.
@@ -62,8 +106,7 @@ namespace Elevate {
 		constexpr int maxTextureDimension = 1024;
 		if (data && (width > maxTextureDimension || height > maxTextureDimension))
 		{
-			const float scale = static_cast<float>(maxTextureDimension) /
-				static_cast<float>(std::max(width, height));
+			const float scale = static_cast<float>(maxTextureDimension) / static_cast<float>(std::max(width, height));
 			const int resizedWidth = std::max(1, static_cast<int>(static_cast<float>(width) * scale));
 			const int resizedHeight = std::max(1, static_cast<int>(static_cast<float>(height) * scale));
 
@@ -77,10 +120,7 @@ namespace Elevate {
 				layout = STBIR_RGB;
 			}
 
-			unsigned char* resized = stbir_resize_uint8_linear(
-				data, width, height, 0,
-				nullptr, resizedWidth, resizedHeight, 0,
-				layout);
+			unsigned char* resized = stbir_resize_uint8_linear(data, width, height, 0, nullptr, resizedWidth, resizedHeight, 0, layout);
 
 			if (resized)
 			{
@@ -101,17 +141,20 @@ namespace Elevate {
 
 		switch (channels)
 		{
-		case 1: format = TextureFormat::GRAYSCALE; break;
-		case 3: format = TextureFormat::RGB; break;
-		case 4: format = TextureFormat::RGBA; break;
+		case 1:
+			format = TextureFormat::GRAYSCALE;
+			break;
+		case 3:
+			format = TextureFormat::RGB;
+			break;
+		case 4:
+			format = TextureFormat::RGBA;
+			break;
 		}
 
 		TextureLoadResult result;
-		result.meta = TextureMetadataBuilder(meta)
-			.size(width, height)
-			.Format(format)
-			.State(data ? TextureState::Loaded : TextureState::Failed)
-			.Build();
+		result.cacheKey = MakeTextureCacheKey(meta.Path, meta);
+		result.meta = TextureMetadataBuilder(meta).size(width, height).Format(format).State(data ? TextureState::Loaded : TextureState::Failed).Build();
 
 		result.data = data;
 		TextureManager& manager = instance();
@@ -132,7 +175,8 @@ namespace Elevate {
 		TextureManager& manager = instance();
 		std::lock_guard lock(manager.m_textureMutex);
 
-		auto result = manager.m_Textures.try_emplace(texture->GetPath(), texture);
+		const std::string cacheKey = MakeTextureCacheKey(texture->GetPath(), texture->GetMetadata());
+		auto result = manager.m_Textures.try_emplace(cacheKey, texture);
 		return result.first->second;
 	}
 
@@ -149,11 +193,7 @@ namespace Elevate {
 
 	std::shared_ptr<Texture> TextureManager::LoadTextureAsync(const std::string& path, TextureType usage)
 	{
-		TextureMetadata meta = TextureMetadataBuilder()
-			.Name(std::filesystem::path(path).filename().string())
-			.Usage(usage)
-			.Source(TextureSource::File)
-			.Build();
+		TextureMetadata meta = TextureMetadataBuilder().Name(std::filesystem::path(path).filename().string()).Usage(usage).Source(TextureSource::File).Build();
 
 		return LoadTextureAsyncInternal(path, std::move(meta));
 	}
@@ -173,12 +213,13 @@ namespace Elevate {
 		meta.Path = absPath;
 		meta.State = TextureState::Unloaded;
 
+		const std::string cacheKey = MakeTextureCacheKey(absPath, meta);
 		TextureManager& manager = instance();
 
 		{
 			std::lock_guard lock(manager.m_textureMutex);
 
-			auto it = manager.m_Textures.find(absPath);
+			auto it = manager.m_Textures.find(cacheKey);
 			if (it != manager.m_Textures.end())
 			{
 				return it->second;
@@ -187,12 +228,13 @@ namespace Elevate {
 
 		auto texture = Texture::CreateFromData(nullptr, meta);
 
-		s_scheduler->Submit(
-			TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "LoadTexture" + path),
-			[meta = std::move(meta)]() mutable
-			{
-				instance().LoadTextureTask(std::move(meta));
-			});
+		if (!s_scheduler)
+		{
+			return nullptr;
+		}
+
+		s_scheduler->Submit(TaskDescriptor(TaskAffinity::Any, TaskPriority::Normal, "LoadTexture" + path),
+			[meta = std::move(meta)]() mutable { instance().LoadTextureTask(std::move(meta)); });
 
 		return texture;
 	}
@@ -214,7 +256,7 @@ namespace Elevate {
 			{
 				std::lock_guard lock(manager.m_textureMutex);
 
-				auto it = manager.m_Textures.find(result.meta.Path);
+				auto it = manager.m_Textures.find(result.cacheKey);
 				if (it != manager.m_Textures.end())
 				{
 					texture = it->second;
@@ -225,19 +267,11 @@ namespace Elevate {
 			{
 				if (result.meta.State == TextureState::Loaded)
 				{
-					CoreLogger::Info(
-						"Loaded texture : {}, {}x{}",
-						result.meta.Path,
-						result.meta.Width,
-						result.meta.Height
-					);
+					CoreLogger::Info("Loaded texture : {}, {}x{}", result.meta.Path, result.meta.Width, result.meta.Height);
 				}
 				else
 				{
-					CoreLogger::Error(
-						"Failed to load texture : {}",
-						result.meta.Path
-					);
+					CoreLogger::Error("Failed to load texture : {}", result.meta.Path);
 				}
 
 				texture->SetData(result.data, result.meta);
@@ -245,7 +279,8 @@ namespace Elevate {
 
 			if (result.data)
 			{
-				stbi_image_free(result.data);
+				// stb_image and nanosvg both return malloc-allocated pixel buffers.
+				std::free(result.data);
 			}
 		}
 	}

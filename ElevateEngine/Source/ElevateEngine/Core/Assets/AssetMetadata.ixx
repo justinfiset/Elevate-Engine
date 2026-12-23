@@ -10,7 +10,7 @@ export module Elevate.Core.Assets.AssetMetadata;
 export namespace Elevate
 {
 	/// ////////////////////////////////////////////
-	/// Asset Flags 
+	/// Asset Flags
 	/// ////////////////////////////////////////////
 
 	enum class AssetFlags : uint8_t
@@ -45,8 +45,8 @@ export namespace Elevate
 	{
 		std::string TypeName;
 		std::string Extension;
-		std::type_index TypeIndex{ typeid(void) };
-		glm::vec4 AssetColor{ 0.5f, 0.5f, 0.5f, 1.0f };
+		std::type_index TypeIndex{typeid(void)};
+		glm::vec4 AssetColor{0.5f, 0.5f, 0.5f, 1.0f};
 		AssetFlags Flags = AssetFlags::None;
 	};
 }

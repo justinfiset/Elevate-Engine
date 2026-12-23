@@ -33,10 +33,12 @@ enum class WwiseType : uint8_t
 #pragma warning(push)
 #pragma warning(disable : 5103)
 
+// clang-format off
 #define CREATE_STRUCT_PTR_TYPES(x) \
 struct x; \
 typedef std::shared_ptr<x> x##Ptr; \
 typedef std::weak_ptr<x> x##WeakPtr;
+// clang-format on
 
 CREATE_STRUCT_PTR_TYPES(WwiseItem)
 struct WwiseItem
@@ -44,13 +46,15 @@ struct WwiseItem
 	std::string Name;
 	std::string Path;
 	std::string GUID;
-	uint32_t ShortID;
-	WwiseType Type;
+	uint32_t ShortID = 0;
+	WwiseType Type = WwiseType::Unknown;
 	std::vector<WwiseItemPtr> Children;
 
-	bool IsOnDisk = false;  // true if this item existsa in one of the xml files.
-	bool IsInBank = false;  // true if the item exists is one of the bank (.bnk)
+	bool IsOnDisk = false;	// true if this item existsa in one of the xml files.
+	bool IsInBank = false;	// true if the item exists is one of the bank (.bnk)
 	bool IsInWwise = false; // true if the item exits in the Wwise project (availible via WAAPI)
+
+	virtual ~WwiseItem() = default;
 
 	static WwiseItemPtr Create();
 
@@ -71,9 +75,9 @@ struct WwiseSoundbank : public WwiseItem
 {
 	std::string Language;
 	std::string ObjectPath;
-	bool IsUserBank;
-	bool IsInitBank;
-	bool IsValid;
+	bool IsUserBank = false;
+	bool IsInitBank = false;
+	bool IsValid = false;
 
 	static WwiseSoundbankPtr Create()
 	{
@@ -86,11 +90,11 @@ struct WwiseSoundbank : public WwiseItem
 CREATE_STRUCT_PTR_TYPES(WwiseEvent)
 struct WwiseEvent : public WwiseItem
 {
-	float MaxAttenuation;
-	float MinDuration;
-	float MaxDuration;
+	float MaxAttenuation = 0.0f;
+	float MinDuration = 0.0f;
+	float MaxDuration = 0.0f;
 
-	uint32_t SoundbankShortId;
+	uint32_t SoundbankShortId = 0;
 
 	static WwiseEventPtr Create()
 	{
@@ -114,7 +118,7 @@ struct WwiseSwitchGroup : public WwiseItem
 CREATE_STRUCT_PTR_TYPES(WwiseSwitch)
 struct WwiseSwitch : public WwiseItem
 {
-	uint32_t GroupShortId;
+	uint32_t GroupShortId = 0;
 
 	static WwiseSwitchPtr Create()
 	{
@@ -138,7 +142,7 @@ struct WwiseStateGroup : public WwiseItem
 CREATE_STRUCT_PTR_TYPES(WwiseState)
 struct WwiseState : public WwiseItem
 {
-	uint32_t GroupShortId;
+	uint32_t GroupShortId = 0;
 
 	static WwiseStatePtr Create()
 	{
@@ -151,9 +155,9 @@ struct WwiseState : public WwiseItem
 CREATE_STRUCT_PTR_TYPES(WwiseGameParameter)
 struct WwiseGameParameter : public WwiseItem
 {
-	double InitialValue;
-	double Min;
-	double Max;
+	double InitialValue = 0.0;
+	double Min = 0.0;
+	double Max = 0.0;
 
 	static WwiseGameParameterPtr Create()
 	{

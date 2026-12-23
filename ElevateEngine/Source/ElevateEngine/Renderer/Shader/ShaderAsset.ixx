@@ -31,7 +31,10 @@ export namespace Elevate
 		}
 
 		/// @brief Gets the built-in status of the shader asset.
-		bool IsBuiltIn() const { return m_isBuiltIn; }
+		bool IsBuiltIn() const
+		{
+			return m_isBuiltIn;
+		}
 
 		/// @brief Creates a new built-in shader asset.
 		static std::shared_ptr<ShaderAsset> CreateBuiltIn(const std::string& name, const Guid& guid, EEObjectPtr<Shader> compiled)
@@ -71,7 +74,7 @@ export namespace Elevate
 		/// @brief Indicates whether this shader asset is a built-in shader or not. Built-in shaders are not loaded from disk and are instead compiled from source code embedded in the engine.
 		bool m_isBuiltIn = false;
 
-		EEObjectPtr<Shader> m_compiled{ nullptr };
+		EEObjectPtr<Shader> m_compiled{nullptr};
 
 		END_OBJECT_CUSTOM();
 		DECLARE_AUTO_OBJECT_LAYOUT();

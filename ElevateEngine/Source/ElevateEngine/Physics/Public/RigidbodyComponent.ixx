@@ -27,6 +27,7 @@ export namespace Elevate
 		void Destroy() override;
 
 		RigidbodyType GetType() const;
+		void SetType(RigidbodyType type);
 
 		bool IsDynamic() const override;
 		bool IsKinematic() const override;

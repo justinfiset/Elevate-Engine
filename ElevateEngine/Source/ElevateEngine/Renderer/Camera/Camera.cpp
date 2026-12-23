@@ -8,7 +8,7 @@ module;
 
 module Elevate.Renderer.Camera;
 
-import Elevate.Foundations.CoreLogger;	
+import Elevate.Foundations.CoreLogger;
 
 import Elevate.Core.Transform;
 import Elevate.Core.Window;
@@ -52,8 +52,17 @@ void Elevate::Camera::Destroy()
 
 glm::mat4 Elevate::Camera::GenViewMatrix() const
 {
-	Transform& transform = gameObject->GetTransform();
-	return glm::lookAt(transform.GetPosition(), transform.GetPosition() + transform.GetForward(), transform.GetUp());
+	if (!gameObject)
+	{
+		return glm::mat4(1.0f);
+	}
+
+	const glm::mat4 world = gameObject->GenGlobalMatrix();
+	const glm::vec3 position = glm::vec3(world[3]);
+	const glm::vec3 forward = -glm::normalize(glm::vec3(world[2]));
+	const glm::vec3 up = glm::normalize(glm::vec3(world[1]));
+
+	return glm::lookAt(position, position + forward, up);
 }
 
 glm::mat4 Elevate::Camera::GenViewProjectionMatrix() const
@@ -88,15 +97,41 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners(float nearScal
 
 	const glm::mat4 inverseViewProj = glm::inverse(GenViewProjectionMatrix());
 
+	const float nearDepth = m_projection ? m_projection->GetNear() : 0.1f;
+	const float farDepth = m_projection ? m_projection->GetFar() : 1000.0f;
+	const float nearViewDepth = nearDepth + (farDepth - nearDepth) * nearScale;
+	const float farViewDepth = nearDepth + (farDepth - nearDepth) * farScale;
+
+	// The shadow cascade splits are linear view depths. Interpolating NDC
+	// corners directly does not match those splits for a perspective camera,
+	// so convert the target view depths back to their NDC Z first.
+	auto ndcZForViewDepth = [&](float viewDepth)
+	{
+		if (!m_projection)
+		{
+			return 0.0f;
+		}
+
+		const glm::mat4& projection = m_projection->GetProjectionMatrix();
+		const float z = -viewDepth;
+		const float clipZ = projection[2][2] * z + projection[3][2];
+		const float clipW = projection[2][3] * z + projection[3][3];
+
+		return glm::abs(clipW) > 0.000001f ? clipZ / clipW : 0.0f;
+	};
+
+	const float nearNdcZ = ndcZForViewDepth(nearViewDepth);
+	const float farNdcZ = ndcZForViewDepth(farViewDepth);
+
 	std::array<glm::vec3, 8> ndcCorners;
-	ndcCorners[0] = { -1.f, -1.f, -1.f };
-	ndcCorners[1] = { 1.f, -1.f, -1.f };
-	ndcCorners[2] = { 1.f,  1.f, -1.f };
-	ndcCorners[3] = { -1.f,  1.f, -1.f };
-	ndcCorners[4] = { -1.f, -1.f,  1.f };
-	ndcCorners[5] = { 1.f, -1.f,  1.f };
-	ndcCorners[6] = { 1.f,  1.f,  1.f };
-	ndcCorners[7] = { -1.f,  1.f,  1.f };
+	ndcCorners[0] = {-1.f, -1.f, nearNdcZ};
+	ndcCorners[1] = {1.f, -1.f, nearNdcZ};
+	ndcCorners[2] = {1.f, 1.f, nearNdcZ};
+	ndcCorners[3] = {-1.f, 1.f, nearNdcZ};
+	ndcCorners[4] = {-1.f, -1.f, farNdcZ};
+	ndcCorners[5] = {1.f, -1.f, farNdcZ};
+	ndcCorners[6] = {1.f, 1.f, farNdcZ};
+	ndcCorners[7] = {-1.f, 1.f, farNdcZ};
 
 	for (std::size_t i = 0; i < ndcCorners.size(); ++i)
 	{
@@ -104,17 +139,6 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners(float nearScal
 		worldCorner /= worldCorner.w;
 
 		corners[i] = glm::vec3(worldCorner);
-	}
-
-	for (std::size_t i = 0; i < 4; ++i)
-	{
-		const glm::vec3 nearCorner = corners[i];
-		const glm::vec3 farCorner = corners[i + 4];
-
-		const glm::vec3 direction = farCorner - nearCorner;
-
-		corners[i] = nearCorner + direction * nearScale;
-		corners[i + 4] = nearCorner + direction * farScale;
 	}
 
 	return corners;
@@ -130,19 +154,20 @@ std::array<glm::vec3, 8> Elevate::Camera::CalculateFrustumCorners() const
 
 void Elevate::Camera::RenderWhenSelected()
 {
+	if (!m_projection)
+	{
+		return;
+	}
+
 	DrawDebugFrustum();
 }
 
 void Elevate::Camera::Render()
 {
-	m_projectionWatcher.HasChanged(m_projectionMode, [this](auto, auto)
-		{
-			CreateProjection();
-		});
+	m_projectionWatcher.HasChanged(m_projectionMode, [this](auto, auto) { CreateProjection(); });
 
 	bool isSelected = Editor::Selection::IsSelected(gameObject);
-	glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f)
-		: glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
+	glm::vec4 colorMod = isSelected ? glm::vec4(1.5f, 1.5f, 0.5f, 1.0f) : glm::vec4(1.0f, 1.0f, 1.0f, 1.0f);
 	EditorRenderer::DrawBillboard(gameObject->GetGlobalPosition(), GetEditorIcon(), 0.5f, colorMod);
 }
 
@@ -155,19 +180,19 @@ void Elevate::Camera::DrawDebugFrustum()
 	// Draw the lines from the near corners to the far corners
 	for (int i = 0; i < 4; i++)
 	{
-		DebugRenderer::AddDebugLine({ corners[i], corners[i + 4], color });
+		DebugRenderer::AddDebugLine({corners[i], corners[i + 4], color});
 	}
 
 	// Draw near plane
-	DebugRenderer::AddDebugLine({ corners[0], corners[1], color });
-	DebugRenderer::AddDebugLine({ corners[1], corners[2], color });
-	DebugRenderer::AddDebugLine({ corners[2], corners[3], color });
-	DebugRenderer::AddDebugLine({ corners[3], corners[0], color });
+	DebugRenderer::AddDebugLine({corners[0], corners[1], color});
+	DebugRenderer::AddDebugLine({corners[1], corners[2], color});
+	DebugRenderer::AddDebugLine({corners[2], corners[3], color});
+	DebugRenderer::AddDebugLine({corners[3], corners[0], color});
 
 	// Draw far plane
-	DebugRenderer::AddDebugLine({ corners[4], corners[5], color });
-	DebugRenderer::AddDebugLine({ corners[5], corners[6], color });
-	DebugRenderer::AddDebugLine({ corners[6], corners[7], color });
-	DebugRenderer::AddDebugLine({ corners[7], corners[4], color });
+	DebugRenderer::AddDebugLine({corners[4], corners[5], color});
+	DebugRenderer::AddDebugLine({corners[5], corners[6], color});
+	DebugRenderer::AddDebugLine({corners[6], corners[7], color});
+	DebugRenderer::AddDebugLine({corners[7], corners[4], color});
 }
 #endif

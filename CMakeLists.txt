@@ -8,7 +8,7 @@ project(ElevateEngine VERSION 1.0 LANGUAGES C CXX)
 
 set_property(GLOBAL PROPERTY USE_FOLDERS ON)
 if(WIN32)
-  set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT Sandbox)
+  set_property(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" PROPERTY VS_STARTUP_PROJECT ElevateLauncher)
 endif()
 
 set(CMAKE_CXX_STANDARD 20)
@@ -22,6 +22,18 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<OR:$<CONFIG:Debug>,$<CONFIG:Editor_Debug>>:Debug>")
 set(CMAKE_CONFIGURATION_TYPES "Editor_Debug;Editor_Release;Debug;Release;Dist" CACHE STRING "Elevate configurations" FORCE)
+
+# CMake's default debug-information mapping only covers the built-in Debug and
+# RelWithDebInfo configurations. Without an explicit entry the custom Editor_Debug
+# configuration never receives /Zi, so its PDB has no line information and source
+# breakpoints cannot bind.
+set(CMAKE_MSVC_DEBUG_INFORMATION_FORMAT "$<$<CONFIG:Debug,RelWithDebInfo,Editor_Debug>:ProgramDatabase>")
+
+# With /Zi every parallel cl.exe writes the same PDB; /FS serializes those
+# writes so multi-file targets (Wwise, assimp, the engine) cannot fail with C1041.
+if(MSVC)
+  add_compile_options("$<$<CONFIG:Editor_Debug>:/FS>")
+endif()
 
 set(CMAKE_C_FLAGS_EDITOR_DEBUG "${CMAKE_C_FLAGS_DEBUG}")
 set(CMAKE_CXX_FLAGS_EDITOR_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
@@ -46,11 +58,14 @@ endif()
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 include(ElevateConfig)
+include(Format)
 include(ResourceGen)
 include(Dependencies)
 include(ProjectHelpers)
 include(Wwise)
 include(WebLaunch)
+
+ee_add_format_targets()
 
 # Module sources must exist when CMake generates the build graph.
 ee_generate_resources(
@@ -79,9 +94,25 @@ ee_wwise_prepare()
 add_subdirectory(ElevateEngine)
 ee_wwise_configure_engine(ElevateEngine)
 
+add_subdirectory(ElevateLauncher)
+add_subdirectory(ElevateEditor)
+
 if(NOT EMSCRIPTEN)
   enable_testing()
   add_subdirectory(ElevateTests)
 endif()
 
 include(ProjectDiscovery)
+
+# The standalone editor opens projects whose reflected components live in the
+# project's own sources. Whole-archive their game libraries so those component
+# registrations are available when the editor loads a project scene.
+get_property(eeProjectGameLibraries GLOBAL PROPERTY EE_PROJECT_GAME_LIBRARIES)
+if(TARGET ElevateEditor AND eeProjectGameLibraries)
+  foreach(projectGameLibrary IN LISTS eeProjectGameLibraries)
+    if(TARGET ${projectGameLibrary})
+      target_link_libraries(ElevateEditor PRIVATE ${projectGameLibrary})
+      ee_link_whole_archive(ElevateEditor ${projectGameLibrary})
+    endif()
+  endforeach()
+endif()

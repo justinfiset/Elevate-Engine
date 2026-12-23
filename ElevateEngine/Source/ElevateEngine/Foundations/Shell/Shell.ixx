@@ -8,4 +8,5 @@ export namespace Elevate::Shell
 {
 	void OpenWithDefaultApp(std::string_view filePath);
 	void OpenURL(const std::string_view url);
+	void OpenInFileExplorer(std::string_view path);
 }

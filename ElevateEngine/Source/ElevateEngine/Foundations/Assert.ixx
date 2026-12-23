@@ -20,7 +20,7 @@ export namespace Elevate
 	class Assert
 	{
 	public:
-		template<typename T, typename... Args>
+		template <typename T, typename... Args>
 		static void That(T&& condition, fmt::format_string<Args...> format, Args&&... args)
 		{
 			if (!static_cast<bool>(std::forward<T>(condition)))

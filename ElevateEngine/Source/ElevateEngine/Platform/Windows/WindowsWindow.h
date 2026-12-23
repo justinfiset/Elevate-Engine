@@ -4,10 +4,12 @@
 
 namespace Elevate
 {
-	class WindowsWindow : public GlfwWindow 
+	class WindowsWindow : public GlfwWindow
 	{
 	public:
-		WindowsWindow(const WindowProps& props) : GlfwWindow(props) {}
+		WindowsWindow(const WindowProps& props) : GlfwWindow(props)
+		{
+		}
 	};
 }
 

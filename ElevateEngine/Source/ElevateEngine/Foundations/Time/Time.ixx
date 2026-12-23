@@ -7,8 +7,14 @@ export namespace Elevate
 	class Time
 	{
 	public:
-		static float GetCurrentTime() { return s_currentTime; }
-		static float GetDeltaTime() { return s_deltaTime; }
+		static float GetCurrentTime()
+		{
+			return s_currentTime;
+		}
+		static float GetDeltaTime()
+		{
+			return s_deltaTime;
+		}
 
 		/// <summary>
 		/// Update the current clock parameters. Should only be called by the main loop.

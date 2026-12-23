@@ -19,7 +19,6 @@ export namespace Elevate
 		MeshCollider() = default;
 
 	private:
-
 		END_COMPONENT();
 	};
 }

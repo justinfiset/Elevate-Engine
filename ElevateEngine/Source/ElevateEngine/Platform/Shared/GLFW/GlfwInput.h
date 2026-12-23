@@ -6,12 +6,14 @@
 import Elevate.Input;
 #endif
 
-namespace Elevate {
+namespace Elevate
+{
 	class GlfwInput : public Input
 	{
 	protected:
 		//Mouse Impl
 		virtual glm::vec2 GetMousePositionImpl() override;
+		virtual void SetCursorModeImpl(CursorMode mode) override;
+		virtual GamepadSnapshot GetGamepadImpl(int joystickIndex) override;
 	};
 }
-

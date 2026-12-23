@@ -21,14 +21,19 @@ export namespace Elevate
 
 	public:
 		BoxCollider() = default;
-		explicit BoxCollider(const glm::vec3& size) : m_Shape(size * 0.5f) {}
+		explicit BoxCollider(const glm::vec3& size) : m_Shape(size * 0.5f)
+		{
+		}
 
 		const BoxShape& GetShape() const
 		{
 			return m_Shape;
 		}
 
-		const PhysicsShape* GetPhysicsShape() const override { return &m_Shape; }
+		const PhysicsShape* GetPhysicsShape() const override
+		{
+			return &m_Shape;
+		}
 
 #ifdef EE_EDITOR_BUILD
 		void RenderWhenSelected() override;

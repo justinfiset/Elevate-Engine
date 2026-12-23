@@ -170,8 +170,7 @@ TEST_CASE("Round trip: int", "[Serialization][RoundTrip][int]")
 
 TEST_CASE("Round trip: float", "[Serialization][RoundTrip][float]")
 {
-	const float value = GENERATE(0.0f, -0.0f, 1.0f, -2.5f, 3.14159274f, 1e-7f, 1e30f,
-		std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest());
+	const float value = GENERATE(0.0f, -0.0f, 1.0f, -2.5f, 3.14159274f, 1e-7f, 1e30f, std::numeric_limits<float>::max(), std::numeric_limits<float>::lowest());
 	CAPTURE(value);
 
 	auto restored = RoundTrip([&](MockEEObject& o) { o.testFloat = value; });
@@ -191,9 +190,7 @@ TEST_CASE("Round trip: float preserves the sign of zero", "[Serialization][Round
 TEST_CASE("Round trip: non-finite floats (documents current behavior)", "[Serialization][RoundTrip][float]")
 {
 	// Many JSON writers emit null or reject NaN/inf. Decide what you want and pin it here.
-	const float value = GENERATE(std::numeric_limits<float>::infinity(),
-		-std::numeric_limits<float>::infinity(),
-		std::numeric_limits<float>::quiet_NaN());
+	const float value = GENERATE(std::numeric_limits<float>::infinity(), -std::numeric_limits<float>::infinity(), std::numeric_limits<float>::quiet_NaN());
 	CAPTURE(value);
 
 	auto restored = RoundTrip([&](MockEEObject& o) { o.testFloat = value; });
@@ -210,12 +207,8 @@ TEST_CASE("Round trip: non-finite floats (documents current behavior)", "[Serial
 
 TEST_CASE("Round trip: string (inside the nested struct)", "[Serialization][RoundTrip][string]")
 {
-	const std::string value = GENERATE(
-		std::string{},
-		std::string{ "simple" },
-		std::string{ "with spaces and accents \xC3\xA9\xC3\xA0\xC3\xBC" },
-		std::string{ "quotes \" and backslash \\ and slash /" },
-		std::string{ "line\nbreak\tand tab" });
+	const std::string value = GENERATE(std::string{}, std::string{"simple"}, std::string{"with spaces and accents \xC3\xA9\xC3\xA0\xC3\xBC"},
+		std::string{"quotes \" and backslash \\ and slash /"}, std::string{"line\nbreak\tand tab"});
 
 	CAPTURE(value);
 
@@ -236,7 +229,8 @@ TEST_CASE("Round trip: int (inside the nested struct)", "[Serialization][RoundTr
 
 TEST_CASE("Round trip: nested struct", "[Serialization][RoundTrip][struct]")
 {
-	auto restored = RoundTrip([](MockEEObject& o)
+	auto restored = RoundTrip(
+		[](MockEEObject& o)
 		{
 			o.testStruct.testStructInt = 456;
 			o.testStruct.testStructString = "changed";
@@ -248,7 +242,8 @@ TEST_CASE("Round trip: nested struct", "[Serialization][RoundTrip][struct]")
 
 TEST_CASE("Round trip: struct nested two levels", "[Serialization][RoundTrip][struct]")
 {
-	auto restored = RoundTripT<MockEEDerivedObject>([](MockEEDerivedObject& o)
+	auto restored = RoundTripT<MockEEDerivedObject>(
+		[](MockEEDerivedObject& o)
 		{
 			o.outer.outerInt = 11;
 			o.outer.inner.testStructInt = 22;
@@ -262,11 +257,12 @@ TEST_CASE("Round trip: struct nested two levels", "[Serialization][RoundTrip][st
 
 TEST_CASE("Round trip: inherited and derived fields", "[Serialization][RoundTrip][Inheritance]")
 {
-	auto restored = RoundTripT<MockEEDerivedObject>([](MockEEDerivedObject& o)
+	auto restored = RoundTripT<MockEEDerivedObject>(
+		[](MockEEDerivedObject& o)
 		{
-			o.testInt = 5;       // from MockEEObject
-			o.testFloat = 6.5f;  // from MockEEObject
-			o.derivedInt = 77;   // from MockEEDerivedObject
+			o.testInt = 5;		// from MockEEObject
+			o.testFloat = 6.5f; // from MockEEObject
+			o.derivedInt = 77;	// from MockEEDerivedObject
 		});
 
 	CHECK(restored->testInt == 5);
@@ -327,16 +323,11 @@ TEST_CASE("Deserialize rejects malformed input without crashing", "[Serializatio
 {
 	JsonSerializer serializer;
 
-	const std::string garbage = GENERATE(
-		std::string{},
-		std::string{ "not json" },
-		std::string{ "{" },
-		std::string{ "[1, 2," });
+	const std::string garbage = GENERATE(std::string{}, std::string{"not json"}, std::string{"{"}, std::string{"[1, 2,"});
 	CAPTURE(garbage);
 
 	ByteBuffer buffer;
-	buffer.assign(reinterpret_cast<const std::byte*>(garbage.data()),
-		reinterpret_cast<const std::byte*>(garbage.data()) + garbage.size());
+	buffer.assign(reinterpret_cast<const std::byte*>(garbage.data()), reinterpret_cast<const std::byte*>(garbage.data()) + garbage.size());
 
 	PropertySet loaded;
 	CHECK_FALSE(serializer.Deserialize(buffer, loaded));

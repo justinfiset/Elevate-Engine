@@ -25,7 +25,8 @@ namespace Elevate
 
 	void RenderBucket::Flush() const
 	{
-		if (m_commands.empty()) return;
+		if (m_commands.empty())
+			return;
 
 		// Sends each command to be executed by the renderer
 		if (s_dispatcher)
@@ -45,7 +46,8 @@ namespace Elevate
 
 	void RenderBucket::Sort()
 	{
-		if (m_commands.empty() || m_isSorted) return;
+		if (m_commands.empty() || m_isSorted)
+			return;
 
 		const size_t n = m_commands.size();
 		std::vector<RenderCommand> tempBuffer(n);
@@ -60,7 +62,7 @@ namespace Elevate
 
 		for (uint16_t shift = 0; shift < keySizeBits; shift += bitsPerPass)
 		{
-			uint32_t count[bucketCount] = { 0 };
+			uint32_t count[bucketCount] = {0};
 
 			for (size_t i = 0; i < n; i++)
 			{

@@ -32,4 +32,20 @@ namespace Elevate::Shell
 			CoreLogger::Error("Failed to open URL '{0}'.", url);
 		}
 	}
+
+	void OpenInFileExplorer(std::string_view path)
+	{
+		const auto fsPath = PathResolver::Resolve(path);
+
+		if (!std::filesystem::exists(fsPath))
+		{
+			CoreLogger::Error("ERROR - Cannot open '{0}' in file explorer, path not found.", path);
+			return;
+		}
+
+		if (!Native::OpenInFileExplorer(fsPath.string()))
+		{
+			CoreLogger::Error("Failed to open '{0}' in file explorer.", path);
+		}
+	}
 }

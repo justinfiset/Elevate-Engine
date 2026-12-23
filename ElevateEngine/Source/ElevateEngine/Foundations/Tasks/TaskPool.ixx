@@ -45,7 +45,7 @@ export namespace Elevate
 				m_generations.push_back(1);
 			}
 
-			return TaskHandle{ index, m_generations[index] };
+			return TaskHandle{index, m_generations[index]};
 		}
 
 		Task* Resolve(TaskHandle handle)

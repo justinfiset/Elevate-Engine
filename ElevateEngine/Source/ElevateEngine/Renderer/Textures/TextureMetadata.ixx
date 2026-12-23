@@ -146,7 +146,9 @@ export namespace Elevate
 		TextureMetadata data;
 
 		TextureMetadataBuilder() = default;
-		TextureMetadataBuilder(TextureMetadata& base) : data(base) {}
+		TextureMetadataBuilder(TextureMetadata& base) : data(base)
+		{
+		}
 
 		TextureMetadataBuilder& Name(const std::string name)
 		{
@@ -207,6 +209,20 @@ export namespace Elevate
 			data.Mipmaps = mipmaps;
 			return *this;
 		}
-		TextureMetadata Build() { return data; }
+		TextureMetadata Build()
+		{
+			return data;
+		}
+
+		static TextureMetadata UIIcon(const uint32_t size = 48)
+		{
+			return TextureMetadataBuilder()
+				.size(size, size)
+				.Filter(TextureFilter::Linear, TextureFilter::Linear)
+				.Wrap(TextureWrap::ClampToEdge, TextureWrap::ClampToEdge)
+				.Mipmaps(false)
+				.Usage(TextureType::Diffuse)
+				.Build();
+		}
 	};
 }

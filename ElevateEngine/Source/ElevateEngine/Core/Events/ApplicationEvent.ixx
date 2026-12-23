@@ -16,12 +16,18 @@ export namespace Elevate
 	{
 	public:
 		GameContextEvent() = default;
-		GameContextEvent(GameContextState oldState, GameContextState newState)
-			: m_oldState(oldState), m_newState(newState) {
+		GameContextEvent(GameContextState oldState, GameContextState newState) : m_oldState(oldState), m_newState(newState)
+		{
 		}
 
-		inline GameContextState GetOldState() const { return m_oldState; }
-		inline GameContextState GetNewState() const { return m_newState; }
+		inline GameContextState GetOldState() const
+		{
+			return m_oldState;
+		}
+		inline GameContextState GetNewState() const
+		{
+			return m_newState;
+		}
 
 		std::string ToString() const override
 		{
@@ -31,7 +37,7 @@ export namespace Elevate
 		}
 
 		EVENT_CLASS_TYPE(GameContextChanged)
-			EVENT_CLASS_CATEGORY(EventCategoryGameContext)
+		EVENT_CLASS_CATEGORY(EventCategoryGameContext)
 	private:
 		GameContextState m_newState;
 		GameContextState m_oldState;
@@ -40,12 +46,18 @@ export namespace Elevate
 	class WindowResizeEvent : public Event
 	{
 	public:
-		WindowResizeEvent(unsigned int width, unsigned int height)
-			: m_Width(width), m_Height(height) {
+		WindowResizeEvent(unsigned int width, unsigned int height) : m_Width(width), m_Height(height)
+		{
 		}
 
-		unsigned int GetWidth() const { return m_Width; }
-		unsigned int GetHeight() const { return m_Height; }
+		unsigned int GetWidth() const
+		{
+			return m_Width;
+		}
+		unsigned int GetHeight() const
+		{
+			return m_Height;
+		}
 
 		std::string ToString() const override
 		{
@@ -56,6 +68,7 @@ export namespace Elevate
 
 		EVENT_CLASS_TYPE(WindowResize);
 		EVENT_CLASS_CATEGORY(EventCategoryApplication);
+
 	private:
 		unsigned int m_Width, m_Height;
 	};
@@ -63,12 +76,18 @@ export namespace Elevate
 	class FramebufferResizeEvent : public Event
 	{
 	public:
-		FramebufferResizeEvent(unsigned int width, unsigned int height)
-			: m_Width(width), m_Height(height) {
+		FramebufferResizeEvent(unsigned int width, unsigned int height) : m_Width(width), m_Height(height)
+		{
 		}
 
-		unsigned int GetWidth() const { return m_Width; }
-		unsigned int GetHeight() const { return m_Height; }
+		unsigned int GetWidth() const
+		{
+			return m_Width;
+		}
+		unsigned int GetHeight() const
+		{
+			return m_Height;
+		}
 
 		std::string ToString() const override
 		{
@@ -79,6 +98,7 @@ export namespace Elevate
 
 		EVENT_CLASS_TYPE(FramebufferResize);
 		EVENT_CLASS_CATEGORY(EventCategoryApplication);
+
 	private:
 		unsigned int m_Width, m_Height;
 	};
@@ -89,17 +109,20 @@ export namespace Elevate
 		WindowCloseEvent() = default;
 
 		EVENT_CLASS_TYPE(WindowClose)
-			EVENT_CLASS_CATEGORY(EventCategoryApplication)
+		EVENT_CLASS_CATEGORY(EventCategoryApplication)
 	};
 
 	class WindowFocusEvent : public Event
 	{
 	public:
-		WindowFocusEvent(bool isFocused)
-			: m_IsFocused(isFocused) {
+		WindowFocusEvent(bool isFocused) : m_IsFocused(isFocused)
+		{
 		}
 
-		bool GetFocusState() const { return m_IsFocused; }
+		bool GetFocusState() const
+		{
+			return m_IsFocused;
+		}
 
 		std::string ToString() const override
 		{
@@ -109,7 +132,7 @@ export namespace Elevate
 		}
 
 		EVENT_CLASS_TYPE(WindowFocus)
-			EVENT_CLASS_CATEGORY(EventCategoryApplication)
+		EVENT_CLASS_CATEGORY(EventCategoryApplication)
 	private:
 		bool m_IsFocused;
 	};
@@ -120,7 +143,7 @@ export namespace Elevate
 		AppTickEvent() = default;
 
 		EVENT_CLASS_TYPE(AppTick)
-			EVENT_CLASS_CATEGORY(EventCategoryApplication)
+		EVENT_CLASS_CATEGORY(EventCategoryApplication)
 	};
 
 	class AppUpdateEvent : public Event
@@ -129,7 +152,7 @@ export namespace Elevate
 		AppUpdateEvent() = default;
 
 		EVENT_CLASS_TYPE(AppUpdate)
-			EVENT_CLASS_CATEGORY(EventCategoryApplication)
+		EVENT_CLASS_CATEGORY(EventCategoryApplication)
 	};
 
 	class AppRenderEvent : public Event
@@ -138,6 +161,6 @@ export namespace Elevate
 		AppRenderEvent() = default;
 
 		EVENT_CLASS_TYPE(AppRender)
-			EVENT_CLASS_CATEGORY(EventCategoryApplication)
+		EVENT_CLASS_CATEGORY(EventCategoryApplication)
 	};
 }

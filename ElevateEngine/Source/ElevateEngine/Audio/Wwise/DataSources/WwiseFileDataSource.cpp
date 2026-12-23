@@ -37,7 +37,8 @@ namespace Elevate
 		fs::path basePath = m_projectPath;
 		if (!fs::is_directory(basePath))
 		{
-			CoreLogger::Error("ERROR (WwiseFileDataSource::RefreshSource() : The provided project path is not a valid directory : {}", basePath.string());
+			CoreLogger::Error("ERROR (WwiseFileDataSource::RefreshSource()) : The provided project path is not a valid directory : {}", basePath.string());
+			return;
 		}
 
 		for (const auto& entry : fs::directory_iterator(basePath))
@@ -64,7 +65,17 @@ namespace Elevate
 
 		for (const auto& entry : fs::directory_iterator(rootFolder))
 		{
-			ProcessWorkUnit(folderItem, entry);
+			if (fs::is_directory(entry))
+			{
+				for (const auto& nested : fs::recursive_directory_iterator(entry))
+				{
+					ProcessWorkUnit(folderItem, nested);
+				}
+			}
+			else
+			{
+				ProcessWorkUnit(folderItem, entry);
+			}
 		}
 	}
 
@@ -75,23 +86,25 @@ namespace Elevate
 			return;
 		}
 
-		rapidxml::
-			file<> workUnitFile(workUnitPath.string().c_str());
+		rapidxml::file<> workUnitFile(workUnitPath.string().c_str());
 		flxml::xml_document<> doc;
 		doc.parse<0>(workUnitFile.data());
 
 		// Get the second node as the first one is the xml
 		// todo check the document type to check if really workunit
 		auto optDocNode = doc.first_node();
-		if (!optDocNode) return;
+		if (!optDocNode)
+			return;
 		flxml::xml_node<char>* docNode = optDocNode.get();
 
 		auto optTypeNode = docNode->first_node();
-		if (!optTypeNode) return;
+		if (!optTypeNode)
+			return;
 		flxml::xml_node<char>* typeNode = optTypeNode.get();
 
 		auto optWorkUnitNode = typeNode->first_node();
-		if (!optWorkUnitNode) return;
+		if (!optWorkUnitNode)
+			return;
 		flxml::xml_node<char>* workUnitNode = optWorkUnitNode.get();
 
 		auto optIdAttr = workUnitNode->first_attribute("ID");
@@ -108,10 +121,10 @@ namespace Elevate
 
 		parent->AddChildren(workUnitItem);
 
-		auto optChildrenListNode = workUnitNode->first_node();
-		if (optWorkUnitNode)
+		auto optChildrenListNode = workUnitNode->first_node("ChildrenList");
+		if (optChildrenListNode)
 		{
-			for (auto child = optWorkUnitNode->first_node(); child; child = child->next_sibling())
+			for (auto child = optChildrenListNode->first_node(); child; child = child->next_sibling())
 			{
 				if (child)
 				{
@@ -154,6 +167,17 @@ namespace Elevate
 		case WwiseType::Switch:
 			item = ProcessSwitch(parent, node);
 			break;
+		case WwiseType::GameParameter:
+			item = WwiseGameParameter::Create();
+			break;
+		case WwiseType::VirtualFolder:
+			item = WwiseItem::Create();
+			item->Type = WwiseType::VirtualFolder;
+			break;
+		case WwiseType::WorkUnit:
+			item = WwiseItem::Create();
+			item->Type = WwiseType::WorkUnit;
+			break;
 		default:
 			return;
 		}
@@ -176,7 +200,13 @@ namespace Elevate
 			}
 			if (optShortId)
 			{
-				item->ShortID = std::stoi(std::string(optShortId->value()));
+				const std::string_view sv(optShortId->value());
+				uint32_t parsedId = 0;
+				auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), parsedId);
+				if (ec == std::errc{})
+				{
+					item->ShortID = parsedId;
+				}
 			}
 			parent->AddChildren(item);
 
@@ -185,7 +215,13 @@ namespace Elevate
 				auto optChildrenList = node->first_node("ChildrenList");
 				if (optChildrenList)
 				{
-					ProcessNode(item, optChildrenList.get());
+					for (auto child = optChildrenList->first_node(); child; child = child->next_sibling())
+					{
+						if (child)
+						{
+							ProcessNode(item, child.get());
+						}
+					}
 				}
 			}
 		}
@@ -193,7 +229,7 @@ namespace Elevate
 
 	WwiseItemPtr WwiseFileDataSource::ProcessBus(WwiseItemPtr parent, flxml::xml_node<>* node)
 	{
-		return WwiseBus::Create(); 
+		return WwiseBus::Create();
 	}
 
 	WwiseItemPtr WwiseFileDataSource::ProcessAuxBus(WwiseItemPtr parent, flxml::xml_node<>* node)
@@ -233,9 +269,7 @@ namespace Elevate
 
 	bool WwiseFileDataSource::IsValidDirectory(std::string directoryName)
 	{
-		constexpr std::array<std::string_view, 6> validDirectories = {
-			"Busses", "Events", "SoundBanks", "States", "Switches"
-		};
+		constexpr std::array<std::string_view, 6> validDirectories = {"Busses", "Events", "SoundBanks", "States", "Switches"};
 
 		for (const auto& name : validDirectories)
 		{
@@ -249,21 +283,36 @@ namespace Elevate
 
 	WwiseType WwiseFileDataSource::GetTypeFromName(std::string name)
 	{
-		if (name == "Bus")					return WwiseType::Bus;
-		if (name == "AuxBus")				return WwiseType::AuxBus;
-		else if (name == "SoundBank")		return WwiseType::SoundBank;
-		else if (name == "WorkUnit")		return WwiseType::WorkUnit;
-		else if (name == "AudioDevice")		return WwiseType::AudioDevice;
-		else if (name == "Event")			return WwiseType::Event;
-		else if (name == "SwitchGroup")		return WwiseType::SwitchGroup;
-		else if (name == "Switch")			return WwiseType::Switch;
-		else if (name == "StateGroup")		return WwiseType::StateGroup;
-		else if (name == "State")			return WwiseType::State;
-		else if (name == "GameParameter")	return WwiseType::GameParameter;
-		else if (name == "Effect")			return WwiseType::Effect;
-		else if (name == "Trigger")			return WwiseType::Trigger;
-		else if (name == "Folder")			return WwiseType::VirtualFolder;
-		else return WwiseType::Unknown;
+		if (name == "Bus")
+			return WwiseType::Bus;
+		if (name == "AuxBus")
+			return WwiseType::AuxBus;
+		else if (name == "SoundBank")
+			return WwiseType::SoundBank;
+		else if (name == "WorkUnit")
+			return WwiseType::WorkUnit;
+		else if (name == "AudioDevice")
+			return WwiseType::AudioDevice;
+		else if (name == "Event")
+			return WwiseType::Event;
+		else if (name == "SwitchGroup")
+			return WwiseType::SwitchGroup;
+		else if (name == "Switch")
+			return WwiseType::Switch;
+		else if (name == "StateGroup")
+			return WwiseType::StateGroup;
+		else if (name == "State")
+			return WwiseType::State;
+		else if (name == "GameParameter")
+			return WwiseType::GameParameter;
+		else if (name == "Effect")
+			return WwiseType::Effect;
+		else if (name == "Trigger")
+			return WwiseType::Trigger;
+		else if (name == "Folder")
+			return WwiseType::VirtualFolder;
+		else
+			return WwiseType::Unknown;
 	}
 
 	void WwiseFileDataSource::InitializeSource()

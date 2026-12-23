@@ -59,7 +59,10 @@ export namespace Elevate
 			// No per-layer resources to release by default.
 		}
 
-		inline const std::string& GetName() const { return m_DebugName; }
+		inline const std::string& GetName() const
+		{
+			return m_DebugName;
+		}
 
 	protected:
 		std::string m_DebugName;
